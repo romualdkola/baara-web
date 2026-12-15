@@ -50,7 +50,11 @@ import { RequestTable } from '../../shared/request-table';
                 <strong>{{ c.fullName || 'Sans nom' }}</strong>
                 <span class="small muted">{{ c.phone }} · {{ c.requestCount }} demande{{ c.requestCount > 1 ? 's' : '' }}</span>
               </span>
-              <span class="pill {{ s.tone }}">{{ s.label }}</span>
+              @if (c.deletionScheduledAt && c.status !== 'DELETED') {
+                <span class="pill yellow-soft" [title]="'Suppression programmée le ' + (c.deletionScheduledAt | day)">À supprimer</span>
+              } @else {
+                <span class="pill {{ s.tone }}">{{ s.label }}</span>
+              }
             </button>
           } @empty {
             <p class="muted empty">{{ loading() ? 'Chargement…' : 'Aucun client ne correspond.' }}</p>
@@ -74,7 +78,19 @@ import { RequestTable } from '../../shared/request-table';
                 <div class="notice terra">Compte suspendu : ce client ne peut plus utiliser l’app.</div>
               }
               @if (d.status === 'DELETED') {
-                <div class="notice">Compte supprimé à la demande de son titulaire : ses données personnelles sont anonymisées.</div>
+                <div class="notice">
+                  Compte supprimé à la demande de son titulaire@if (d.deletion?.deletedAt) { le {{ d.deletion?.deletedAt | day }} } :
+                  ses données personnelles sont anonymisées.
+                </div>
+              } @else if (d.deletion?.scheduledAt) {
+                <div class="notice" role="status">
+                  <strong>Suppression programmée le {{ d.deletion?.scheduledAt | day }}</strong>,
+                  demandée par le titulaire @if (d.deletion?.requestedAt) { le {{ d.deletion?.requestedAt | day }} }.
+                  Il peut encore l’annuler en se reconnectant à l’app.
+                  @if (d.deletion?.reason) {
+                    <div>Raison donnée : « {{ d.deletion?.reason }} »</div>
+                  }
+                </div>
               }
               <div class="grid-kpi">
                 <div class="kpi stat"><strong>{{ d.stats.requests }}</strong><span class="small muted">demandes</span></div>

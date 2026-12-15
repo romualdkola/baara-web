@@ -46,6 +46,13 @@ import { ReasonDialog } from '../../shared/reason-dialog';
           }
         </div>
 
+        @if (d.manager?.deletionScheduledAt; as scheduledAt) {
+          <div class="notice" role="status">
+            <strong>Suppression du compte du gérant programmée le {{ scheduledAt | day }}</strong>, à sa demande.
+            Il peut encore l’annuler en se reconnectant à l’app.
+            <a [routerLink]="['/clients']" [queryParams]="{ id: d.manager?.accountId }">Voir le compte</a>
+          </div>
+        }
         @if (d.status === 'SUSPENDED') {
           <div class="notice terra">
             Compte suspendu : le prestataire n’apparaît plus dans les recherches et ne voit plus la corbeille.

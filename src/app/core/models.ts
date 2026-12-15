@@ -112,8 +112,10 @@ export interface MemberView {
   fullName: string | null;
   phone: string;
   role: 'MANAGER' | 'ARTISAN';
-  accountStatus: AccountStatus;
+  accountStatus: AppAccountStatus;
   verificationStatus: VerificationStatus;
+  /** Suppression demandée depuis l'app : date à laquelle elle aura lieu, sauf rétractation. */
+  deletionScheduledAt: string | null;
 }
 
 export interface ProviderDetail {
@@ -170,6 +172,18 @@ export interface ClientRow {
   requestCount: number;
   lastRequestAt: string | null;
   createdAt: string;
+  deletionScheduledAt: string | null;
+}
+
+/**
+ * Suppression demandée par le titulaire depuis l'app : programmée (rétractable jusqu'à scheduledAt)
+ * ou effectuée (deletedAt, données anonymisées).
+ */
+export interface AccountDeletion {
+  requestedAt: string | null;
+  scheduledAt: string | null;
+  reason: string | null;
+  deletedAt: string | null;
 }
 
 export interface ClientDetail {
@@ -183,6 +197,8 @@ export interface ClientDetail {
   stats: { requests: number; open: number; done: number; cancelled: number; volumePaidFcfa: number; reviewsGiven: number };
   requests: RequestRow[];
   history: AuditEntry[];
+  /** Absent si aucune suppression n'est demandée (ou si elle a été annulée). */
+  deletion: AccountDeletion | null;
 }
 
 export interface AccountState {
