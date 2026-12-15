@@ -2,6 +2,8 @@
 
 export type StaffRole = 'SUPER_ADMIN' | 'MODERATOR' | 'SUPPORT';
 export type AccountStatus = 'ACTIVE' | 'SUSPENDED';
+/** Statut d'un compte de l'app : DELETED après la suppression demandée par son titulaire. */
+export type AppAccountStatus = AccountStatus | 'DELETED';
 export type VerificationStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface StaffView {
@@ -145,7 +147,17 @@ export interface ProviderDetail {
     priceFcfa: number | null;
     status: string;
   }[];
-  reviews: { rating: number; comment: string | null; tags: string | null; clientName: string | null; createdAt: string }[];
+  reviews: {
+    id: number;
+    rating: number;
+    comment: string | null;
+    tags: string | null;
+    clientName: string | null;
+    createdAt: string;
+    hidden: boolean;
+    hiddenReason: string | null;
+    reply: string | null;
+  }[];
   history: AuditEntry[];
 }
 
@@ -153,7 +165,7 @@ export interface ClientRow {
   id: number;
   fullName: string | null;
   phone: string;
-  status: AccountStatus;
+  status: AppAccountStatus;
   provider: boolean;
   requestCount: number;
   lastRequestAt: string | null;
@@ -164,7 +176,7 @@ export interface ClientDetail {
   id: number;
   fullName: string | null;
   phone: string;
-  status: AccountStatus;
+  status: AppAccountStatus;
   provider: boolean;
   businessId: number | null;
   createdAt: string;
@@ -275,6 +287,63 @@ export interface AdminRequestDetail {
     proposals: ProposalView[];
     mission: MissionView | null;
   };
+}
+
+// --- Modération ------------------------------------------------------------------------------
+
+export type ReportStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED';
+export type ReportTargetType = 'REQUEST' | 'MISSION' | 'BUSINESS' | 'REVIEW' | 'MESSAGE';
+export type ReportReason =
+  | 'FRAUD'
+  | 'INAPPROPRIATE'
+  | 'HARASSMENT'
+  | 'NO_SHOW'
+  | 'POOR_WORK'
+  | 'PAYMENT'
+  | 'FAKE_REVIEW'
+  | 'OTHER';
+
+export interface ReportRow {
+  id: number;
+  targetType: ReportTargetType;
+  targetId: number;
+  /** Titre de la demande, nom de l'entreprise, début de l'avis ou du message ; null si la cible n'existe plus. */
+  targetLabel: string | null;
+  reason: ReportReason;
+  details: string | null;
+  status: ReportStatus;
+  reporterId: number;
+  reporterName: string | null;
+  /** Signalements encore ouverts sur la même cible (celui-ci compris s'il l'est). */
+  openOnTarget: number;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+/** Ce qui est signalé, avec de quoi ouvrir la demande ou la fiche de l'entreprise. */
+export interface ReportTarget {
+  requestId: number | null;
+  businessId: number | null;
+  businessName: string | null;
+  text: string | null;
+  rating: number | null;
+  hidden: boolean;
+  authorName: string | null;
+}
+
+export interface ReportDetail {
+  report: ReportRow;
+  resolutionNote: string | null;
+  target: ReportTarget | null;
+  sameTarget: ReportRow[];
+  history: AuditEntry[];
+}
+
+export interface ReviewState {
+  id: number;
+  businessId: number;
+  hidden: boolean;
+  hiddenReason: string | null;
 }
 
 // --- Configuration ---------------------------------------------------------------------------

@@ -2,17 +2,18 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
-import { errorMessage } from '../../core/auth';
+import { AuthService, errorMessage } from '../../core/auth';
 import { ProviderDetail } from '../../core/models';
 import { AccountActions } from '../../shared/account-actions';
 import { DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe } from '../../shared/format';
 import { HistoryList } from '../../shared/history-list';
 import { BadgePipe } from '../../shared/labels';
+import { ReasonDialog } from '../../shared/reason-dialog';
 
-/** Fiche prestataire : chiffres, équipe, missions, avis, historique ; suspension et notes internes. */
+/** Fiche prestataire : chiffres, équipe, missions, avis (masquables), historique ; suspension et notes internes. */
 @Component({
   selector: 'app-provider',
-  imports: [RouterLink, AccountActions, HistoryList, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe],
+  imports: [RouterLink, AccountActions, HistoryList, ReasonDialog, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe],
   template: `
     <div class="page">
       <a routerLink="/providers">← Prestataires</a>
@@ -112,16 +113,33 @@ import { BadgePipe } from '../../shared/labels';
               }
             }
             @case ('reviews') {
-              @for (r of d.reviews; track $index) {
+              @for (r of d.reviews; track r.id) {
                 <div class="list-line">
                   <span class="grow">
-                    <strong>{{ r.rating }} étoile{{ r.rating > 1 ? 's' : '' }} · {{ r.clientName }}</strong>
+                    <strong>
+                      {{ r.rating }} étoile{{ r.rating > 1 ? 's' : '' }} · {{ r.clientName }}
+                      @if (r.hidden) {
+                        <span class="pill ink">Masqué</span>
+                      }
+                    </strong>
                     <span class="small muted">
                       @if (r.comment) { « {{ r.comment }} » }
                       @if (r.tags) { {{ r.tags.split(',').join(', ') }} }
                     </span>
+                    @if (r.reply) {
+                      <span class="small">Réponse de l’entreprise : « {{ r.reply }} »</span>
+                    }
+                    @if (r.hidden && r.hiddenReason) {
+                      <span class="small muted">Masqué : {{ r.hiddenReason }}</span>
+                    }
                   </span>
                   <span class="small muted">{{ r.createdAt | day }}</span>
+                  @if (auth.can('moderate')) {
+                    <button type="button" class="btn small" [class.outline]="!r.hidden" [class.green]="r.hidden"
+                      (click)="reviewAction.set({ id: r.id, hide: !r.hidden })">
+                      {{ r.hidden ? 'Rétablir' : 'Masquer' }}
+                    </button>
+                  }
                 </div>
               } @empty {
                 <p class="muted" style="margin: 0">Aucun avis pour l’instant.</p>
@@ -134,9 +152,24 @@ import { BadgePipe } from '../../shared/labels';
         </section>
       }
     </div>
+
+    @if (reviewAction(); as a) {
+      @if (a.hide) {
+        <app-reason-dialog title="Masquer l’avis" confirmLabel="Masquer"
+          message="L’avis disparaît de l’app et ne compte plus dans la note de l’entreprise. Il pourra être rétabli."
+          [presets]="hideReasons" [busy]="busy()"
+          (cancelled)="reviewAction.set(null)" (confirmed)="moderateReview(a, $event)" />
+      } @else {
+        <app-reason-dialog title="Rétablir l’avis" tone="green" confirmLabel="Rétablir"
+          message="L’avis redevient visible et compte de nouveau dans la note de l’entreprise."
+          fieldLabel="Note (facultative)" [required]="false" [busy]="busy()"
+          (cancelled)="reviewAction.set(null)" (confirmed)="moderateReview(a, $event)" />
+      }
+    }
   `,
 })
 export class ProviderPage {
+  protected readonly auth = inject(AuthService);
   private readonly api = inject(AdminApi);
 
   readonly id = input.required<string>();
@@ -149,6 +182,9 @@ export class ProviderPage {
   protected readonly tab = signal<'missions' | 'reviews' | 'history'>('missions');
   protected readonly detail = signal<ProviderDetail | null>(null);
   protected readonly error = signal<string | null>(null);
+  protected readonly busy = signal(false);
+  protected readonly reviewAction = signal<{ id: number; hide: boolean } | null>(null);
+  protected readonly hideReasons = ['Propos injurieux ou discriminants', 'Faux avis', 'Données personnelles', 'Hors sujet'];
   protected readonly tradeLabels = computed(() => this.detail()?.trades.map((t) => t.label).join(', ') || 'Aucun métier');
 
   constructor() {
@@ -156,6 +192,19 @@ export class ProviderPage {
       this.id();
       this.reload();
     });
+  }
+
+  protected async moderateReview(a: { id: number; hide: boolean }, text: string): Promise<void> {
+    this.busy.set(true);
+    try {
+      await (a.hide ? this.api.hideReview(a.id, text) : this.api.restoreReview(a.id, text));
+      this.reviewAction.set(null);
+      await this.reload();
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   protected async reload(): Promise<void> {

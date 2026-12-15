@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -11,7 +11,10 @@ import { HistoryList } from '../../shared/history-list';
 import { BadgePipe } from '../../shared/labels';
 import { RequestTable } from '../../shared/request-table';
 
-/** Clients : liste à gauche, fiche du client choisi à droite (chiffres, demandes, historique, actions). */
+/**
+ * Clients : liste à gauche, fiche du client choisi à droite (chiffres, demandes, historique, actions).
+ * /clients?id=… ouvre directement la fiche d'un compte (lien depuis un signalement).
+ */
 @Component({
   selector: 'app-clients',
   imports: [FormsModule, RouterLink, AccountActions, HistoryList, RequestTable, BadgePipe, DayPipe, FcfaPipe, InitialsPipe],
@@ -70,6 +73,9 @@ import { RequestTable } from '../../shared/request-table';
               @if (d.status === 'SUSPENDED') {
                 <div class="notice terra">Compte suspendu : ce client ne peut plus utiliser l’app.</div>
               }
+              @if (d.status === 'DELETED') {
+                <div class="notice">Compte supprimé à la demande de son titulaire : ses données personnelles sont anonymisées.</div>
+              }
               <div class="grid-kpi">
                 <div class="kpi stat"><strong>{{ d.stats.requests }}</strong><span class="small muted">demandes</span></div>
                 <div class="kpi stat"><strong>{{ d.stats.done }}</strong><span class="small muted">terminées</span></div>
@@ -96,6 +102,9 @@ import { RequestTable } from '../../shared/request-table';
 export class ClientsPage {
   private readonly api = inject(AdminApi);
 
+  /** Compte à ouvrir d'office (paramètre ?id=). */
+  readonly id = input<string>();
+
   protected readonly tabs: { value: AccountStatus | null; label: string }[] = [
     { value: null, label: 'Tous' },
     { value: 'ACTIVE', label: 'Actifs' },
@@ -110,6 +119,10 @@ export class ClientsPage {
   protected readonly error = signal<string | null>(null);
 
   constructor() {
+    effect(() => {
+      const id = Number(this.id());
+      if (id) untracked(() => this.select(id));
+    });
     effect((onCleanup) => {
       const filter = { status: this.status(), q: this.q() };
       const timer = setTimeout(() => this.load(filter), filter.q ? 250 : 0);
@@ -143,7 +156,10 @@ export class ClientsPage {
       this.rows.set(rows);
       this.error.set(null);
       // Premier client choisi d'office, pour ne pas laisser la fiche vide
-      if (rows.length && !rows.some((r) => r.id === this.selectedId())) await this.select(rows[0].id);
+      // (sauf le compte ouvert par lien, qui peut être hors de la liste filtrée)
+      const selected = this.selectedId();
+      const linked = selected !== null && selected === Number(this.id());
+      if (rows.length && !linked && !rows.some((r) => r.id === selected)) await this.select(rows[0].id);
     } catch (e) {
       this.error.set(errorMessage(e));
     } finally {

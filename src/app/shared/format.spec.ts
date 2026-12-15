@@ -30,6 +30,8 @@ describe('affichage', () => {
   it('traduit les statuts de l’API', () => {
     expect(badge('provider', 'APPROVED')).toEqual({ label: 'Vérifié', tone: 'green' });
     expect(badge('request', 'OFFERS_RECEIVED').label).toBe('Propositions reçues');
+    expect(badge('report', 'DISMISSED').label).toBe('Classé sans suite');
+    expect(badge('account', 'DELETED').label).toBe('Supprimé');
     // Un statut inconnu reste lisible plutôt que de casser l'écran
     expect(badge('mission', 'NOUVEAU')).toEqual({ label: 'NOUVEAU', tone: '' });
   });
