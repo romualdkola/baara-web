@@ -28,6 +28,8 @@ export const routes: Routes = [
       { path: 'clients', title: 'Clients · Baara', loadComponent: () => import('./pages/clients/clients').then((m) => m.ClientsPage) },
       { path: 'requests', title: 'Demandes et missions · Baara', loadComponent: () => import('./pages/requests/requests').then((m) => m.RequestsPage) },
       { path: 'requests/:id', title: 'Demande · Baara', loadComponent: () => import('./pages/requests/request').then((m) => m.RequestPage) },
+      { path: 'reports', title: 'Signalements · Baara', loadComponent: () => import('./pages/reports/reports').then((m) => m.ReportsPage) },
+      { path: 'reports/:id', title: 'Signalement · Baara', loadComponent: () => import('./pages/reports/report').then((m) => m.ReportPage) },
       { path: 'trades', title: 'Métiers · Baara', loadComponent: () => import('./pages/trades/trades').then((m) => m.TradesPage) },
       {
         path: 'team',

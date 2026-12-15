@@ -2,7 +2,7 @@ import { Component, effect, inject, input, output, signal } from '@angular/core'
 
 import { AdminApi } from '../core/admin-api';
 import { AuthService, errorMessage } from '../core/auth';
-import { AccountStatus } from '../core/models';
+import { AppAccountStatus } from '../core/models';
 import { ReasonDialog } from './reason-dialog';
 
 /**
@@ -15,7 +15,7 @@ import { ReasonDialog } from './reason-dialog';
   template: `
     <div class="row">
       <button type="button" class="btn outline small" (click)="mode.set('note')">Ajouter une note</button>
-      @if (auth.can('moderate')) {
+      @if (auth.can('moderate') && status() !== 'DELETED') {
         @if (status() === 'SUSPENDED') {
           <button type="button" class="btn green small" (click)="mode.set('reactivate')">Réactiver le compte</button>
         } @else {
@@ -82,7 +82,7 @@ export class AccountActions {
   private readonly api = inject(AdminApi);
 
   readonly accountId = input.required<number>();
-  readonly status = input.required<AccountStatus>();
+  readonly status = input.required<AppAccountStatus>();
   readonly subject = input('Ce compte');
   readonly changed = output<void>();
 

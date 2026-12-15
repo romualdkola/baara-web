@@ -26,6 +26,12 @@ import { ROLES } from '../../shared/labels';
               <span class="count" [attr.aria-label]="pending() + ' en attente'">{{ pending() }}</span>
             }
           </a>
+          <a routerLink="/reports" routerLinkActive="on">
+            Signalements
+            @if (openReports()) {
+              <span class="count" [attr.aria-label]="openReports() + ' ouverts'">{{ openReports() }}</span>
+            }
+          </a>
           <a routerLink="/providers" routerLinkActive="on">Prestataires</a>
           <a routerLink="/clients" routerLinkActive="on">Clients</a>
           <a routerLink="/requests" routerLinkActive="on">Demandes et missions</a>
@@ -57,10 +63,11 @@ export class Shell implements OnInit {
 
   protected readonly roles = ROLES;
   protected readonly pending = signal(0);
+  protected readonly openReports = signal(0);
 
   ngOnInit(): void {
     this.refreshCount();
-    // Le compteur des dossiers à vérifier suit les décisions prises d'un écran à l'autre
+    // Les compteurs (dossiers à vérifier, signalements ouverts) suivent les décisions prises d'un écran à l'autre
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
@@ -73,6 +80,11 @@ export class Shell implements OnInit {
     this.api
       .dashboard('TODAY')
       .then((d) => this.pending.set(d.todo.pendingVerifications))
+      .catch(() => undefined);
+    // L'API ne donne pas de total : la file des ouverts (300 au plus) sert de compteur
+    this.api
+      .reports({ status: 'OPEN' })
+      .then((rows) => this.openReports.set(rows.length))
       .catch(() => undefined);
   }
 }

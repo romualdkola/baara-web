@@ -17,8 +17,13 @@ import {
   ProviderRow,
   ProviderStatusFilter,
   QueueItem,
+  ReportDetail,
+  ReportRow,
+  ReportStatus,
+  ReportTargetType,
   RequestRow,
   ReviewDetail,
+  ReviewState,
   Stage,
   StaffRole,
   StaffView,
@@ -111,6 +116,28 @@ export class AdminApi {
   }
   addNote(accountId: number, note: string) {
     return this.post<AuditEntry>(`/accounts/${accountId}/notes`, { note });
+  }
+
+  // Modération : signalements et avis
+  reports(filter: { status: ReportStatus; targetType?: ReportTargetType | null }) {
+    return this.get<ReportRow[]>('/reports', filter);
+  }
+  report(id: number) {
+    return this.get<ReportDetail>(`/reports/${id}`);
+  }
+  /** Résout le signalement et les autres ouverts sur la même cible ; leurs auteurs sont prévenus. */
+  resolveReport(id: number, note: string) {
+    return this.post<ReportDetail>(`/reports/${id}/resolve`, { note: note || null });
+  }
+  /** Classe sans suite le signalement et les autres ouverts sur la même cible. */
+  dismissReport(id: number, note: string) {
+    return this.post<ReportDetail>(`/reports/${id}/dismiss`, { note: note || null });
+  }
+  hideReview(reviewId: number, reason: string) {
+    return this.post<ReviewState>(`/reviews/${reviewId}/hide`, { reason });
+  }
+  restoreReview(reviewId: number, note: string) {
+    return this.post<ReviewState>(`/reviews/${reviewId}/restore`, { note: note || null });
   }
 
   // Métiers

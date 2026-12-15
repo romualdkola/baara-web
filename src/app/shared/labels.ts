@@ -30,6 +30,13 @@ const PROVIDER: Record<string, Badge> = {
 const ACCOUNT: Record<string, Badge> = {
   ACTIVE: { label: 'Actif', tone: 'green-soft' },
   SUSPENDED: { label: 'Suspendu', tone: 'terra-soft' },
+  DELETED: { label: 'Supprimé', tone: 'ink' },
+};
+
+const REPORT: Record<string, Badge> = {
+  OPEN: { label: 'Ouvert', tone: 'terra-soft' },
+  RESOLVED: { label: 'Résolu', tone: 'green' },
+  DISMISSED: { label: 'Classé sans suite', tone: '' },
 };
 
 const MISSION: Record<string, Badge> = {
@@ -70,6 +77,27 @@ export const DOCUMENTS: Record<string, string> = {
   PORTFOLIO: 'Réalisation',
 };
 
+/** Ce qui peut être signalé depuis l'app. */
+export const REPORT_TARGETS: Record<string, string> = {
+  REQUEST: 'Demande',
+  MISSION: 'Mission',
+  BUSINESS: 'Entreprise',
+  REVIEW: 'Avis',
+  MESSAGE: 'Message',
+};
+
+/** Motifs de signalement choisis dans l'app. */
+export const REPORT_REASONS: Record<string, string> = {
+  FRAUD: 'Fraude ou arnaque',
+  INAPPROPRIATE: 'Contenu inapproprié',
+  HARASSMENT: 'Harcèlement',
+  NO_SHOW: 'Absent au rendez-vous',
+  POOR_WORK: 'Travail mal fait',
+  PAYMENT: 'Problème de paiement',
+  FAKE_REVIEW: 'Faux avis',
+  OTHER: 'Autre',
+};
+
 // Actions du journal d'audit, en clair
 const ACTIONS: Record<string, string> = {
   VERIFICATION_APPROVED: 'Profil validé',
@@ -87,9 +115,17 @@ const ACTIONS: Record<string, string> = {
   STAFF_LOCKED: 'Compte verrouillé',
   STAFF_LOGIN: 'Connexion',
   STAFF_PASSWORD_CHANGED: 'Mot de passe changé',
+  ACCOUNT_PASSWORD_RESET: 'Mot de passe réinitialisé',
+  ACCOUNT_DELETION_REQUESTED: 'Suppression demandée par le titulaire',
+  ACCOUNT_DELETION_CANCELLED: 'Suppression annulée par le titulaire',
+  ACCOUNT_DELETED: 'Compte supprimé et anonymisé',
+  REPORT_RESOLVED: 'Signalement résolu',
+  REPORT_DISMISSED: 'Signalement classé sans suite',
+  REVIEW_HIDDEN: 'Avis masqué',
+  REVIEW_RESTORED: 'Avis rétabli',
 };
 
-const TABLES = { request: REQUEST, provider: PROVIDER, account: ACCOUNT, mission: MISSION, proposal: PROPOSAL };
+const TABLES = { request: REQUEST, provider: PROVIDER, account: ACCOUNT, mission: MISSION, proposal: PROPOSAL, report: REPORT };
 export type BadgeKind = keyof typeof TABLES;
 
 export function badge(kind: BadgeKind, status: string | null | undefined): Badge {
