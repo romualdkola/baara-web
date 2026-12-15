@@ -241,7 +241,13 @@ export interface Dashboard {
     newAccounts: number;
     newProviders: number;
   };
-  todo: { pendingVerifications: number; oldestPendingSince: string | null; staleRequests: number };
+  todo: {
+    pendingVerifications: number;
+    oldestPendingSince: string | null;
+    staleRequests: number;
+    openReports: number;
+    oldestOpenReportSince: string | null;
+  };
   recentRequests: RequestRow[];
 }
 

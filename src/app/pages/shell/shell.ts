@@ -79,12 +79,10 @@ export class Shell implements OnInit {
   private refreshCount(): void {
     this.api
       .dashboard('TODAY')
-      .then((d) => this.pending.set(d.todo.pendingVerifications))
-      .catch(() => undefined);
-    // L'API ne donne pas de total : la file des ouverts (300 au plus) sert de compteur
-    this.api
-      .reports({ status: 'OPEN' })
-      .then((rows) => this.openReports.set(rows.length))
+      .then((d) => {
+        this.pending.set(d.todo.pendingVerifications);
+        this.openReports.set(d.todo.openReports ?? 0);
+      })
       .catch(() => undefined);
   }
 }

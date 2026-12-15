@@ -70,6 +70,19 @@ import { AgoPipe, FcfaPipe, RatingPipe } from '../../shared/format';
                 </span>
               </span>
             </a>
+            <a class="todo" routerLink="/reports">
+              <span class="n terra">{{ d.todo.openReports }}</span>
+              <span class="grow">
+                <strong>Signalements ouverts</strong>
+                <span class="small muted">
+                  @if (d.todo.oldestOpenReportSince) {
+                    Le plus ancien attend depuis {{ d.todo.oldestOpenReportSince | ago }}
+                  } @else {
+                    Aucun signalement en attente
+                  }
+                </span>
+              </span>
+            </a>
             <a class="todo" routerLink="/requests" [queryParams]="{ stage: 'OPEN' }">
               <span class="n green">{{ d.todo.staleRequests }}</span>
               <span class="grow">
