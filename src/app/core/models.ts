@@ -47,6 +47,50 @@ export interface AuditEntry {
   createdAt: string;
 }
 
+/** Ligne du journal de toute l'équipe, avec le nom actuel de la cible. */
+export interface JournalEntry {
+  id: number;
+  action: string;
+  targetType: string;
+  targetId: number | null;
+  targetLabel: string | null;
+  note: string | null;
+  staffId: number | null;
+  staffName: string | null;
+  createdAt: string;
+}
+
+export interface DayPoint {
+  day: string;
+  requestsPublished: number;
+  missionsCompleted: number;
+  volumePaidFcfa: number;
+  newAccounts: number;
+}
+
+export interface MessageLine {
+  id: number;
+  side: 'CLIENT' | 'PROVIDER';
+  senderName: string | null;
+  body: string | null;
+  documentId: number | null;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface MessageThread {
+  businessId: number;
+  businessName: string;
+  messages: MessageLine[];
+}
+
+export type Audience = 'ALL' | 'CLIENTS' | 'PROVIDERS';
+export interface AudienceCounts {
+  all: number;
+  clients: number;
+  providers: number;
+}
+
 // --- Vérifications -----------------------------------------------------------------------
 
 export interface QueueItem {

@@ -785,6 +785,10 @@ tr.clickable:hover td {
   background: var(--green-light);
   color: var(--green-dark);
 }
+.avatar.yellow {
+  background: var(--yellow-light);
+  color: var(--yellow-ink);
+}
 .avatar.big {
   width: 80px;
   height: 80px;

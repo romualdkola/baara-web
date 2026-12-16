@@ -46,7 +46,7 @@ const REFRESH_MS = 60_000;
           @for (s of nav; track s.title) {
             <div class="section">{{ s.title }}</div>
             @for (item of s.items; track item.path) {
-              @if (item.menu !== false) {
+              @if (item.menu !== false && (!item.right || auth.can(item.right))) {
               <a [routerLink]="item.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: item.path === '/' }"
                 [attr.title]="mini() ? item.label : null">
                 <span class="ico"><app-icon [name]="item.icon" [size]="20" /></span>

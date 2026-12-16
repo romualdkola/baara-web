@@ -34,6 +34,9 @@ import { Icon } from './icon';
         <button type="button" class="btn light small" (click)="mode.set('password')">
           <app-icon name="key" [size]="15" /> Réinitialiser le mot de passe
         </button>
+        <button type="button" class="btn light small" (click)="mode.set('signout')">
+          <app-icon name="logout" [size]="15" /> Déconnecter partout
+        </button>
         @if (status() === 'SUSPENDED') {
           <button type="button" class="btn green small" (click)="mode.set('reactivate')">
             <app-icon name="refresh" [size]="15" /> Réactiver le compte
@@ -63,6 +66,9 @@ import { Icon } from './icon';
           </div>
         </div>
       </div>
+    }
+    @if (info()) {
+      <div class="notice green" role="status">{{ info() }}</div>
     }
     @if (error()) {
       <div class="notice terra" role="alert">{{ error() }}</div>
@@ -102,6 +108,28 @@ import { Icon } from './icon';
           </div>
         </div>
       }
+      @case ('signout') {
+        <div class="dialog-backdrop" (click)="mode.set(null)">
+          <div class="dialog" role="dialog" aria-modal="true" aria-label="Déconnecter partout" (click)="$event.stopPropagation()">
+            <div class="dialog-header">
+              <h2>Déconnecter de tous les appareils</h2>
+              <button type="button" class="btn icon small ghost" aria-label="Fermer" (click)="mode.set(null)">
+                <app-icon name="close" [size]="18" />
+              </button>
+            </div>
+            <div class="dialog-body">
+              <div class="notice">
+                {{ subject() }} devra se reconnecter sur chaque téléphone. Le compte reste actif : utile après un téléphone
+                perdu ou volé, ou un compte prêté. Les connexions ouvertes se ferment dans les minutes qui suivent.
+              </div>
+            </div>
+            <div class="dialog-footer">
+              <button type="button" class="btn light" [disabled]="busy()" (click)="mode.set(null)">Annuler</button>
+              <button type="button" class="btn terra" [disabled]="busy()" (click)="signOut()">Déconnecter</button>
+            </div>
+          </div>
+        </div>
+      }
       @case ('reactivate') {
         <app-reason-dialog title="Réactiver le compte" message="Le compte retrouve l’accès à l’app."
           fieldLabel="Note (facultatif)" confirmLabel="Réactiver" tone="green" [required]="false" [busy]="busy()"
@@ -125,7 +153,8 @@ export class AccountActions {
     'Comportement inapproprié',
     'Fraude ou paiement contourné',
   ];
-  protected readonly mode = signal<'note' | 'suspend' | 'reactivate' | 'password' | null>(null);
+  protected readonly mode = signal<'note' | 'suspend' | 'reactivate' | 'password' | 'signout' | null>(null);
+  protected readonly info = signal<string | null>(null);
   protected readonly secret = signal<string | null>(null);
   protected readonly copied = signal(false);
 
@@ -135,6 +164,7 @@ export class AccountActions {
       this.accountId();
       this.mode.set(null);
       this.secret.set(null);
+      this.info.set(null);
     });
   }
   protected readonly busy = signal(false);
@@ -165,6 +195,25 @@ export class AccountActions {
       const result = await this.api.resetPassword(this.accountId());
       this.copied.set(false);
       this.secret.set(result.temporaryPassword);
+      this.changed.emit();
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    } finally {
+      this.mode.set(null);
+      this.busy.set(false);
+    }
+  }
+
+  protected async signOut(): Promise<void> {
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      const { sessionsClosed } = await this.api.signOut(this.accountId());
+      this.info.set(
+        sessionsClosed === 0
+          ? 'Aucune session ouverte : le compte n’était connecté nulle part.'
+          : `${sessionsClosed} session${sessionsClosed > 1 ? 's' : ''} fermée${sessionsClosed > 1 ? 's' : ''}. Reconnexion demandée.`,
+      );
       this.changed.emit();
     } catch (e) {
       this.error.set(errorMessage(e));
