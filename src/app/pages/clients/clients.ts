@@ -6,7 +6,7 @@ import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
 import { AccountStatus, ClientDetail, ClientRow } from '../../core/models';
 import { AccountActions } from '../../shared/account-actions';
-import { DayPipe, FcfaPipe, InitialsPipe } from '../../shared/format';
+import { DayPipe, FcfaPipe, InitialsPipe, PhonePipe } from '../../shared/format';
 import { HistoryList } from '../../shared/history-list';
 import { badge, BadgePipe } from '../../shared/labels';
 import { RequestTable } from '../../shared/request-table';
@@ -19,7 +19,7 @@ import { csvDay, downloadCsv } from '../../shared/csv';
  */
 @Component({
   selector: 'app-clients',
-  imports: [FormsModule, RouterLink, AccountActions, HistoryList, RequestTable, BadgePipe, DayPipe, FcfaPipe, InitialsPipe, Icon],
+  imports: [PhonePipe, FormsModule, RouterLink, AccountActions, HistoryList, RequestTable, BadgePipe, DayPipe, FcfaPipe, InitialsPipe, Icon],
   styleUrl: './clients.scss',
   template: `
     <div class="page">
@@ -57,7 +57,7 @@ import { csvDay, downloadCsv } from '../../shared/csv';
                 <span class="avatar">{{ c.fullName | initials }}</span>
                 <span class="grow">
                   <strong>{{ c.fullName || 'Sans nom' }}</strong>
-                  <span class="small muted">{{ c.phone }} · {{ c.requestCount }} demande{{ c.requestCount > 1 ? 's' : '' }}</span>
+                  <span class="small muted">{{ c.phone | phone }} · {{ c.requestCount }} demande{{ c.requestCount > 1 ? 's' : '' }}</span>
                 </span>
                 @if (c.deletionScheduledAt && c.status !== 'DELETED') {
                   <span class="pill yellow-soft" [title]="'Suppression programmée le ' + (c.deletionScheduledAt | day)">À supprimer</span>
@@ -83,7 +83,7 @@ import { csvDay, downloadCsv } from '../../shared/csv';
                     <span class="pill {{ ds.tone }}">{{ ds.label }}</span>
                   </div>
                   <div class="row small muted facts">
-                    <span><app-icon name="phone" [size]="14" /> {{ d.phone }}</span>
+                    <span><app-icon name="phone" [size]="14" /> {{ d.phone | phone }}</span>
                     <span><app-icon name="calendar" [size]="14" /> inscrit le {{ d.createdAt | day }}</span>
                   </div>
                   <div class="stat-boxes">
