@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
@@ -37,6 +37,15 @@ import { BadgePipe, REPORT_REASONS, REPORT_TARGETS } from '../../shared/labels';
 
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>
+      }
+
+      @if (!loading() && !error()) {
+        <p class="small muted" style="margin: 0" role="status">
+          <strong>{{ capped() ? 'Plus de ' + (limit - 1) : total() }}</strong>
+          signalement{{ total() > 1 ? 's' : '' }} {{ statusWord() }}{{ total() > 1 ? 's' : '' }}{{ suffix() }}
+          @if (targetType(); as type) { · {{ targets[type] }} }
+          @if (capped()) { · les {{ limit }} premiers sont affichés }
+        </p>
       }
 
       @if (rows().length) {
@@ -118,6 +127,15 @@ export class ReportsPage {
   protected readonly rows = signal<ReportRow[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+
+  /** L'API renvoie 300 signalements au plus par file. */
+  protected readonly limit = 300;
+  protected readonly total = computed(() => this.rows().length);
+  protected readonly capped = computed(() => this.total() >= this.limit);
+  protected readonly statusWord = computed(() =>
+    ({ OPEN: 'ouvert', RESOLVED: 'résolu', DISMISSED: 'classé' })[this.status()],
+  );
+  protected readonly suffix = computed(() => (this.status() === 'DISMISSED' ? ' sans suite' : ''));
 
   constructor() {
     effect(() => {
