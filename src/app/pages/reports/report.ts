@@ -55,7 +55,14 @@ type Mode = 'resolve' | 'dismiss' | 'hide' | 'restore';
               <blockquote class="quote">{{ t.text || (r.targetLabel ?? 'Aucun texte') }}</blockquote>
               <div class="small muted facts">
                 @if (t.authorName) {
-                  <span>{{ authorRole(r) }} : {{ t.authorName }}</span>
+                  <span>
+                    {{ authorRole(r) }} :
+                    @if (t.authorId) {
+                      <a [routerLink]="['/clients']" [queryParams]="{ id: t.authorId }">{{ t.authorName }}</a>
+                    } @else {
+                      {{ t.authorName }}
+                    }
+                  </span>
                 }
                 @if (t.businessId) {
                   <a [routerLink]="['/providers', t.businessId]">Fiche de l’entreprise {{ t.businessName }}</a>
@@ -115,6 +122,11 @@ type Mode = 'resolve' | 'dismiss' | 'hide' | 'restore';
             }
             <div class="small muted facts">
               <a [routerLink]="['/clients']" [queryParams]="{ id: r.reporterId }">Compte de l’auteur du signalement</a>
+              @if (d.target?.authorId; as authorId) {
+                <a [routerLink]="['/clients']" [queryParams]="{ id: authorId }">
+                  Compte {{ authorAccount(r) }} (suspendre, noter)
+                </a>
+              }
               @if (d.target?.businessId; as businessId) {
                 <a [routerLink]="['/providers', businessId]">Compte de l’entreprise (suspendre, noter)</a>
               }
@@ -227,8 +239,24 @@ export class ReportPage {
         return 'Auteur de l’avis';
       case 'MESSAGE':
         return 'Expéditeur';
+      case 'BUSINESS':
+        return 'Gérant';
       default:
         return 'Client';
+    }
+  }
+
+  /** « Compte … » : à qui appartient la cible signalée. */
+  protected authorAccount(r: ReportRow): string {
+    switch (r.targetType) {
+      case 'REVIEW':
+        return 'de l’auteur de l’avis';
+      case 'MESSAGE':
+        return 'de l’expéditeur';
+      case 'BUSINESS':
+        return 'du gérant';
+      default:
+        return 'du client';
     }
   }
 

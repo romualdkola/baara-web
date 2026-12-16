@@ -351,6 +351,8 @@ export interface ReportTarget {
   rating: number | null;
   hidden: boolean;
   authorName: string | null;
+  /** Compte de l'auteur : client de la demande ou de la mission, auteur de l'avis, expéditeur, gérant de l'entreprise. */
+  authorId: number | null;
 }
 
 export interface ReportDetail {
