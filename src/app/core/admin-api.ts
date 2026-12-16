@@ -7,11 +7,16 @@ import {
   AccountState,
   AccountStatus,
   AdminRequestDetail,
+  Audience,
+  AudienceCounts,
   AuditEntry,
   ClientDetail,
   ClientRow,
   Dashboard,
+  DayPoint,
   Invited,
+  JournalEntry,
+  MessageThread,
   Period,
   ProviderDetail,
   ProviderRow,
@@ -69,6 +74,14 @@ export class AdminApi {
   request(id: number) {
     return this.get<AdminRequestDetail>(`/requests/${id}`);
   }
+  /** Courbes du tableau de bord : un point par jour, aujourd'hui compris. */
+  series(days: number) {
+    return this.get<DayPoint[]>('/dashboard/series', { days });
+  }
+  /** Messages de la demande, fil par entreprise. La consultation est inscrite au journal. */
+  requestMessages(id: number) {
+    return this.get<MessageThread[]>(`/requests/${id}/messages`);
+  }
 
   // Vérifications
   verifications(status: VerificationStatus, q: string) {
@@ -114,6 +127,10 @@ export class AdminApi {
   resetPassword(accountId: number) {
     return this.post<TemporaryPassword>(`/accounts/${accountId}/reset-password`, {});
   }
+  /** Ferme toutes les sessions du compte : reconnexion demandée sur chaque appareil. */
+  signOut(accountId: number) {
+    return this.post<{ accountId: number; sessionsClosed: number }>(`/accounts/${accountId}/sign-out`);
+  }
   addNote(accountId: number, note: string) {
     return this.post<AuditEntry>(`/accounts/${accountId}/notes`, { note });
   }
@@ -149,6 +166,29 @@ export class AdminApi {
   }
   updateTrade(id: number, changes: Partial<Pick<TradeRow, 'family' | 'label' | 'active' | 'sortOrder'>>) {
     return this.patch<TradeRow>(`/trades/${id}`, changes);
+  }
+  /** Fusionne le métier id dans intoId : demandes et prestataires déplacés, doublon supprimé. */
+  mergeTrade(id: number, intoId: number) {
+    return this.post<TradeRow>(`/trades/${id}/merge`, { intoId });
+  }
+
+  // Journal et notifications (super admin)
+  journal(filter: {
+    targetType?: string | null;
+    action?: string | null;
+    staffId?: number | null;
+    q?: string;
+    hideLogins?: string | null;
+    before?: number | null;
+    limit?: number;
+  }) {
+    return this.get<JournalEntry[]>('/audit', filter);
+  }
+  audience() {
+    return this.get<AudienceCounts>('/notifications/audience');
+  }
+  broadcast(audience: Audience, title: string, body: string) {
+    return this.post<{ audience: Audience; recipients: number }>('/notifications', { audience, title, body });
   }
 
   // Équipe

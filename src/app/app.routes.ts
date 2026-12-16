@@ -33,6 +33,18 @@ export const routes: Routes = [
       { path: 'trades', title: 'Métiers · Baara', loadComponent: () => import('./pages/trades/trades').then((m) => m.TradesPage) },
       { path: 'account', title: 'Mon compte · Baara', loadComponent: () => import('./pages/account/account').then((m) => m.AccountPage) },
       {
+        path: 'journal',
+        title: 'Journal · Baara',
+        canActivate: [rightGuard('admin')],
+        loadComponent: () => import('./pages/journal/journal').then((m) => m.JournalPage),
+      },
+      {
+        path: 'notifications',
+        title: 'Notifications · Baara',
+        canActivate: [rightGuard('admin')],
+        loadComponent: () => import('./pages/notifications/notifications').then((m) => m.NotificationsPage),
+      },
+      {
         path: 'team',
         title: 'Équipe · Baara',
         canActivate: [rightGuard('read')],

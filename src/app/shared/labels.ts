@@ -123,6 +123,21 @@ const ACTIONS: Record<string, string> = {
   REPORT_DISMISSED: 'Signalement classé sans suite',
   REVIEW_HIDDEN: 'Avis masqué',
   REVIEW_RESTORED: 'Avis rétabli',
+  ACCOUNT_SIGNED_OUT: 'Déconnecté de tous les appareils',
+  MESSAGES_VIEWED: 'Messages consultés',
+  BROADCAST_SENT: 'Notification envoyée',
+  TRADE_MERGED: 'Métiers fusionnés',
+};
+
+/** Cibles du journal d'audit, en clair. */
+export const TARGET_TYPES: Record<string, string> = {
+  ACCOUNT: 'Comptes',
+  VERIFICATION: 'Vérifications',
+  REVIEW: 'Avis',
+  REQUEST: 'Demandes',
+  TRADE: 'Métiers',
+  STAFF: 'Équipe',
+  BROADCAST: 'Notifications',
 };
 
 const TABLES = { request: REQUEST, provider: PROVIDER, account: ACCOUNT, mission: MISSION, proposal: PROPOSAL, report: REPORT };
@@ -137,6 +152,11 @@ export class BadgePipe implements PipeTransform {
   transform(status: string | null | undefined, kind: BadgeKind): Badge {
     return badge(kind, status);
   }
+}
+
+/** Action du journal en clair (pour les exports). */
+export function actionLabel(action: string): string {
+  return ACTIONS[action] ?? action;
 }
 
 @Pipe({ name: 'action' })

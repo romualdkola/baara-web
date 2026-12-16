@@ -1,3 +1,5 @@
+import { Right } from '../../core/auth';
+
 /** Rubriques et écrans du menu, partagés par le menu latéral, le fil d'Ariane et la palette ⌘K. */
 export interface NavItem {
   path: string;
@@ -8,6 +10,8 @@ export interface NavItem {
   keywords?: string;
   /** Faux : écran absent du menu latéral (il reste dans la palette et le menu du compte). */
   menu?: false;
+  /** Droit nécessaire pour voir l'écran (menu, palette). */
+  right?: Right;
 }
 
 export interface NavSection {
@@ -42,6 +46,8 @@ export const NAV: NavSection[] = [
     title: 'Administration',
     items: [
       { path: '/team', label: 'Équipe', icon: 'team', keywords: 'membres staff rôles' },
+      { path: '/journal', label: 'Journal', icon: 'history', keywords: 'audit historique traces actions', right: 'admin' },
+      { path: '/notifications', label: 'Notifications', icon: 'bell', keywords: 'push annonce message envoyer', right: 'admin' },
       { path: '/account', label: 'Mon compte', icon: 'user', keywords: 'mot de passe thème profil sécurité', menu: false },
     ],
   },

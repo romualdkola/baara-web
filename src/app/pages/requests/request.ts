@@ -2,18 +2,19 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
-import { errorMessage } from '../../core/auth';
+import { AuthService, errorMessage } from '../../core/auth';
 import { AdminRequestDetail } from '../../core/models';
 import { DayPipe, DayTimePipe, FcfaPipe, InitialsPipe } from '../../shared/format';
 import { BadgePipe } from '../../shared/labels';
 import { Icon } from '../../shared/icon';
+import { RequestMessages } from './request-messages';
 
 const SLOTS: Record<string, string> = { MORNING: 'matin', AFTERNOON: 'après-midi', EVENING: 'soir', ANYTIME: 'peu importe' };
 
 /** Détail d'une demande : client, besoin, propositions reçues, mission et ses étapes. */
 @Component({
   selector: 'app-request',
-  imports: [RouterLink, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, Icon],
+  imports: [RouterLink, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, Icon, RequestMessages],
   styleUrl: './request.scss',
   template: `
     <div class="page">
@@ -110,6 +111,9 @@ const SLOTS: Record<string, string> = { MORNING: 'matin', AFTERNOON: 'après-mid
                 </div>
               </section>
             }
+            @if (auth.can('moderate')) {
+              <app-request-messages [requestId]="r.id" />
+            }
           </div>
 
           <div class="side">
@@ -159,6 +163,7 @@ const SLOTS: Record<string, string> = { MORNING: 'matin', AFTERNOON: 'après-mid
 })
 export class RequestPage {
   private readonly api = inject(AdminApi);
+  protected readonly auth = inject(AuthService);
 
   readonly id = input.required<string>();
 

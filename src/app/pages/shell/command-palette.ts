@@ -2,6 +2,7 @@ import { afterNextRender, Component, computed, effect, ElementRef, inject, outpu
 import { Router } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
+import { AuthService } from '../../core/auth';
 import { initials } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { badge } from '../../shared/labels';
@@ -76,6 +77,7 @@ const PER_GROUP = 5;
 export class CommandPalette {
   private readonly api = inject(AdminApi);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
 
   readonly closed = output<void>();
@@ -90,6 +92,7 @@ export class CommandPalette {
     return NAV.flatMap((s) =>
       s.items
         .filter((i) => {
+          if (i.right && !this.auth.can(i.right)) return false;
           const text = fold(`${i.label} ${s.title} ${i.keywords ?? ''}`);
           return words.every((w) => text.includes(w));
         })

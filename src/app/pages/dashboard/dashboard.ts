@@ -6,11 +6,12 @@ import { AuthService, errorMessage } from '../../core/auth';
 import { Dashboard, Period } from '../../core/models';
 import { AgoPipe, FcfaPipe, InitialsPipe, RatingPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
+import { TrendChart } from './trend-chart';
 
 /** Tableau de bord : chiffres de la période, choses à traiter, dernières demandes. */
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, FcfaPipe, AgoPipe, RatingPipe, InitialsPipe, Icon],
+  imports: [RouterLink, FcfaPipe, AgoPipe, RatingPipe, InitialsPipe, Icon, TrendChart],
   styleUrl: './dashboard.scss',
   template: `
     <div class="page">
@@ -58,6 +59,8 @@ import { Icon } from '../../shared/icon';
             <span class="small muted">dont {{ d.kpis.newProviders }} prestataires</span>
           </div>
         </div>
+
+        <app-trend-chart />
 
         <div class="grid">
           <section class="card flush">
