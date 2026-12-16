@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { AuthService } from '../../core/auth';
-import { initials } from '../../shared/format';
+import { initials, phone } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { badge } from '../../shared/labels';
 import { fold, NAV } from './nav';
@@ -169,14 +169,14 @@ export class CommandPalette {
       ...providers.slice(0, PER_GROUP).map((p) => ({
         group: 'Prestataires',
         label: p.businessName,
-        sub: [p.fullName, p.phone, badge('provider', p.status).label].filter(Boolean).join(' · '),
+        sub: [p.fullName, phone(p.phone), badge('provider', p.status).label].filter(Boolean).join(' · '),
         initials: initials(p.businessName),
         link: ['/providers', String(p.businessId)],
       })),
       ...clients.slice(0, PER_GROUP).map((c) => ({
         group: 'Clients',
         label: c.fullName || 'Sans nom',
-        sub: [c.phone, badge('account', c.status).label].join(' · '),
+        sub: [phone(c.phone), badge('account', c.status).label].join(' · '),
         initials: initials(c.fullName),
         link: ['/clients'],
         query: { id: c.id },

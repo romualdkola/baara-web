@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
 import { AdminRequestDetail } from '../../core/models';
-import { DayPipe, DayTimePipe, FcfaPipe, InitialsPipe } from '../../shared/format';
+import { DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, PhonePipe } from '../../shared/format';
 import { BadgePipe } from '../../shared/labels';
 import { Icon } from '../../shared/icon';
 import { RequestMessages } from './request-messages';
@@ -14,7 +14,7 @@ const SLOTS: Record<string, string> = { MORNING: 'matin', AFTERNOON: 'après-mid
 /** Détail d'une demande : client, besoin, propositions reçues, mission et ses étapes. */
 @Component({
   selector: 'app-request',
-  imports: [RouterLink, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, Icon, RequestMessages],
+  imports: [PhonePipe, RouterLink, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, Icon, RequestMessages],
   styleUrl: './request.scss',
   template: `
     <div class="page">
@@ -148,7 +148,7 @@ const SLOTS: Record<string, string> = { MORNING: 'matin', AFTERNOON: 'après-mid
                   <span class="avatar">{{ d.client.fullName | initials }}</span>
                   <span class="grow">
                     <strong>{{ d.client.fullName || 'Sans nom' }}</strong>
-                    <span class="small muted">{{ d.client.phone }}</span>
+                    <span class="small muted">{{ d.client.phone | phone }}</span>
                   </span>
                   <span class="pill {{ cs.tone }}">{{ cs.label }}</span>
                 </div>

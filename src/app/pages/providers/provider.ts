@@ -5,7 +5,7 @@ import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
 import { ProviderDetail } from '../../core/models';
 import { AccountActions } from '../../shared/account-actions';
-import { DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe } from '../../shared/format';
+import { DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, PhonePipe, RatingPipe } from '../../shared/format';
 import { HistoryList } from '../../shared/history-list';
 import { BadgePipe } from '../../shared/labels';
 import { ReasonDialog } from '../../shared/reason-dialog';
@@ -14,7 +14,7 @@ import { Icon } from '../../shared/icon';
 /** Fiche prestataire : chiffres, équipe, missions, avis (masquables), historique ; suspension et notes internes. */
 @Component({
   selector: 'app-provider',
-  imports: [RouterLink, AccountActions, HistoryList, ReasonDialog, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe, Icon],
+  imports: [PhonePipe, RouterLink, AccountActions, HistoryList, ReasonDialog, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe, Icon],
   styleUrl: './provider.scss',
   template: `
     <div class="page">
@@ -43,7 +43,7 @@ import { Icon } from '../../shared/icon';
                       <span><app-icon name="pin" [size]="14" /> {{ d.radiusKm }} km</span>
                       @if (d.manager) {
                         <span><app-icon name="user" [size]="14" /> {{ d.manager.fullName }}</span>
-                        <span><app-icon name="phone" [size]="14" /> {{ d.manager.phone }}</span>
+                        <span><app-icon name="phone" [size]="14" /> {{ d.manager.phone | phone }}</span>
                       }
                       <span><app-icon name="calendar" [size]="14" /> membre depuis {{ d.createdAt | day }}</span>
                     </div>
@@ -182,7 +182,7 @@ import { Icon } from '../../shared/icon';
                       <div class="list-line">
                         <span class="avatar green">{{ m.fullName | initials }}</span>
                         <span class="grow"><strong>{{ m.fullName }}</strong>
-                          <span class="small muted">{{ m.role === 'MANAGER' ? 'Gérant' : 'Artisan' }} · {{ m.phone }}</span></span>
+                          <span class="small muted">{{ m.role === 'MANAGER' ? 'Gérant' : 'Artisan' }} · {{ m.phone | phone }}</span></span>
                         <span class="pill {{ v.tone }}">{{ v.label }}</span>
                       </div>
                     }

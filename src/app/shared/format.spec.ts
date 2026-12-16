@@ -1,4 +1,4 @@
-import { ago, fcfa, initials, rating } from './format';
+import { ago, fcfa, initials, phone, rating } from './format';
 import { badge } from './labels';
 
 describe('affichage', () => {
@@ -20,6 +20,19 @@ describe('affichage', () => {
     expect(ago(minutesAgo(5 * 60))).toBe('il y a 5 h');
     expect(ago(minutesAgo(26 * 60))).toBe('hier');
     expect(ago(minutesAgo(3 * 24 * 60))).toBe('il y a 3 jours');
+  });
+
+  it('écrit les numéros burkinabè par paires', () => {
+    expect(phone('+22670123456')).toBe('+226 70 12 34 56');
+    expect(phone('+226 70 12 34 56')).toBe('+226 70 12 34 56');
+  });
+
+  it('garde l’affichage des anciens comptes ivoiriens et laisse les autres numéros tels quels', () => {
+    expect(phone('+2250712345678')).toBe('+225 07 12 34 56 78');
+    expect(phone('+33612345678')).toBe('+33612345678');
+    expect(phone('+2267012345')).toBe('+2267012345');
+    expect(phone('deleted-12')).toBe('deleted-12');
+    expect(phone(null)).toBe('—');
   });
 
   it('prend les initiales des deux premiers mots', () => {

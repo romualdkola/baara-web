@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
 import { QueueItem, VerificationStatus } from '../../core/models';
-import { AgoPipe, InitialsPipe } from '../../shared/format';
+import { AgoPipe, InitialsPipe, PhonePipe } from '../../shared/format';
 import { csvDay, downloadCsv } from '../../shared/csv';
 import { Icon } from '../../shared/icon';
 import { badge } from '../../shared/labels';
@@ -13,7 +13,7 @@ import { badge } from '../../shared/labels';
 /** File de vérification : dossiers en attente (les plus anciens d'abord), refusés, validés. */
 @Component({
   selector: 'app-verification-queue',
-  imports: [FormsModule, AgoPipe, InitialsPipe, Icon],
+  imports: [PhonePipe, FormsModule, AgoPipe, InitialsPipe, Icon],
   template: `
     <div class="page">
       <div class="page-head">
@@ -62,7 +62,7 @@ import { badge } from '../../shared/labels';
                         <span class="avatar">{{ p.fullName || p.businessName | initials }}</span>
                         <span>
                           <div class="cell-main">{{ p.fullName || p.businessName }}</div>
-                          <div class="cell-sub">{{ p.phone }}</div>
+                          <div class="cell-sub">{{ p.phone | phone }}</div>
                         </span>
                       </div>
                     </td>

@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
 import { ReviewDetail } from '../../core/models';
-import { AgoPipe, DayPipe, DayTimePipe, InitialsPipe } from '../../shared/format';
+import { AgoPipe, DayPipe, DayTimePipe, InitialsPipe, PhonePipe } from '../../shared/format';
 import { HistoryList } from '../../shared/history-list';
 import { BadgePipe, DOCUMENTS } from '../../shared/labels';
 import { ReasonDialog } from '../../shared/reason-dialog';
@@ -13,7 +13,7 @@ import { Icon } from '../../shared/icon';
 /** Examen d'un dossier : pièces, points de contrôle, décision (validation ou refus motivé), historique. */
 @Component({
   selector: 'app-review',
-  imports: [RouterLink, AgoPipe, DayPipe, DayTimePipe, InitialsPipe, BadgePipe, ReasonDialog, HistoryList, Icon],
+  imports: [PhonePipe, RouterLink, AgoPipe, DayPipe, DayTimePipe, InitialsPipe, BadgePipe, ReasonDialog, HistoryList, Icon],
   styleUrl: './review.scss',
   template: `
     <div class="page">
@@ -113,7 +113,7 @@ import { Icon } from '../../shared/icon';
                 </button>
               }
               <div class="facts-list">
-                <div class="info-line"><span>Téléphone vérifié par SMS</span><strong>{{ d.phone }}</strong></div>
+                <div class="info-line"><span>Téléphone vérifié par SMS</span><strong>{{ d.phone | phone }}</strong></div>
                 <div class="info-line"><span>Envoyé le</span><strong>{{ d.submittedAt | day }}</strong></div>
                 @if (d.previous.length) {
                   <div class="info-line"><span>Dossiers précédents</span><strong>{{ d.previous.length }}</strong></div>

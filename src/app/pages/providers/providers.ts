@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
 import { ProviderRow, ProviderStatusFilter, TradeRow } from '../../core/models';
-import { AgoPipe, InitialsPipe, RatingPipe } from '../../shared/format';
+import { AgoPipe, InitialsPipe, PhonePipe, RatingPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { badge, BadgePipe } from '../../shared/labels';
 import { csvDay, downloadCsv } from '../../shared/csv';
@@ -13,7 +13,7 @@ import { csvDay, downloadCsv } from '../../shared/csv';
 /** Prestataires : onglets par statut, filtre par métier, recherche, export CSV de la liste affichée. */
 @Component({
   selector: 'app-providers',
-  imports: [FormsModule, AgoPipe, RatingPipe, BadgePipe, InitialsPipe, Icon],
+  imports: [PhonePipe, FormsModule, AgoPipe, RatingPipe, BadgePipe, InitialsPipe, Icon],
   styles: `
     .trade-filter {
       min-width: 180px;
@@ -84,7 +84,7 @@ import { csvDay, downloadCsv } from '../../shared/csv';
                         <span class="avatar">{{ p.businessName | initials }}</span>
                         <span>
                           <div class="cell-main">{{ p.businessName }}</div>
-                          <div class="cell-sub">{{ p.fullName }} · {{ p.phone }}</div>
+                          <div class="cell-sub">{{ p.fullName }} · {{ p.phone | phone }}</div>
                         </span>
                       </div>
                     </td>

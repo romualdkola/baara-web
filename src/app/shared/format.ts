@@ -26,6 +26,21 @@ export function ago(value: string | null | undefined): string {
   return days === 1 ? 'hier' : `il y a ${days} jours`;
 }
 
+// Longueur du numéro national des indicatifs affichés par paires : Burkina Faso, et Côte d'Ivoire pour les anciens comptes
+const NATIONAL_DIGITS: Record<string, number> = { '+226': 8, '+225': 10 };
+
+/** Numéro lisible : « +22670123456 » → « +226 70 12 34 56 ». Les autres formats restent tels quels ; rien → « — ». */
+export function phone(value: string | null | undefined): string {
+  if (!value) return '—';
+  const compact = value.replace(/\s/g, '');
+  for (const [code, length] of Object.entries(NATIONAL_DIGITS)) {
+    if (compact.startsWith(code) && compact.length === code.length + length && /^\d+$/.test(compact.slice(code.length))) {
+      return `${code} ${compact.slice(code.length).match(/\d{2}/g)!.join(' ')}`;
+    }
+  }
+  return value;
+}
+
 export function initials(name: string | null | undefined): string {
   return (name ?? '?')
     .trim()
@@ -67,6 +82,13 @@ export class DayTimePipe implements PipeTransform {
 export class DayPipe implements PipeTransform {
   transform(value: string | null | undefined): string {
     return value ? day.format(new Date(value)) : '—';
+  }
+}
+
+@Pipe({ name: 'phone' })
+export class PhonePipe implements PipeTransform {
+  transform(value: string | null | undefined): string {
+    return phone(value);
   }
 }
 
