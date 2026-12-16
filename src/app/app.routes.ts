@@ -51,6 +51,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/app-config/app-config').then((m) => m.AppConfigPage),
       },
       {
+        path: 'legal',
+        title: 'Textes légaux · Baara',
+        canActivate: [rightGuard('read')],
+        loadComponent: () => import('./pages/legal/legal').then((m) => m.LegalPage),
+      },
+      {
         path: 'team',
         title: 'Équipe · Baara',
         canActivate: [rightGuard('read')],

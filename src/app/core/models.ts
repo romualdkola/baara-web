@@ -461,3 +461,31 @@ export type AppConfigChanges = Partial<{
   androidStoreUrl: string;
   iosStoreUrl: string;
 }>;
+
+export type LegalKind = 'TERMS' | 'PRIVACY';
+
+/** Une version d'un texte légal. */
+export interface LegalDocument {
+  id: number;
+  kind: LegalKind;
+  version: number;
+  title: string;
+  summary: string | null;
+  content: string;
+  publishedAt: string;
+}
+
+/** Version vue par l'équipe : en vigueur ou non, et combien de comptes l'ont acceptée. */
+export interface AdminLegalDocument {
+  document: LegalDocument;
+  current: boolean;
+  acceptances: number;
+  publishedBy: number | null;
+}
+
+export interface LegalDraft {
+  kind: LegalKind;
+  title: string;
+  summary: string;
+  content: string;
+}

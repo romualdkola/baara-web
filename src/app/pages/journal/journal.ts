@@ -21,6 +21,7 @@ const ICONS: Record<string, string> = {
   STAFF: 'team',
   BROADCAST: 'bell',
   APP_CONFIG: 'phone',
+  LEGAL: 'file',
 };
 
 /**
@@ -237,6 +238,8 @@ export class JournalPage {
         return { path: ['/team'] };
       case 'APP_CONFIG':
         return { path: ['/app-config'] };
+      case 'LEGAL':
+        return { path: ['/legal'] };
       default:
         return null;
     }
