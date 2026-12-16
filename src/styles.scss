@@ -21,6 +21,10 @@
   --line: #eee3d5;
   --line-soft: #f3ebe0;
   --white: #ffffff;
+  /* Fond des cartes, tableaux, barre du haut ; texte posé sur l'encre ou le jaune */
+  --surface: #ffffff;
+  --on-ink: #ffffff;
+  --on-yellow: #2a1a12;
 
   /* Neutres chauds pour les champs, les boutons clairs et les survols */
   --gray-100: #faf6f0;
@@ -44,6 +48,37 @@
   --display: 'Inter', system-ui, sans-serif;
   --body: 'Inter', system-ui, sans-serif;
   --brand: 'Bricolage Grotesque', system-ui, sans-serif;
+}
+
+/* Thème sombre : mêmes teintes Baara, fonds brun nuit, tons pâles remplacés par des voiles. */
+[data-theme='dark'] {
+  --terra: #d0582c;
+  --terra-dark: #f2a585;
+  --terra-light: rgba(208, 88, 44, 0.16);
+  --green: #2b7d5d;
+  --green-dark: #8fd3b4;
+  --green-light: rgba(43, 125, 93, 0.22);
+  --yellow-light: rgba(242, 179, 61, 0.14);
+  --yellow-ink: #f4c46a;
+  --ink: #f3e9df;
+  --ink-soft: #d9c9b9;
+  --muted: #a48f7e;
+  --sand: #17100b;
+  --line: #3b2c22;
+  --line-soft: #2d2119;
+  --surface: #211710;
+  --on-ink: #211710;
+  --gray-100: #281c14;
+  --gray-200: #33251b;
+  --gray-300: #4a382b;
+  --aside-bg: #120b07;
+  --aside-bg-hover: #23170f;
+  --shadow: 0 0 20px 0 rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 10px 30px 0 rgba(0, 0, 0, 0.5);
+}
+[data-theme='dark'] input::placeholder,
+[data-theme='dark'] textarea::placeholder {
+  color: #7d6858;
 }
 
 * {
@@ -179,7 +214,7 @@ app-icon {
 
 /* Cartes : en-tête (titre et outils), corps, pied */
 .card {
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line-soft);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -260,7 +295,7 @@ app-icon {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line-soft);
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -376,7 +411,7 @@ app-icon {
   justify-content: center;
   gap: 8px;
   background: var(--ink);
-  color: var(--white);
+  color: var(--on-ink);
   white-space: nowrap;
   transition:
     background 0.15s,
@@ -486,7 +521,7 @@ button:focus-visible {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 4px;
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line-soft);
   border-radius: 10px;
   padding: 4px;
@@ -573,7 +608,7 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  background: var(--white);
+  background: var(--surface);
   border-color: var(--gray-300);
 }
 input[type='checkbox'] {
@@ -631,7 +666,7 @@ select {
 }
 .pill.yellow {
   background: var(--yellow);
-  color: var(--ink);
+  color: var(--on-yellow);
 }
 .pill.yellow-soft {
   background: var(--yellow-light);
@@ -647,12 +682,12 @@ select {
 }
 .pill.ink {
   background: var(--ink);
-  color: var(--white);
+  color: var(--on-ink);
 }
 
 /* Tableaux (table-row-dashed) */
 .table-wrap {
-  background: var(--white);
+  background: var(--surface);
   border: 1px solid var(--line-soft);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -858,7 +893,7 @@ code.secret {
   animation: fade 0.15s ease-out;
 }
 .dialog {
-  background: var(--white);
+  background: var(--surface);
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
   width: min(520px, 100%);
@@ -921,7 +956,7 @@ code.secret {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--white);
+  background: var(--surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
 }
 

@@ -7,7 +7,8 @@ import { errorMessage } from '../../core/auth';
 import { ProviderRow, ProviderStatusFilter, TradeRow } from '../../core/models';
 import { AgoPipe, InitialsPipe, RatingPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
-import { BadgePipe } from '../../shared/labels';
+import { badge, BadgePipe } from '../../shared/labels';
+import { csvDay, downloadCsv } from '../../shared/csv';
 
 /** Prestataires : onglets par statut, filtre par métier, recherche, export CSV de la liste affichée. */
 @Component({
@@ -138,20 +139,16 @@ export class ProvidersPage {
     this.router.navigate(['/providers', p.businessId]);
   }
 
-  /** Export de la liste affichée, séparateur point-virgule pour Excel en français. */
+  /** Export de la liste affichée. */
   protected exportCsv(): void {
-    const head = ['Entreprise', 'Nom', 'Téléphone', 'Métiers', 'Note', 'Avis', 'Missions', 'Statut', 'Inscrit le'];
-    const lines = this.rows().map((p) =>
-      [p.businessName, p.fullName ?? '', p.phone, p.trades ?? '', p.ratingAvg ?? '', p.ratingCount, p.completedMissions,
-        p.status, p.createdAt.slice(0, 10)].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(';'),
+    downloadCsv(
+      'prestataires',
+      ['Entreprise', 'Nom', 'Téléphone', 'Métiers', 'Note', 'Avis', 'Missions', 'Statut', 'Inscrit le'],
+      this.rows().map((p) => [p.businessName, p.fullName, p.phone, p.trades, p.ratingAvg, p.ratingCount,
+        p.completedMissions, badge('provider', p.status).label, csvDay(p.createdAt)]),
     );
-    const blob = new Blob(['﻿' + [head.join(';'), ...lines].join('\n')], { type: 'text/csv;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `prestataires-${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(link.href);
   }
+
 
   private async load(filter: { status: ProviderStatusFilter | null; tradeId: number | null; q: string }): Promise<void> {
     this.loading.set(true);

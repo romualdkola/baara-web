@@ -8,9 +8,10 @@ import { AccountStatus, ClientDetail, ClientRow } from '../../core/models';
 import { AccountActions } from '../../shared/account-actions';
 import { DayPipe, FcfaPipe, InitialsPipe } from '../../shared/format';
 import { HistoryList } from '../../shared/history-list';
-import { BadgePipe } from '../../shared/labels';
+import { badge, BadgePipe } from '../../shared/labels';
 import { RequestTable } from '../../shared/request-table';
 import { Icon } from '../../shared/icon';
+import { csvDay, downloadCsv } from '../../shared/csv';
 
 /**
  * Clients : liste à gauche, fiche du client choisi à droite (chiffres, demandes, historique, actions).
@@ -27,6 +28,9 @@ import { Icon } from '../../shared/icon';
           <h1>Clients</h1>
           <p class="muted">Les comptes de l’app : demandes, statut, suppression programmée.</p>
         </div>
+        <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
+          <app-icon name="download" [size]="17" /> Exporter (CSV)
+        </button>
       </div>
 
       @if (error()) {
@@ -207,5 +211,15 @@ export class ClientsPage {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Export de la liste affichée. */
+  protected exportCsv(): void {
+    downloadCsv(
+      'clients',
+      ['Nom', 'Téléphone', 'Statut', 'Aussi prestataire', 'Demandes', 'Dernière demande', 'Inscrit le', 'Suppression programmée'],
+      this.rows().map((c) => [c.fullName, c.phone, badge('account', c.status).label, c.provider, c.requestCount,
+        csvDay(c.lastRequestAt), csvDay(c.createdAt), csvDay(c.deletionScheduledAt)]),
+    );
   }
 }

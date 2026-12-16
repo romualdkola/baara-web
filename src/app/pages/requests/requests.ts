@@ -5,11 +5,14 @@ import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
 import { RequestRow, Stage } from '../../core/models';
 import { RequestTable } from '../../shared/request-table';
+import { csvDay, downloadCsv } from '../../shared/csv';
+import { Icon } from '../../shared/icon';
+import { badge } from '../../shared/labels';
 
 /** Demandes et missions de toute la plateforme, par étape, avec recherche par référence, client ou prestataire. */
 @Component({
   selector: 'app-requests',
-  imports: [FormsModule, RequestTable],
+  imports: [FormsModule, RequestTable, Icon],
   template: `
     <div class="page">
       <div class="page-head">
@@ -17,6 +20,9 @@ import { RequestTable } from '../../shared/request-table';
           <h1>Demandes et missions</h1>
           <p class="muted">Toutes les demandes de la plateforme, de la publication au paiement.</p>
         </div>
+        <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
+          <app-icon name="download" [size]="17" /> Exporter (CSV)
+        </button>
       </div>
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>
@@ -88,5 +94,15 @@ export class RequestsPage {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Export de la liste affichée. */
+  protected exportCsv(): void {
+    downloadCsv(
+      'demandes',
+      ['Référence', 'Demande', 'Métier', 'Quartier', 'Urgent', 'Client', 'Prestataire', 'Montant (FCFA)', 'Propositions', 'Statut', 'Créée le'],
+      this.rows().map((r) => [r.ref, r.title, r.trade, r.district, r.urgent, r.clientName, r.businessName, r.amountFcfa,
+        r.proposalCount, badge('request', r.status).label, csvDay(r.createdAt)]),
+    );
   }
 }

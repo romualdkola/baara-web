@@ -8,51 +8,18 @@ import { AuthService } from '../../core/auth';
 import { InitialsPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ROLES } from '../../shared/labels';
-
-interface NavItem {
-  path: string;
-  label: string;
-  icon: string;
-  count?: 'pending' | 'reports';
-}
-
-interface NavSection {
-  title: string;
-  items: NavItem[];
-}
+import { ThemeMode, ThemeService } from '../../core/theme';
+import { CommandPalette } from './command-palette';
+import { NAV } from './nav';
 
 interface Crumb {
   label: string;
   link?: string;
 }
 
-const NAV: NavSection[] = [
-  { title: 'Pilotage', items: [{ path: '/', label: 'Tableau de bord', icon: 'dashboard' }] },
-  {
-    title: 'Modération',
-    items: [
-      { path: '/verifications', label: 'Vérifications', icon: 'shield', count: 'pending' },
-      { path: '/reports', label: 'Signalements', icon: 'flag', count: 'reports' },
-    ],
-  },
-  {
-    title: 'Comptes',
-    items: [
-      { path: '/providers', label: 'Prestataires', icon: 'tools' },
-      { path: '/clients', label: 'Clients', icon: 'users' },
-    ],
-  },
-  {
-    title: 'Activité',
-    items: [
-      { path: '/requests', label: 'Demandes et missions', icon: 'file' },
-      { path: '/trades', label: 'Métiers', icon: 'layers' },
-    ],
-  },
-  { title: 'Administration', items: [{ path: '/team', label: 'Équipe', icon: 'team' }] },
-];
-
 const MINI_KEY = 'baara.aside.mini';
+/** Les compteurs de la cloche et du menu se rafraîchissent chaque minute, onglet visible seulement. */
+const REFRESH_MS = 60_000;
 
 /**
  * Cadre du back-office, façon Metronic : menu latéral sombre (repliable sur ordinateur, tiroir sur mobile),
@@ -60,7 +27,7 @@ const MINI_KEY = 'baara.aside.mini';
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, InitialsPipe, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, InitialsPipe, Icon, CommandPalette],
   styleUrl: './shell.scss',
   template: `
     <div class="layout" [class.mini]="mini()" [class.drawer-open]="drawer()">
@@ -79,6 +46,7 @@ const MINI_KEY = 'baara.aside.mini';
           @for (s of nav; track s.title) {
             <div class="section">{{ s.title }}</div>
             @for (item of s.items; track item.path) {
+              @if (item.menu !== false) {
               <a [routerLink]="item.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: item.path === '/' }"
                 [attr.title]="mini() ? item.label : null">
                 <span class="ico"><app-icon [name]="item.icon" [size]="20" /></span>
@@ -87,6 +55,7 @@ const MINI_KEY = 'baara.aside.mini';
                   <span class="count" [attr.aria-label]="n + (item.count === 'pending' ? ' en attente' : ' ouverts')">{{ n }}</span>
                 }
               </a>
+              }
             }
           }
         </nav>
@@ -126,10 +95,12 @@ const MINI_KEY = 'baara.aside.mini';
 
           <span class="spacer"></span>
 
-          <form class="quick-search" role="search" (submit)="search($event, q.value); q.value = ''">
+          <button type="button" class="quick-search" aria-label="Accès rapide (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K"
+            (click)="openPalette($event)">
             <app-icon name="search" [size]="17" />
-            <input #q type="search" placeholder="Rechercher une demande (BA-0412)" aria-label="Rechercher une demande" />
-          </form>
+            <span class="qs-text">Rechercher un écran, un compte, une demande…</span>
+            <kbd>{{ shortcut }}</kbd>
+          </button>
 
           <div class="drop">
             <button type="button" class="btn icon ghost bell" aria-label="Choses à traiter" [attr.aria-expanded]="menu() === 'todo'"
@@ -176,9 +147,22 @@ const MINI_KEY = 'baara.aside.mini';
                     </span>
                   </div>
                   <hr class="separator" />
+                  <a class="dropdown-link" routerLink="/account" role="menuitem" (click)="menu.set(null)">
+                    <app-icon name="user" [size]="17" /> Mon compte
+                  </a>
                   <a class="dropdown-link" routerLink="/team" role="menuitem" (click)="menu.set(null)">
                     <app-icon name="team" [size]="17" /> Équipe Baara
                   </a>
+                  <div class="theme-row" role="group" aria-label="Thème" (click)="$event.stopPropagation()">
+                    <span class="small muted">Thème</span>
+                    <div class="tabs">
+                      @for (t of themes; track t.value) {
+                        <button type="button" class="tab" [class.on]="theme.mode() === t.value" [attr.aria-pressed]="theme.mode() === t.value"
+                          (click)="theme.set(t.value)">{{ t.label }}</button>
+                      }
+                    </div>
+                  </div>
+                  <hr class="separator" />
                   <button type="button" class="dropdown-link" role="menuitem" (click)="auth.logout()">
                     <app-icon name="logout" [size]="17" /> Se déconnecter
                   </button>
@@ -198,6 +182,9 @@ const MINI_KEY = 'baara.aside.mini';
         </footer>
       </div>
     </div>
+    @if (palette()) {
+      <app-command-palette (closed)="palette.set(false)" />
+    }
   `,
 })
 export class Shell implements OnInit {
@@ -214,6 +201,14 @@ export class Shell implements OnInit {
   protected readonly todoTotal = computed(() => this.counts().pending + this.counts().reports);
   protected readonly mini = signal(localStorage.getItem(MINI_KEY) === '1');
   protected readonly drawer = signal(false);
+  protected readonly palette = signal(false);
+  protected readonly theme = inject(ThemeService);
+  protected readonly themes: { value: ThemeMode; label: string }[] = [
+    { value: 'light', label: 'Clair' },
+    { value: 'dark', label: 'Sombre' },
+    { value: 'system', label: 'Système' },
+  ];
+  protected readonly shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
   protected readonly menu = signal<'todo' | 'user' | null>(null);
   protected readonly crumbs = signal<Crumb[]>([]);
   protected readonly title = computed(() => this.crumbs().at(-1)?.label ?? '');
@@ -231,6 +226,32 @@ export class Shell implements OnInit {
         this.menu.set(null);
         this.refresh();
       });
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') this.refreshCounts();
+    }, REFRESH_MS);
+    const onVisible = () => document.visibilityState === 'visible' && this.refreshCounts();
+    document.addEventListener('visibilitychange', onVisible);
+    this.destroyRef.onDestroy(() => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    });
+  }
+
+  protected openPalette(event?: Event): void {
+    event?.stopPropagation();
+    this.menu.set(null);
+    this.drawer.set(false);
+    this.palette.set(true);
+  }
+
+  /** ⌘K (Mac) ou Ctrl+K ouvre ou ferme la palette, où que soit le focus. */
+  @HostListener('document:keydown', ['$event'])
+  protected shortcutKey(event: KeyboardEvent): void {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (this.palette()) this.palette.set(false);
+      else this.openPalette();
+    }
   }
 
   protected toggleMini(): void {
@@ -251,15 +272,12 @@ export class Shell implements OnInit {
     this.drawer.set(false);
   }
 
-  /** Recherche rapide : ouvre la liste des demandes filtrée (référence, titre, client, prestataire). */
-  protected search(event: Event, value: string): void {
-    event.preventDefault();
-    const q = value.trim();
-    if (q) this.router.navigate(['/requests'], { queryParams: { search: q } });
-  }
-
   private refresh(): void {
     this.crumbs.set(this.buildCrumbs());
+    this.refreshCounts();
+  }
+
+  private refreshCounts(): void {
     this.api
       .dashboard('TODAY')
       .then((d) => this.counts.set({ pending: d.todo.pendingVerifications, reports: d.todo.openReports ?? 0 }))

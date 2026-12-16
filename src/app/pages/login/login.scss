@@ -3,7 +3,7 @@
   min-height: 100vh;
   display: flex;
   flex-wrap: wrap-reverse;
-  background: var(--white);
+  background: var(--surface);
 }
 .panel {
   order: -1;
@@ -139,7 +139,7 @@
   align-self: center;
   border-radius: 12px;
   border: 1px dashed var(--gray-300);
-  background: var(--white);
+  background: var(--surface);
   padding: 10px;
 }
 code {
