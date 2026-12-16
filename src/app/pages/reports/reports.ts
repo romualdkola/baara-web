@@ -5,8 +5,9 @@ import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
 import { ReportRow, ReportStatus, ReportTargetType } from '../../core/models';
 import { AgoPipe, DayTimePipe } from '../../shared/format';
-import { BadgePipe, REPORT_REASONS, REPORT_TARGETS } from '../../shared/labels';
+import { badge, BadgePipe, REPORT_REASONS, REPORT_TARGETS } from '../../shared/labels';
 import { Icon } from '../../shared/icon';
+import { csvDay, downloadCsv } from '../../shared/csv';
 
 /** Signalements envoyés depuis l'app : ouverts (les plus anciens d'abord), résolus, classés sans suite. */
 @Component({
@@ -19,6 +20,9 @@ import { Icon } from '../../shared/icon';
           <h1>Signalements</h1>
           <p class="muted">Les plus anciens en premier. Traiter un signalement clôt aussi les autres ouverts sur la même cible.</p>
         </div>
+        <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
+          <app-icon name="download" [size]="17" /> Exporter (CSV)
+        </button>
       </div>
 
       @if (error()) {
@@ -179,5 +183,16 @@ export class ReportsPage {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Export de la liste affichée. */
+  protected exportCsv(): void {
+    downloadCsv(
+      'signalements',
+      ['Cible', 'Type', 'N°', 'Motif', 'Précision', 'Signalé par', 'Ouverts sur la cible', 'Statut', 'Envoyé le', 'Traité le'],
+      this.rows().map((r) => [r.targetLabel, REPORT_TARGETS[r.targetType] ?? r.targetType, r.targetId,
+        REPORT_REASONS[r.reason] ?? r.reason, r.details, r.reporterName, r.openOnTarget, badge('report', r.status).label,
+        csvDay(r.createdAt), csvDay(r.resolvedAt)]),
+    );
   }
 }

@@ -6,11 +6,14 @@ import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
 import { QueueItem, VerificationStatus } from '../../core/models';
 import { AgoPipe, InitialsPipe } from '../../shared/format';
+import { csvDay, downloadCsv } from '../../shared/csv';
+import { Icon } from '../../shared/icon';
+import { badge } from '../../shared/labels';
 
 /** File de vérification : dossiers en attente (les plus anciens d'abord), refusés, validés. */
 @Component({
   selector: 'app-verification-queue',
-  imports: [FormsModule, AgoPipe, InitialsPipe],
+  imports: [FormsModule, AgoPipe, InitialsPipe, Icon],
   template: `
     <div class="page">
       <div class="page-head">
@@ -18,6 +21,9 @@ import { AgoPipe, InitialsPipe } from '../../shared/format';
           <h1>Vérifications</h1>
           <p class="muted">Les dossiers les plus anciens en premier. Objectif : réponse sous 48 h.</p>
         </div>
+        <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
+          <app-icon name="download" [size]="17" /> Exporter (CSV)
+        </button>
       </div>
 
       @if (error()) {
@@ -137,5 +143,15 @@ export class VerificationQueuePage {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Export de la liste affichée. */
+  protected exportCsv(): void {
+    downloadCsv(
+      'verifications',
+      ['Prestataire', 'Entreprise', 'Téléphone', 'Métiers', 'Rayon (km)', 'Pièces', 'Statut', 'Envoyé le', 'Décidé le', 'Motif'],
+      this.rows().map((p) => [p.fullName, p.businessName, p.phone, p.trades, p.radiusKm, p.documentCount,
+        badge('provider', p.status).label, csvDay(p.submittedAt), csvDay(p.reviewedAt), p.reason]),
+    );
   }
 }

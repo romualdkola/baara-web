@@ -31,6 +31,7 @@ export const routes: Routes = [
       { path: 'reports', title: 'Signalements · Baara', loadComponent: () => import('./pages/reports/reports').then((m) => m.ReportsPage) },
       { path: 'reports/:id', title: 'Signalement · Baara', loadComponent: () => import('./pages/reports/report').then((m) => m.ReportPage) },
       { path: 'trades', title: 'Métiers · Baara', loadComponent: () => import('./pages/trades/trades').then((m) => m.TradesPage) },
+      { path: 'account', title: 'Mon compte · Baara', loadComponent: () => import('./pages/account/account').then((m) => m.AccountPage) },
       {
         path: 'team',
         title: 'Équipe · Baara',

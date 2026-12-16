@@ -1,0 +1,56 @@
+/** Rubriques et écrans du menu, partagés par le menu latéral, le fil d'Ariane et la palette ⌘K. */
+export interface NavItem {
+  path: string;
+  label: string;
+  icon: string;
+  count?: 'pending' | 'reports';
+  /** Autres mots qui mènent à l'écran dans la palette. */
+  keywords?: string;
+  /** Faux : écran absent du menu latéral (il reste dans la palette et le menu du compte). */
+  menu?: false;
+}
+
+export interface NavSection {
+  title: string;
+  items: NavItem[];
+}
+
+export const NAV: NavSection[] = [
+  { title: 'Pilotage', items: [{ path: '/', label: 'Tableau de bord', icon: 'dashboard', keywords: 'accueil chiffres' }] },
+  {
+    title: 'Modération',
+    items: [
+      { path: '/verifications', label: 'Vérifications', icon: 'shield', count: 'pending', keywords: 'dossiers pièces kyc' },
+      { path: '/reports', label: 'Signalements', icon: 'flag', count: 'reports', keywords: 'avis modération' },
+    ],
+  },
+  {
+    title: 'Comptes',
+    items: [
+      { path: '/providers', label: 'Prestataires', icon: 'tools', keywords: 'artisans entreprises' },
+      { path: '/clients', label: 'Clients', icon: 'users', keywords: 'comptes' },
+    ],
+  },
+  {
+    title: 'Activité',
+    items: [
+      { path: '/requests', label: 'Demandes et missions', icon: 'file', keywords: 'propositions' },
+      { path: '/trades', label: 'Métiers', icon: 'layers', keywords: 'catalogue' },
+    ],
+  },
+  {
+    title: 'Administration',
+    items: [
+      { path: '/team', label: 'Équipe', icon: 'team', keywords: 'membres staff rôles' },
+      { path: '/account', label: 'Mon compte', icon: 'user', keywords: 'mot de passe thème profil sécurité', menu: false },
+    ],
+  },
+];
+
+/** Texte comparable : minuscules, sans accents. */
+export function fold(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+}
