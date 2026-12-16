@@ -231,6 +231,8 @@ export class Shell implements OnInit {
         this.menu.set(null);
         this.refresh();
       });
+    // … et les actions prises sans changer d'écran (répondre à une demande d'aide, clore un signalement)
+    this.api.changed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.refreshCounts());
     const timer = setInterval(() => {
       if (document.visibilityState === 'visible') this.refreshCounts();
     }, REFRESH_MS);

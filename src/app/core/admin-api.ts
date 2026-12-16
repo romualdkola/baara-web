@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import {
@@ -52,17 +52,27 @@ function params(values: Record<string, string | number | null | undefined>): Htt
 export class AdminApi {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/api/v2/admin`;
+  private readonly changedSubject = new Subject<void>();
+
+  /** Émet après chaque action réussie (POST, PATCH) : le cadre recompte alors les tâches du menu. */
+  readonly changed = this.changedSubject.asObservable();
 
   private get<T>(path: string, query: Record<string, string | number | null | undefined> = {}): Promise<T> {
     return firstValueFrom(this.http.get<T>(this.base + path, { params: params(query) }));
   }
 
   private post<T>(path: string, body: unknown = {}): Promise<T> {
-    return firstValueFrom(this.http.post<T>(this.base + path, body));
+    return this.changing(firstValueFrom(this.http.post<T>(this.base + path, body)));
   }
 
   private patch<T>(path: string, body: unknown): Promise<T> {
-    return firstValueFrom(this.http.patch<T>(this.base + path, body));
+    return this.changing(firstValueFrom(this.http.patch<T>(this.base + path, body)));
+  }
+
+  private async changing<T>(action: Promise<T>): Promise<T> {
+    const result = await action;
+    this.changedSubject.next();
+    return result;
   }
 
   // Tableau de bord et activité
