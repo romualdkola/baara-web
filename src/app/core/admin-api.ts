@@ -36,8 +36,7 @@ import {
   StaffView,
   TemporaryPassword,
   TradeRow,
-  VerificationStatus,
-} from './models';
+  VerificationStatus, AdminLegalDocument, LegalDraft } from './models';
 
 /** Paramètres de requête sans les valeurs vides. */
 function params(values: Record<string, string | number | null | undefined>): HttpParams {
@@ -199,6 +198,13 @@ export class AdminApi {
   }
   updateAppConfig(changes: AppConfigChanges) {
     return this.patch<AdminAppConfig>('/config', changes);
+  }
+
+  legalDocuments() {
+    return this.get<AdminLegalDocument[]>('/legal');
+  }
+  publishLegal(draft: LegalDraft) {
+    return this.post<AdminLegalDocument>('/legal', draft);
   }
 
   // Équipe

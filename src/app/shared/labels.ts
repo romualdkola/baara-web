@@ -128,6 +128,7 @@ const ACTIONS: Record<string, string> = {
   BROADCAST_SENT: 'Notification envoyée',
   TRADE_MERGED: 'Métiers fusionnés',
   APP_CONFIG_UPDATED: 'Configuration de l’app modifiée',
+  LEGAL_PUBLISHED: 'Texte légal publié',
 };
 
 /** Cibles du journal d'audit, en clair. */
@@ -140,6 +141,7 @@ export const TARGET_TYPES: Record<string, string> = {
   STAFF: 'Équipe',
   BROADCAST: 'Notifications',
   APP_CONFIG: 'Configuration de l’app',
+  LEGAL: 'Texte légal',
 };
 
 const TABLES = { request: REQUEST, provider: PROVIDER, account: ACCOUNT, mission: MISSION, proposal: PROPOSAL, report: REPORT };
