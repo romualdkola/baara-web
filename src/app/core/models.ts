@@ -435,3 +435,29 @@ export interface Invited {
   staff: StaffView;
   temporaryPassword: string;
 }
+
+/** Configuration à distance de l'app mobile (une seule, réglée par le super admin). */
+export interface AppConfig {
+  minVersion: string;
+  latestVersion: string | null;
+  maintenance: boolean;
+  maintenanceMessage: string | null;
+  androidStoreUrl: string | null;
+  iosStoreUrl: string | null;
+}
+
+export interface AdminAppConfig {
+  config: AppConfig;
+  updatedBy: number | null;
+  updatedAt: string;
+}
+
+/** Modification partielle : un champ absent ne change pas, une chaîne vide efface un champ facultatif. */
+export type AppConfigChanges = Partial<{
+  minVersion: string;
+  latestVersion: string;
+  maintenance: boolean;
+  maintenanceMessage: string;
+  androidStoreUrl: string;
+  iosStoreUrl: string;
+}>;

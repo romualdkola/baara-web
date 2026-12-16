@@ -45,6 +45,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/notifications/notifications').then((m) => m.NotificationsPage),
       },
       {
+        path: 'app-config',
+        title: 'Configuration de l’app · Baara',
+        canActivate: [rightGuard('read')],
+        loadComponent: () => import('./pages/app-config/app-config').then((m) => m.AppConfigPage),
+      },
+      {
         path: 'team',
         title: 'Équipe · Baara',
         canActivate: [rightGuard('read')],

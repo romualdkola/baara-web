@@ -4,6 +4,8 @@ import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../environments/environment';
 import {
+  AdminAppConfig,
+  AppConfigChanges,
   AccountState,
   AccountStatus,
   AdminRequestDetail,
@@ -189,6 +191,14 @@ export class AdminApi {
   }
   broadcast(audience: Audience, title: string, body: string) {
     return this.post<{ audience: Audience; recipients: number }>('/notifications', { audience, title, body });
+  }
+
+  // Configuration de l'app mobile
+  appConfig() {
+    return this.get<AdminAppConfig>('/config');
+  }
+  updateAppConfig(changes: AppConfigChanges) {
+    return this.patch<AdminAppConfig>('/config', changes);
   }
 
   // Équipe

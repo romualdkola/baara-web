@@ -20,6 +20,7 @@ const ICONS: Record<string, string> = {
   TRADE: 'layers',
   STAFF: 'team',
   BROADCAST: 'bell',
+  APP_CONFIG: 'phone',
 };
 
 /**
@@ -217,6 +218,7 @@ export class JournalPage {
 
   protected targetName(e: JournalEntry): string {
     if (e.targetType === 'BROADCAST') return 'Annonce';
+    if (e.targetType === 'APP_CONFIG') return 'Configuration de l’app';
     return e.targetLabel || `${TARGET_TYPES[e.targetType] ?? e.targetType} n° ${e.targetId}`;
   }
 
@@ -233,6 +235,8 @@ export class JournalPage {
         return { path: ['/trades'] };
       case 'STAFF':
         return { path: ['/team'] };
+      case 'APP_CONFIG':
+        return { path: ['/app-config'] };
       default:
         return null;
     }

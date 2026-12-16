@@ -48,6 +48,7 @@ export const NAV: NavSection[] = [
       { path: '/team', label: 'Équipe', icon: 'team', keywords: 'membres staff rôles' },
       { path: '/journal', label: 'Journal', icon: 'history', keywords: 'audit historique traces actions', right: 'admin' },
       { path: '/notifications', label: 'Notifications', icon: 'bell', keywords: 'push annonce message envoyer', right: 'admin' },
+      { path: '/app-config', label: 'Configuration de l’app', icon: 'phone', keywords: 'version mise à jour maintenance boutique store mobile' },
       { path: '/account', label: 'Mon compte', icon: 'user', keywords: 'mot de passe thème profil sécurité', menu: false },
     ],
   },
