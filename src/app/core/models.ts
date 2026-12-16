@@ -291,6 +291,9 @@ export interface Dashboard {
     staleRequests: number;
     openReports: number;
     oldestOpenReportSince: string | null;
+    /** Demandes d'aide en attente de l'équipe (absent avant l'API des demandes d'aide). */
+    waitingTickets?: number;
+    oldestWaitingTicketSince?: string | null;
   };
   recentRequests: RequestRow[];
 }
@@ -488,4 +491,44 @@ export interface LegalDraft {
   title: string;
   summary: string;
   content: string;
+}
+
+// Demandes d'aide écrites depuis l'app
+export type SupportStatus = 'OPEN' | 'ANSWERED' | 'CLOSED';
+export type SupportCategory = 'ACCOUNT' | 'REQUEST' | 'MISSION' | 'PAYMENT' | 'BUG' | 'OTHER';
+
+export interface SupportTicket {
+  id: number;
+  category: SupportCategory;
+  subject: string;
+  status: SupportStatus;
+  createdAt: string;
+  updatedAt: string;
+  lastMessage: string | null;
+  /** Le dernier message vient de l'équipe. */
+  lastFromTeam: boolean;
+}
+
+export interface SupportRow {
+  ticket: SupportTicket;
+  accountId: number;
+  accountName: string | null;
+  accountPhone: string;
+  messageCount: number;
+}
+
+export interface SupportMessage {
+  id: number;
+  fromTeam: boolean;
+  staffName: string | null;
+  body: string;
+  documentId: number | null;
+  createdAt: string;
+}
+
+export interface SupportDetail {
+  row: SupportRow;
+  messages: SupportMessage[];
+  closedAt: string | null;
+  closedBy: string | null;
 }

@@ -39,6 +39,22 @@ const REPORT: Record<string, Badge> = {
   DISMISSED: { label: 'Classé sans suite', tone: '' },
 };
 
+const SUPPORT: Record<string, Badge> = {
+  OPEN: { label: 'À répondre', tone: 'terra-soft' },
+  ANSWERED: { label: 'Répondu', tone: 'green-soft' },
+  CLOSED: { label: 'Close', tone: '' },
+};
+
+/** Sujets des demandes d'aide, comme dans l'app. */
+export const SUPPORT_CATEGORIES: Record<string, string> = {
+  ACCOUNT: 'Compte',
+  REQUEST: 'Demande',
+  MISSION: 'Mission',
+  PAYMENT: 'Paiement',
+  BUG: 'Problème dans l’app',
+  OTHER: 'Autre',
+};
+
 const MISSION: Record<string, Badge> = {
   SCHEDULED: { label: 'Prévue', tone: 'green-soft' },
   EN_ROUTE: { label: 'En route', tone: 'yellow' },
@@ -129,6 +145,9 @@ const ACTIONS: Record<string, string> = {
   TRADE_MERGED: 'Métiers fusionnés',
   APP_CONFIG_UPDATED: 'Configuration de l’app modifiée',
   LEGAL_PUBLISHED: 'Texte légal publié',
+  SUPPORT_ANSWERED: 'Réponse à une demande d’aide',
+  SUPPORT_ANSWERED_CLOSED: 'Réponse et clôture d’une demande d’aide',
+  SUPPORT_CLOSED: 'Demande d’aide close',
 };
 
 /** Cibles du journal d'audit, en clair. */
@@ -142,9 +161,10 @@ export const TARGET_TYPES: Record<string, string> = {
   BROADCAST: 'Notifications',
   APP_CONFIG: 'Configuration de l’app',
   LEGAL: 'Texte légal',
+  SUPPORT_TICKET: 'Demandes d’aide',
 };
 
-const TABLES = { request: REQUEST, provider: PROVIDER, account: ACCOUNT, mission: MISSION, proposal: PROPOSAL, report: REPORT };
+const TABLES = { request: REQUEST, provider: PROVIDER, account: ACCOUNT, mission: MISSION, proposal: PROPOSAL, report: REPORT, support: SUPPORT };
 export type BadgeKind = keyof typeof TABLES;
 
 export function badge(kind: BadgeKind, status: string | null | undefined): Badge {

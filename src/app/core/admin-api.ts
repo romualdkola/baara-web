@@ -36,7 +36,7 @@ import {
   StaffView,
   TemporaryPassword,
   TradeRow,
-  VerificationStatus, AdminLegalDocument, LegalDraft } from './models';
+  VerificationStatus, AdminLegalDocument, LegalDraft, SupportDetail, SupportRow, SupportStatus } from './models';
 
 /** Paramètres de requête sans les valeurs vides. */
 function params(values: Record<string, string | number | null | undefined>): HttpParams {
@@ -134,6 +134,22 @@ export class AdminApi {
   }
   addNote(accountId: number, note: string) {
     return this.post<AuditEntry>(`/accounts/${accountId}/notes`, { note });
+  }
+
+  // Demandes d'aide
+  supportTickets(status: SupportStatus) {
+    return this.get<SupportRow[]>('/support/tickets', { status });
+  }
+  supportTicket(id: number) {
+    return this.get<SupportDetail>(`/support/tickets/${id}`);
+  }
+  /** Répond au compte, qui reçoit une notification ; close : clôt la demande en même temps. */
+  answerSupport(id: number, message: string, close: boolean) {
+    return this.post<SupportDetail>(`/support/tickets/${id}/answer`, { message, close });
+  }
+  /** Clôt la demande sans y répondre (doublon, problème réglé ailleurs) ; le compte n'est pas prévenu. */
+  closeSupport(id: number, note: string) {
+    return this.post<SupportDetail>(`/support/tickets/${id}/close`, { note: note || null });
   }
 
   // Modération : signalements et avis

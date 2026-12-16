@@ -101,6 +101,21 @@ import { TrendChart } from './trend-chart';
                 <span class="value">{{ d.todo.openReports ?? 0 }}</span>
                 <app-icon class="go" name="chevron-right" [size]="18" />
               </a>
+              <a class="todo" routerLink="/support">
+                <span class="n green"><app-icon name="help" [size]="22" /></span>
+                <span class="grow">
+                  <strong>Demandes d’aide à répondre</strong>
+                  <span class="small muted">
+                    @if (d.todo.oldestWaitingTicketSince) {
+                      La plus ancienne attend depuis {{ d.todo.oldestWaitingTicketSince | ago }}
+                    } @else {
+                      Aucune demande en attente
+                    }
+                  </span>
+                </span>
+                <span class="value">{{ d.todo.waitingTickets ?? 0 }}</span>
+                <app-icon class="go" name="chevron-right" [size]="18" />
+              </a>
               <a class="todo" routerLink="/requests" [queryParams]="{ stage: 'OPEN' }">
                 <span class="n green"><app-icon name="clock" [size]="22" /></span>
                 <span class="grow">

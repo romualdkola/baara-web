@@ -52,7 +52,7 @@ const REFRESH_MS = 60_000;
                 <span class="ico"><app-icon [name]="item.icon" [size]="20" /></span>
                 <span class="label">{{ item.label }}</span>
                 @if (item.count && counts()[item.count]; as n) {
-                  <span class="count" [attr.aria-label]="n + (item.count === 'pending' ? ' en attente' : ' ouverts')">{{ n }}</span>
+                  <span class="count" [attr.aria-label]="n + (item.count === 'reports' ? ' ouverts' : ' en attente')">{{ n }}</span>
                 }
               </a>
               }
@@ -126,6 +126,11 @@ const REFRESH_MS = 60_000;
                   <span class="grow"><strong>{{ counts().reports }} signalement{{ counts().reports > 1 ? 's' : '' }} ouvert{{ counts().reports > 1 ? 's' : '' }}</strong>
                     <small class="muted">Les plus anciens en premier</small></span>
                 </a>
+                <a class="dropdown-item" routerLink="/support" role="menuitem" (click)="menu.set(null)">
+                  <span class="avatar green"><app-icon name="help" [size]="18" /></span>
+                  <span class="grow"><strong>{{ counts().support }} demande{{ counts().support > 1 ? 's' : '' }} d’aide à répondre</strong>
+                    <small class="muted">L’utilisateur est prévenu de chaque réponse</small></span>
+                </a>
               </div>
             }
           </div>
@@ -197,8 +202,8 @@ export class Shell implements OnInit {
   protected readonly nav = NAV;
   protected readonly year = new Date().getFullYear();
 
-  protected readonly counts = signal({ pending: 0, reports: 0 });
-  protected readonly todoTotal = computed(() => this.counts().pending + this.counts().reports);
+  protected readonly counts = signal({ pending: 0, reports: 0, support: 0 });
+  protected readonly todoTotal = computed(() => this.counts().pending + this.counts().reports + this.counts().support);
   protected readonly mini = signal(localStorage.getItem(MINI_KEY) === '1');
   protected readonly drawer = signal(false);
   protected readonly palette = signal(false);
@@ -280,7 +285,13 @@ export class Shell implements OnInit {
   private refreshCounts(): void {
     this.api
       .dashboard('TODAY')
-      .then((d) => this.counts.set({ pending: d.todo.pendingVerifications, reports: d.todo.openReports ?? 0 }))
+      .then((d) =>
+        this.counts.set({
+          pending: d.todo.pendingVerifications,
+          reports: d.todo.openReports ?? 0,
+          support: d.todo.waitingTickets ?? 0,
+        }),
+      )
       .catch(() => undefined);
   }
 

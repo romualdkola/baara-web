@@ -5,7 +5,7 @@ export interface NavItem {
   path: string;
   label: string;
   icon: string;
-  count?: 'pending' | 'reports';
+  count?: 'pending' | 'reports' | 'support';
   /** Autres mots qui mènent à l'écran dans la palette. */
   keywords?: string;
   /** Faux : écran absent du menu latéral (il reste dans la palette et le menu du compte). */
@@ -26,6 +26,7 @@ export const NAV: NavSection[] = [
     items: [
       { path: '/verifications', label: 'Vérifications', icon: 'shield', count: 'pending', keywords: 'dossiers pièces kyc' },
       { path: '/reports', label: 'Signalements', icon: 'flag', count: 'reports', keywords: 'avis modération' },
+      { path: '/support', label: 'Demandes d’aide', icon: 'help', count: 'support', keywords: 'support tickets assistance contact' },
     ],
   },
   {
