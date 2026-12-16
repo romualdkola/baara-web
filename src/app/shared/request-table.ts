@@ -9,6 +9,12 @@ import { BadgePipe } from './labels';
 @Component({
   selector: 'app-request-table',
   imports: [AgoPipe, FcfaPipe, BadgePipe],
+  styles: `
+    .urgent {
+      color: var(--terra);
+      font-weight: 600;
+    }
+  `,
   template: `
     @if (rows().length) {
       <div class="table-wrap">
@@ -23,36 +29,37 @@ import { BadgePipe } from './labels';
               <th>Prestataire</th>
               <th>Montant</th>
               <th>Statut</th>
-              <th>Créée</th>
+              <th class="text-end">Créée</th>
             </tr>
           </thead>
           <tbody>
             @for (r of rows(); track r.id) {
               @let status = r.status | badge: 'request';
               <tr class="clickable" tabindex="0" (click)="open(r)" (keydown.enter)="open(r)">
-                <td class="cell-sub">{{ r.ref }}</td>
+                <td><span class="pill">{{ r.ref }}</span></td>
                 <td>
                   <div class="cell-main">{{ r.title }}</div>
-                  <div class="cell-sub">{{ r.trade }} · {{ r.district }}@if (r.urgent) { · urgent }</div>
+                  <div class="cell-sub">{{ r.trade }} · {{ r.district }}
+                    @if (r.urgent) { · <span class="urgent">urgent</span> }</div>
                 </td>
                 @if (!hideClient()) {
                   <td>{{ r.clientName || '—' }}</td>
                 }
                 <td>{{ r.businessName || '—' }}</td>
-                <td>{{ r.amountFcfa | fcfa }}</td>
+                <td class="fw-bold">{{ r.amountFcfa | fcfa }}</td>
                 <td>
                   <span class="pill {{ status.tone }}">
                     {{ r.status === 'OFFERS_RECEIVED' ? r.proposalCount + ' proposition' + (r.proposalCount > 1 ? 's' : '') : status.label }}
                   </span>
                 </td>
-                <td class="cell-sub">{{ r.createdAt | ago }}</td>
+                <td class="cell-sub text-end">{{ r.createdAt | ago }}</td>
               </tr>
             }
           </tbody>
         </table>
       </div>
     } @else {
-      <div class="card empty">{{ emptyText() }}</div>
+      <div class="empty">{{ emptyText() }}</div>
     }
   `,
 })

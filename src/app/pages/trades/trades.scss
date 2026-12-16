@@ -1,18 +1,25 @@
 .trades {
   display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
 }
 .trade {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 16px;
-  background: var(--sand);
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--gray-300);
+  transition: border-color 0.15s;
+}
+.trade:hover {
+  border-color: var(--green);
 }
 .trade.off {
-  opacity: 0.6;
+  opacity: 0.55;
+}
+.trade strong {
+  font-weight: 600;
 }
 .grow {
   flex: 1;
@@ -22,31 +29,11 @@
   gap: 2px;
 }
 input.grow {
-  height: 40px;
+  height: 36px;
 }
-.switch {
-  width: 48px;
-  height: 28px;
-  flex: none;
-  border: 0;
-  border-radius: 999px;
-  background: #dcc9b4;
-  padding: 3px;
-  display: flex;
-  justify-content: flex-start;
-  cursor: pointer;
-}
-.switch[aria-checked='true'] {
-  background: var(--green);
-  justify-content: flex-end;
-}
-.switch span {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--white);
-}
-form.row {
-  flex-direction: row;
+.add-row {
   align-items: flex-end;
+}
+.add-row .field.grow {
+  flex: 1 1 240px;
 }

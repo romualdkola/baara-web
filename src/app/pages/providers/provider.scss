@@ -1,0 +1,89 @@
+/* Fiche façon « profil » : carte d'en-tête avec chiffres en pointillés et onglets soulignés en bas. */
+.overview {
+  gap: 20px;
+  padding-bottom: 8px;
+}
+.profile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+.profile .avatar.big {
+  width: 104px;
+  height: 104px;
+  font-size: 32px;
+}
+.profile-main {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.profile-id {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.facts {
+  gap: 6px 18px;
+}
+.facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab-bar {
+  padding: 0 28px;
+}
+.main {
+  flex: 999 1 520px;
+}
+.side {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.review {
+  align-items: flex-start;
+}
+.stars {
+  display: inline-flex;
+  gap: 1px;
+  color: var(--yellow);
+}
+.stars .off {
+  color: var(--gray-300);
+}
+.reply {
+  margin-top: 4px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--green);
+  background: var(--gray-100);
+  border-radius: 0 8px 8px 0;
+}
+.empty-line {
+  margin: 0;
+  padding: 16px 0;
+}
+@media (max-width: 700px) {
+  .tab-bar {
+    padding: 0 20px;
+    overflow-x: auto;
+  }
+  .profile .avatar.big {
+    width: 72px;
+    height: 72px;
+    font-size: 24px;
+  }
+}

@@ -9,42 +9,69 @@ import { DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe } from '../../
 import { HistoryList } from '../../shared/history-list';
 import { BadgePipe } from '../../shared/labels';
 import { ReasonDialog } from '../../shared/reason-dialog';
+import { Icon } from '../../shared/icon';
 
 /** Fiche prestataire : chiffres, équipe, missions, avis (masquables), historique ; suspension et notes internes. */
 @Component({
   selector: 'app-provider',
-  imports: [RouterLink, AccountActions, HistoryList, ReasonDialog, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe],
+  imports: [RouterLink, AccountActions, HistoryList, ReasonDialog, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe, Icon],
+  styleUrl: './provider.scss',
   template: `
     <div class="page">
-      <a routerLink="/providers">← Prestataires</a>
+      <a class="back" routerLink="/providers"><app-icon name="arrow-left" [size]="15" /> Prestataires</a>
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>
       }
       @if (detail(); as d) {
         @let status = d.status | badge: 'provider';
-        <div class="page-head">
-          <div class="row">
-            <span class="avatar big">{{ d.businessName | initials }}</span>
-            <div>
-              <div class="row">
-                <h1>{{ d.businessName }}</h1>
-                <span class="pill {{ status.tone }}">{{ status.label }}</span>
-                @if (!d.available) {
-                  <span class="pill">Indisponible</span>
-                }
-              </div>
-              <div class="muted">
-                {{ tradeLabels() }} · {{ d.radiusKm }} km
-                @if (d.manager) { · {{ d.manager.fullName }} · {{ d.manager.phone }} }
-                · membre depuis {{ d.createdAt | day }}
+        <section class="card flush">
+          <div class="card-body overview">
+            <div class="profile">
+              <span class="avatar big">{{ d.businessName | initials }}</span>
+              <div class="profile-main">
+                <div class="profile-top">
+                  <div class="profile-id">
+                    <div class="row">
+                      <h1>{{ d.businessName }}</h1>
+                      <span class="pill {{ status.tone }}">{{ status.label }}</span>
+                      @if (!d.available) {
+                        <span class="pill">Indisponible</span>
+                      }
+                    </div>
+                    <div class="row small muted facts">
+                      <span><app-icon name="tools" [size]="14" /> {{ tradeLabels() }}</span>
+                      <span><app-icon name="pin" [size]="14" /> {{ d.radiusKm }} km</span>
+                      @if (d.manager) {
+                        <span><app-icon name="user" [size]="14" /> {{ d.manager.fullName }}</span>
+                        <span><app-icon name="phone" [size]="14" /> {{ d.manager.phone }}</span>
+                      }
+                      <span><app-icon name="calendar" [size]="14" /> membre depuis {{ d.createdAt | day }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="stat-boxes">
+                  <div class="stat-box"><strong>{{ d.stats.ratingAvg | rating }}</strong><span>note · {{ d.stats.ratingCount }} avis</span></div>
+                  <div class="stat-box"><strong>{{ d.stats.completedMissions }}</strong>
+                    <span>missions · {{ d.stats.cancelledMissions }} annulée{{ d.stats.cancelledMissions > 1 ? 's' : '' }}</span></div>
+                  <div class="stat-box"><strong>{{ d.stats.volumePaidFcfa | fcfa }}</strong><span>encaissés</span></div>
+                  <div class="stat-box"><strong>{{ d.stats.pendingProposals }}</strong><span>propositions en cours</span></div>
+                </div>
               </div>
             </div>
+            @if (d.manager) {
+              <app-account-actions [accountId]="d.manager.accountId" [status]="d.manager.accountStatus"
+                [subject]="d.manager.fullName || 'Le prestataire'" (changed)="reload()" />
+            }
           </div>
-          @if (d.manager) {
-            <app-account-actions [accountId]="d.manager.accountId" [status]="d.manager.accountStatus"
-              [subject]="d.manager.fullName || 'Le prestataire'" (changed)="reload()" />
-          }
-        </div>
+          <div class="tab-bar">
+            <div class="tabs line" role="group" aria-label="Rubrique">
+              @for (t of tabs; track t.value) {
+                <button type="button" class="tab" [class.on]="tab() === t.value" [attr.aria-pressed]="tab() === t.value"
+                  (click)="tab.set(t.value)">{{ t.label }}</button>
+              }
+            </div>
+          </div>
+        </section>
 
         @if (d.manager?.deletionScheduledAt; as scheduledAt) {
           <div class="notice" role="status">
@@ -60,103 +87,111 @@ import { ReasonDialog } from '../../shared/reason-dialog';
           </div>
         }
 
-        <div class="grid-kpi">
-          <div class="kpi"><span>Note moyenne</span><strong>{{ d.stats.ratingAvg | rating }}</strong>
-            <span class="small muted">{{ d.stats.ratingCount }} avis</span></div>
-          <div class="kpi"><span>Missions terminées</span><strong>{{ d.stats.completedMissions }}</strong>
-            <span class="small muted">{{ d.stats.cancelledMissions }} annulée{{ d.stats.cancelledMissions > 1 ? 's' : '' }}</span></div>
-          <div class="kpi"><span>Volume encaissé</span><strong>{{ d.stats.volumePaidFcfa | fcfa }}</strong>
-            <span class="small muted">depuis l’inscription</span></div>
-          <div class="kpi"><span>Propositions en cours</span><strong>{{ d.stats.pendingProposals }}</strong>
-            <span class="small muted">en attente du client</span></div>
-        </div>
-
-        @if (d.description || d.yearsExperience) {
-          <section class="card">
-            <h3>Présentation</h3>
-            <p style="margin: 0">
-              @if (d.yearsExperience) { {{ d.yearsExperience }} ans d’expérience. }
-              {{ d.description }}
-            </p>
-          </section>
-        }
-
-        @if (d.members.length > 1) {
-          <section class="card">
-            <h3>Équipe</h3>
-            @for (m of d.members; track m.accountId) {
-              @let v = m.verificationStatus | badge: 'provider';
-              <div class="list-line">
-                <span class="grow"><strong>{{ m.fullName }}</strong>
-                  <span class="small muted">{{ m.role === 'MANAGER' ? 'Gérant' : 'Artisan' }} · {{ m.phone }}</span></span>
-                <span class="pill {{ v.tone }}">{{ v.label }}</span>
+        <div class="split">
+          <section class="card flush main">
+            <div class="card-header">
+              <div class="card-title">
+                <h2>{{ tabLabel() }}</h2>
               </div>
-            }
+            </div>
+            <div class="card-body tight">
+              @switch (tab()) {
+                @case ('missions') {
+                  @for (m of d.missions; track m.missionId) {
+                    @let ms = m.status | badge: 'mission';
+                    <a class="list-line" [routerLink]="['/requests', m.requestId]">
+                      <span class="grow">
+                        <strong>{{ m.title }}</strong>
+                        <span class="small muted">{{ m.ref }} · {{ m.clientName }} · {{ m.district }} · {{ m.scheduledAt | dayTime }}</span>
+                      </span>
+                      <strong>{{ m.priceFcfa | fcfa }}</strong>
+                      <span class="pill {{ ms.tone }}">{{ ms.label }}</span>
+                    </a>
+                  } @empty {
+                    <p class="muted empty-line">Aucune mission pour l’instant.</p>
+                  }
+                }
+                @case ('reviews') {
+                  @for (r of d.reviews; track r.id) {
+                    <div class="list-line review">
+                      <span class="avatar">{{ r.clientName | initials }}</span>
+                      <span class="grow">
+                        <strong class="row" style="gap: 8px">
+                          {{ r.clientName }}
+                          <span class="stars" [attr.aria-label]="r.rating + ' étoile' + (r.rating > 1 ? 's' : '')">
+                            @for (i of [1, 2, 3, 4, 5]; track i) {
+                              <app-icon name="star" [size]="14" [fill]="i <= r.rating ? 'currentColor' : 'none'" [class.off]="i > r.rating" />
+                            }
+                          </span>
+                          @if (r.hidden) {
+                            <span class="pill ink">Masqué</span>
+                          }
+                        </strong>
+                        <span class="small muted">
+                          @if (r.comment) { « {{ r.comment }} » }
+                          @if (r.tags) { {{ r.tags.split(',').join(', ') }} }
+                        </span>
+                        @if (r.reply) {
+                          <span class="small reply">Réponse de l’entreprise : « {{ r.reply }} »</span>
+                        }
+                        @if (r.hidden && r.hiddenReason) {
+                          <span class="small muted">Masqué : {{ r.hiddenReason }}</span>
+                        }
+                      </span>
+                      <span class="small muted">{{ r.createdAt | day }}</span>
+                      @if (auth.can('moderate')) {
+                        <button type="button" class="btn small" [class.light]="!r.hidden" [class.light-green]="r.hidden"
+                          (click)="reviewAction.set({ id: r.id, hide: !r.hidden })">
+                          <app-icon [name]="r.hidden ? 'eye' : 'eye-off'" [size]="15" /> {{ r.hidden ? 'Rétablir' : 'Masquer' }}
+                        </button>
+                      }
+                    </div>
+                  } @empty {
+                    <p class="muted empty-line">Aucun avis pour l’instant.</p>
+                  }
+                }
+                @case ('history') {
+                  <app-history-list [entries]="d.history" />
+                }
+              }
+            </div>
           </section>
-        }
 
-        <div class="tabs" role="group" aria-label="Rubrique">
-          @for (t of tabs; track t.value) {
-            <button type="button" class="tab" [class.on]="tab() === t.value" [attr.aria-pressed]="tab() === t.value"
-              (click)="tab.set(t.value)">{{ t.label }}</button>
+          @if (d.description || d.yearsExperience || d.members.length > 1) {
+            <div class="side">
+              @if (d.description || d.yearsExperience) {
+                <section class="card flush">
+                  <div class="card-header"><div class="card-title"><h3>Présentation</h3></div></div>
+                  <div class="card-body">
+                    @if (d.yearsExperience) {
+                      <div class="info-line"><span>Expérience</span><strong>{{ d.yearsExperience }} ans</strong></div>
+                    }
+                    @if (d.description) {
+                      <p style="margin: 0">{{ d.description }}</p>
+                    }
+                  </div>
+                </section>
+              }
+              @if (d.members.length > 1) {
+                <section class="card flush">
+                  <div class="card-header"><div class="card-title"><h3>Équipe</h3>
+                    <span class="muted">{{ d.members.length }} membres</span></div></div>
+                  <div class="card-body tight">
+                    @for (m of d.members; track m.accountId) {
+                      @let v = m.verificationStatus | badge: 'provider';
+                      <div class="list-line">
+                        <span class="avatar green">{{ m.fullName | initials }}</span>
+                        <span class="grow"><strong>{{ m.fullName }}</strong>
+                          <span class="small muted">{{ m.role === 'MANAGER' ? 'Gérant' : 'Artisan' }} · {{ m.phone }}</span></span>
+                        <span class="pill {{ v.tone }}">{{ v.label }}</span>
+                      </div>
+                    }
+                  </div>
+                </section>
+              }
+            </div>
           }
         </div>
-
-        <section class="card">
-          @switch (tab()) {
-            @case ('missions') {
-              @for (m of d.missions; track m.missionId) {
-                @let ms = m.status | badge: 'mission';
-                <a class="list-line" style="color: inherit; font-weight: 400" [routerLink]="['/requests', m.requestId]">
-                  <span class="grow">
-                    <strong>{{ m.title }}</strong>
-                    <span class="small muted">{{ m.ref }} · {{ m.clientName }} · {{ m.district }} · {{ m.scheduledAt | dayTime }}</span>
-                  </span>
-                  <span>{{ m.priceFcfa | fcfa }}</span>
-                  <span class="pill {{ ms.tone }}">{{ ms.label }}</span>
-                </a>
-              } @empty {
-                <p class="muted" style="margin: 0">Aucune mission pour l’instant.</p>
-              }
-            }
-            @case ('reviews') {
-              @for (r of d.reviews; track r.id) {
-                <div class="list-line">
-                  <span class="grow">
-                    <strong>
-                      {{ r.rating }} étoile{{ r.rating > 1 ? 's' : '' }} · {{ r.clientName }}
-                      @if (r.hidden) {
-                        <span class="pill ink">Masqué</span>
-                      }
-                    </strong>
-                    <span class="small muted">
-                      @if (r.comment) { « {{ r.comment }} » }
-                      @if (r.tags) { {{ r.tags.split(',').join(', ') }} }
-                    </span>
-                    @if (r.reply) {
-                      <span class="small">Réponse de l’entreprise : « {{ r.reply }} »</span>
-                    }
-                    @if (r.hidden && r.hiddenReason) {
-                      <span class="small muted">Masqué : {{ r.hiddenReason }}</span>
-                    }
-                  </span>
-                  <span class="small muted">{{ r.createdAt | day }}</span>
-                  @if (auth.can('moderate')) {
-                    <button type="button" class="btn small" [class.outline]="!r.hidden" [class.green]="r.hidden"
-                      (click)="reviewAction.set({ id: r.id, hide: !r.hidden })">
-                      {{ r.hidden ? 'Rétablir' : 'Masquer' }}
-                    </button>
-                  }
-                </div>
-              } @empty {
-                <p class="muted" style="margin: 0">Aucun avis pour l’instant.</p>
-              }
-            }
-            @case ('history') {
-              <app-history-list [entries]="d.history" />
-            }
-          }
-        </section>
       }
     </div>
 
@@ -187,6 +222,7 @@ export class ProviderPage {
     { value: 'history', label: 'Historique admin' },
   ] as const;
   protected readonly tab = signal<'missions' | 'reviews' | 'history'>('missions');
+  protected readonly tabLabel = computed(() => this.tabs.find((t) => t.value === this.tab())?.label ?? '');
   protected readonly detail = signal<ProviderDetail | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);

@@ -6,11 +6,12 @@ import { errorMessage } from '../../core/auth';
 import { ReportRow, ReportStatus, ReportTargetType } from '../../core/models';
 import { AgoPipe, DayTimePipe } from '../../shared/format';
 import { BadgePipe, REPORT_REASONS, REPORT_TARGETS } from '../../shared/labels';
+import { Icon } from '../../shared/icon';
 
 /** Signalements envoyés depuis l'app : ouverts (les plus anciens d'abord), résolus, classés sans suite. */
 @Component({
   selector: 'app-reports',
-  imports: [AgoPipe, DayTimePipe, BadgePipe],
+  imports: [AgoPipe, DayTimePipe, BadgePipe, Icon],
   template: `
     <div class="page">
       <div class="page-head">
@@ -19,90 +20,106 @@ import { BadgePipe, REPORT_REASONS, REPORT_TARGETS } from '../../shared/labels';
           <p class="muted">Les plus anciens en premier. Traiter un signalement clôt aussi les autres ouverts sur la même cible.</p>
         </div>
       </div>
-      <div class="row">
-        <div class="tabs" role="group" aria-label="Statut des signalements">
-          @for (t of statuses; track t.value) {
-            <button type="button" class="tab" [class.on]="status() === t.value" [attr.aria-pressed]="status() === t.value"
-              (click)="status.set(t.value)">{{ t.label }}</button>
-          }
-        </div>
-        <span class="spacer"></span>
-        <div class="tabs" role="group" aria-label="Type de cible">
-          @for (t of types; track t.label) {
-            <button type="button" class="tab" [class.on]="targetType() === t.value" [attr.aria-pressed]="targetType() === t.value"
-              (click)="targetType.set(t.value)">{{ t.label }}</button>
-          }
-        </div>
-      </div>
 
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>
       }
 
-      @if (!loading() && !error()) {
-        <p class="small muted" style="margin: 0" role="status">
-          <strong>{{ capped() ? 'Plus de ' + (limit - 1) : total() }}</strong>
-          signalement{{ total() > 1 ? 's' : '' }} {{ statusWord() }}{{ total() > 1 ? 's' : '' }}{{ suffix() }}
-          @if (targetType(); as type) { · {{ targets[type] }} }
-          @if (capped()) { · les {{ limit }} premiers sont affichés }
-        </p>
-      }
-
-      @if (rows().length) {
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Cible</th>
-                <th>Motif</th>
-                <th>Signalé par</th>
-                <th>{{ status() === 'OPEN' ? 'Envoyé' : 'Traité' }}</th>
-                <th><span class="visually-hidden">Action</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (r of rows(); track r.id) {
-                <tr class="clickable" (click)="open(r)">
-                  <td>
-                    <div class="cell-main">{{ r.targetLabel || 'Cible introuvable' }}</div>
-                    <div class="cell-sub">
-                      {{ targets[r.targetType] || r.targetType }} n° {{ r.targetId }}
-                      @if (r.openOnTarget > 1) {
-                        · <span class="pill terra-soft">{{ r.openOnTarget }} signalements ouverts</span>
-                      }
-                    </div>
-                  </td>
-                  <td>
-                    <div>{{ reasons[r.reason] || r.reason }}</div>
-                    @if (r.details) {
-                      <div class="cell-sub">{{ r.details }}</div>
-                    }
-                  </td>
-                  <td>{{ r.reporterName || 'Sans nom' }}</td>
-                  <td>
-                    @if (status() === 'OPEN') {
-                      <span [style.color]="old(r) ? 'var(--terra-dark)' : null" style="font-weight: 600">{{ r.createdAt | ago }}</span>
-                    } @else {
-                      @let b = r.status | badge: 'report';
-                      <span class="pill {{ b.tone }}">{{ b.label }}</span>
-                      <div class="cell-sub">{{ r.resolvedAt | dayTime }}</div>
-                    }
-                  </td>
-                  <td style="text-align: right">
-                    <button type="button" class="btn small green" (click)="open(r); $event.stopPropagation()">
-                      {{ status() === 'OPEN' ? 'Examiner' : 'Voir' }}
-                    </button>
-                  </td>
-                </tr>
+      <section class="card flush">
+        <div class="card-header">
+          <div class="card-title">
+            @if (!loading() && !error()) {
+              <h2 role="status">
+                {{ capped() ? 'Plus de ' + (limit - 1) : total() }}
+                signalement{{ total() > 1 ? 's' : '' }} {{ statusWord() }}{{ total() > 1 ? 's' : '' }}{{ suffix() }}
+              </h2>
+              <span class="muted">
+                @if (targetType(); as type) { {{ targets[type] }} }
+                @else { Toutes les cibles }
+                @if (capped()) { · les {{ limit }} premiers sont affichés }
+              </span>
+            } @else {
+              <h2>Signalements</h2>
+            }
+          </div>
+          <div class="card-toolbar">
+            <div class="tabs" role="group" aria-label="Type de cible">
+              @for (t of types; track t.label) {
+                <button type="button" class="tab" [class.on]="targetType() === t.value" [attr.aria-pressed]="targetType() === t.value"
+                  (click)="targetType.set(t.value)">{{ t.label }}</button>
               }
-            </tbody>
-          </table>
+            </div>
+            <div class="tabs" role="group" aria-label="Statut des signalements">
+              @for (t of statuses; track t.value) {
+                <button type="button" class="tab" [class.on]="status() === t.value" [attr.aria-pressed]="status() === t.value"
+                  (click)="status.set(t.value)">{{ t.label }}</button>
+              }
+            </div>
+          </div>
         </div>
-      } @else if (!loading()) {
-        <div class="card empty">
-          {{ status() === 'OPEN' ? 'Aucun signalement ouvert. Tout est à jour.' : 'Aucun signalement.' }}
-        </div>
-      }
+
+        @if (rows().length) {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cible</th>
+                  <th>Motif</th>
+                  <th>Signalé par</th>
+                  <th>{{ status() === 'OPEN' ? 'Envoyé' : 'Traité' }}</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of rows(); track r.id) {
+                  <tr class="clickable" (click)="open(r)">
+                    <td>
+                      <div class="cell-user">
+                        <span class="avatar terra"><app-icon name="flag" [size]="18" /></span>
+                        <span>
+                          <div class="cell-main">{{ r.targetLabel || 'Cible introuvable' }}</div>
+                          <div class="cell-sub">
+                            {{ targets[r.targetType] || r.targetType }} n° {{ r.targetId }}
+                            @if (r.openOnTarget > 1) {
+                              · <span class="pill terra-soft">{{ r.openOnTarget }} signalements ouverts</span>
+                            }
+                          </div>
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="cell-main">{{ reasons[r.reason] || r.reason }}</div>
+                      @if (r.details) {
+                        <div class="cell-sub">{{ r.details }}</div>
+                      }
+                    </td>
+                    <td>{{ r.reporterName || 'Sans nom' }}</td>
+                    <td>
+                      @if (status() === 'OPEN') {
+                        <span class="pill" [class.terra-soft]="old(r)">{{ r.createdAt | ago }}</span>
+                      } @else {
+                        @let b = r.status | badge: 'report';
+                        <span class="pill {{ b.tone }}">{{ b.label }}</span>
+                        <div class="cell-sub">{{ r.resolvedAt | dayTime }}</div>
+                      }
+                    </td>
+                    <td class="text-end">
+                      <button type="button" class="btn small" [class.light-green]="status() === 'OPEN'" [class.light]="status() !== 'OPEN'"
+                        (click)="open(r); $event.stopPropagation()">
+                        {{ status() === 'OPEN' ? 'Examiner' : 'Voir' }}
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (!loading()) {
+          <div class="empty">
+            {{ status() === 'OPEN' ? 'Aucun signalement ouvert. Tout est à jour.' : 'Aucun signalement.' }}
+          </div>
+        }
+      </section>
     </div>
   `,
 })

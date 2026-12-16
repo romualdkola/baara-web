@@ -8,6 +8,7 @@ import { AgoPipe, DayTimePipe } from '../../shared/format';
 import { HistoryList } from '../../shared/history-list';
 import { BadgePipe, REPORT_REASONS, REPORT_TARGETS } from '../../shared/labels';
 import { ReasonDialog } from '../../shared/reason-dialog';
+import { Icon } from '../../shared/icon';
 
 type Mode = 'resolve' | 'dismiss' | 'hide' | 'restore';
 
@@ -17,145 +18,185 @@ type Mode = 'resolve' | 'dismiss' | 'hide' | 'restore';
  */
 @Component({
   selector: 'app-report',
-  imports: [RouterLink, AgoPipe, DayTimePipe, BadgePipe, HistoryList, ReasonDialog],
+  imports: [RouterLink, AgoPipe, DayTimePipe, BadgePipe, HistoryList, ReasonDialog, Icon],
   styleUrl: '../verifications/review.scss',
   template: `
     <div class="page">
-      <a routerLink="/reports">← Signalements</a>
+      <a class="back" routerLink="/reports"><app-icon name="arrow-left" [size]="15" /> Signalements</a>
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>
       }
       @if (detail(); as d) {
         @let r = d.report;
         @let status = r.status | badge: 'report';
-        <div>
-          <div class="row">
-            <h1>{{ targets[r.targetType] || r.targetType }} signalé{{ feminine(r) ? 'e' : '' }}</h1>
-            <span class="pill {{ status.tone }}">{{ status.label }}</span>
+        <section class="card">
+          <div class="head">
+            <span class="avatar big terra"><app-icon name="flag" [size]="34" /></span>
+            <div class="grow">
+              <div class="row">
+                <h1>{{ targets[r.targetType] || r.targetType }} signalé{{ feminine(r) ? 'e' : '' }}</h1>
+                <span class="pill {{ status.tone }}">{{ status.label }}</span>
+              </div>
+              <div class="row small muted facts">
+                <span><app-icon name="alert" [size]="14" /> {{ reasons[r.reason] || r.reason }}</span>
+                <span><app-icon name="user" [size]="14" /> par {{ r.reporterName || 'un utilisateur sans nom' }}</span>
+                <span><app-icon name="clock" [size]="14" /> {{ r.createdAt | ago }}</span>
+              </div>
+            </div>
           </div>
-          <div class="muted">
-            {{ reasons[r.reason] || r.reason }} · par {{ r.reporterName || 'un utilisateur sans nom' }} · {{ r.createdAt | ago }}
-          </div>
-        </div>
+        </section>
 
         <div class="split">
-          <section class="card docs">
-            <h2>Ce qui est signalé</h2>
-            @if (d.target; as t) {
-              @if (r.targetType === 'REVIEW') {
-                <div class="row">
-                  <strong>{{ t.rating }} étoile{{ (t.rating ?? 0) > 1 ? 's' : '' }}</strong>
-                  @if (t.hidden) {
-                    <span class="pill ink">Masqué dans l’app</span>
-                  } @else {
-                    <span class="pill green-soft">Visible dans l’app</span>
-                  }
-                </div>
-              }
-              <blockquote class="quote">{{ t.text || (r.targetLabel ?? 'Aucun texte') }}</blockquote>
-              <div class="small muted facts">
-                @if (t.authorName) {
-                  <span>
-                    {{ authorRole(r) }} :
-                    @if (t.authorId) {
-                      <a [routerLink]="['/clients']" [queryParams]="{ id: t.authorId }">{{ t.authorName }}</a>
+          <section class="card flush docs">
+            <div class="card-header">
+              <div class="card-title"><h2>Ce qui est signalé</h2></div>
+              @if (d.target; as t) {
+                @if (r.targetType === 'REVIEW') {
+                  <div class="card-toolbar">
+                    <strong>{{ t.rating }} étoile{{ (t.rating ?? 0) > 1 ? 's' : '' }}</strong>
+                    @if (t.hidden) {
+                      <span class="pill ink">Masqué dans l’app</span>
                     } @else {
-                      {{ t.authorName }}
+                      <span class="pill green-soft">Visible dans l’app</span>
                     }
-                  </span>
+                  </div>
                 }
-                @if (t.businessId) {
-                  <a [routerLink]="['/providers', t.businessId]">Fiche de l’entreprise {{ t.businessName }}</a>
-                }
-                @if (t.requestId) {
-                  <a [routerLink]="['/requests', t.requestId]">Voir la demande</a>
-                }
-              </div>
-              @if (r.targetType === 'REVIEW' && auth.can('moderate')) {
-                <div class="row">
-                  @if (t.hidden) {
-                    <button type="button" class="btn small green" [disabled]="busy()" (click)="mode.set('restore')">Rétablir l’avis</button>
-                  } @else {
-                    <button type="button" class="btn small terra" [disabled]="busy()" (click)="mode.set('hide')">Masquer l’avis</button>
+              }
+            </div>
+            <div class="card-body">
+              @if (d.target; as t) {
+                <blockquote class="quote">{{ t.text || (r.targetLabel ?? 'Aucun texte') }}</blockquote>
+                <div class="row small links">
+                  @if (t.authorName) {
+                    <span class="muted">
+                      {{ authorRole(r) }} :
+                      @if (t.authorId) {
+                        <a [routerLink]="['/clients']" [queryParams]="{ id: t.authorId }">{{ t.authorName }}</a>
+                      } @else {
+                        {{ t.authorName }}
+                      }
+                    </span>
+                  }
+                  @if (t.businessId) {
+                    <a [routerLink]="['/providers', t.businessId]">Fiche de l’entreprise {{ t.businessName }}</a>
+                  }
+                  @if (t.requestId) {
+                    <a [routerLink]="['/requests', t.requestId]">Voir la demande</a>
                   }
                 </div>
+                @if (r.targetType === 'REVIEW' && auth.can('moderate')) {
+                  <div class="row">
+                    @if (t.hidden) {
+                      <button type="button" class="btn small light-green" [disabled]="busy()" (click)="mode.set('restore')">
+                        <app-icon name="eye" [size]="15" /> Rétablir l’avis
+                      </button>
+                    } @else {
+                      <button type="button" class="btn small light-terra" [disabled]="busy()" (click)="mode.set('hide')">
+                        <app-icon name="eye-off" [size]="15" /> Masquer l’avis
+                      </button>
+                    }
+                  </div>
+                }
+              } @else {
+                <div class="notice">Cette cible n’existe plus (supprimée ou anonymisée).</div>
               }
-            } @else {
-              <div class="notice">Cette cible n’existe plus (supprimée ou anonymisée).</div>
-            }
 
-            <h3>Signalement</h3>
-            <div class="list-line">
-              <span class="grow">
-                <strong>{{ reasons[r.reason] || r.reason }}</strong>
-                <span class="small muted">{{ r.details || 'Pas de précision.' }}</span>
-              </span>
-              <span class="small muted">{{ r.createdAt | dayTime }}</span>
+              <hr class="separator" />
+              <h3>Signalement</h3>
+              <div class="list-line" style="padding-top: 0">
+                <span class="avatar terra"><app-icon name="message" [size]="18" /></span>
+                <span class="grow">
+                  <strong>{{ reasons[r.reason] || r.reason }}</strong>
+                  <span class="small muted">{{ r.details || 'Pas de précision.' }}</span>
+                </span>
+                <span class="small muted">{{ r.createdAt | dayTime }}</span>
+              </div>
             </div>
           </section>
 
-          <section class="card decision">
-            <h2>Décision</h2>
-            @if (r.status === 'OPEN') {
-              @if (auth.can('moderate')) {
-                <button type="button" class="btn green block" [disabled]="busy()" (click)="mode.set('resolve')">Résoudre</button>
-                <button type="button" class="btn outline block" [disabled]="busy()" (click)="mode.set('dismiss')">Classer sans suite</button>
-                @if (r.openOnTarget > 1) {
-                  <p class="small muted">
-                    La décision clôt aussi les {{ r.openOnTarget - 1 }} autre{{ r.openOnTarget > 2 ? 's' : '' }} signalement{{ r.openOnTarget > 2 ? 's' : '' }}
-                    ouvert{{ r.openOnTarget > 2 ? 's' : '' }} sur cette cible. Leurs auteurs sont prévenus.
-                  </p>
+          <section class="card flush decision">
+            <div class="card-header"><div class="card-title"><h2>Décision</h2></div></div>
+            <div class="card-body">
+              @if (r.status === 'OPEN') {
+                @if (auth.can('moderate')) {
+                  <button type="button" class="btn green block" [disabled]="busy()" (click)="mode.set('resolve')">
+                    <app-icon name="check-circle" [size]="18" /> Résoudre
+                  </button>
+                  <button type="button" class="btn light block" [disabled]="busy()" (click)="mode.set('dismiss')">Classer sans suite</button>
+                  @if (r.openOnTarget > 1) {
+                    <p class="small muted" style="margin: 0">
+                      La décision clôt aussi les {{ r.openOnTarget - 1 }} autre{{ r.openOnTarget > 2 ? 's' : '' }} signalement{{ r.openOnTarget > 2 ? 's' : '' }}
+                      ouvert{{ r.openOnTarget > 2 ? 's' : '' }} sur cette cible. Leurs auteurs sont prévenus.
+                    </p>
+                  } @else {
+                    <p class="small muted" style="margin: 0">L’auteur du signalement est prévenu de la décision.</p>
+                  }
                 } @else {
-                  <p class="small muted">L’auteur du signalement est prévenu de la décision.</p>
+                  <div class="notice">Votre rôle permet de consulter ce signalement, pas de décider.</div>
                 }
               } @else {
-                <div class="notice">Votre rôle permet de consulter ce signalement, pas de décider.</div>
+                <div class="notice" [class.green]="r.status === 'RESOLVED'">
+                  <strong>{{ status.label }}</strong> · {{ r.resolvedAt | dayTime }}
+                  @if (d.resolutionNote) {
+                    <div>Note : {{ d.resolutionNote }}</div>
+                  }
+                </div>
+                <button type="button" class="btn block" (click)="next()">
+                  Signalement suivant <app-icon name="arrow-right" [size]="17" />
+                </button>
               }
-            } @else {
-              <div class="notice" [class.green]="r.status === 'RESOLVED'">
-                <strong>{{ status.label }}</strong> · {{ r.resolvedAt | dayTime }}
-                @if (d.resolutionNote) {
-                  <div>Note : {{ d.resolutionNote }}</div>
+              <hr class="separator" />
+              <div class="account-links">
+                <span class="small muted">Comptes concernés</span>
+                <a [routerLink]="['/clients']" [queryParams]="{ id: r.reporterId }">
+                  <app-icon name="user" [size]="16" /> Auteur du signalement
+                </a>
+                @if (d.target?.authorId; as authorId) {
+                  <a [routerLink]="['/clients']" [queryParams]="{ id: authorId }">
+                    <app-icon name="users" [size]="16" /> Compte {{ authorAccount(r) }} (suspendre, noter)
+                  </a>
+                }
+                @if (d.target?.businessId; as businessId) {
+                  <a [routerLink]="['/providers', businessId]">
+                    <app-icon name="tools" [size]="16" /> Compte de l’entreprise (suspendre, noter)
+                  </a>
                 }
               </div>
-              <button type="button" class="btn block" (click)="next()">Signalement suivant</button>
-            }
-            <div class="small muted facts">
-              <a [routerLink]="['/clients']" [queryParams]="{ id: r.reporterId }">Compte de l’auteur du signalement</a>
-              @if (d.target?.authorId; as authorId) {
-                <a [routerLink]="['/clients']" [queryParams]="{ id: authorId }">
-                  Compte {{ authorAccount(r) }} (suspendre, noter)
-                </a>
-              }
-              @if (d.target?.businessId; as businessId) {
-                <a [routerLink]="['/providers', businessId]">Compte de l’entreprise (suspendre, noter)</a>
-              }
             </div>
           </section>
         </div>
 
         @if (d.sameTarget.length) {
-          <section class="card">
-            <h3>Autres signalements sur cette cible</h3>
-            @for (o of d.sameTarget; track o.id) {
-              @let ob = o.status | badge: 'report';
-              <a class="list-line" [routerLink]="['/reports', o.id]">
-                <span class="grow">
-                  <strong>{{ reasons[o.reason] || o.reason }} · {{ o.reporterName || 'Sans nom' }}</strong>
-                  @if (o.details) {
-                    <span class="small muted">{{ o.details }}</span>
-                  }
-                </span>
-                <span class="pill {{ ob.tone }}">{{ ob.label }}</span>
-                <span class="small muted">{{ o.createdAt | dayTime }}</span>
-              </a>
-            }
+          <section class="card flush">
+            <div class="card-header">
+              <div class="card-title">
+                <h3>Autres signalements sur cette cible</h3>
+                <span class="muted">{{ d.sameTarget.length }}</span>
+              </div>
+            </div>
+            <div class="card-body tight">
+              @for (o of d.sameTarget; track o.id) {
+                @let ob = o.status | badge: 'report';
+                <a class="list-line" [routerLink]="['/reports', o.id]">
+                  <span class="grow">
+                    <strong>{{ reasons[o.reason] || o.reason }} · {{ o.reporterName || 'Sans nom' }}</strong>
+                    @if (o.details) {
+                      <span class="small muted">{{ o.details }}</span>
+                    }
+                  </span>
+                  <span class="pill {{ ob.tone }}">{{ ob.label }}</span>
+                  <span class="small muted">{{ o.createdAt | dayTime }}</span>
+                </a>
+              }
+            </div>
           </section>
         }
 
-        <section class="card">
-          <h3>Historique</h3>
-          <app-history-list [entries]="d.history" />
+        <section class="card flush">
+          <div class="card-header"><div class="card-title"><h3>Historique</h3></div></div>
+          <div class="card-body tight">
+            <app-history-list [entries]="d.history" />
+          </div>
         </section>
       }
     </div>
@@ -190,15 +231,27 @@ type Mode = 'resolve' | 'dismiss' | 'hide' | 'restore';
   styles: `
     .quote {
       margin: 0;
-      padding: 12px 16px;
-      border-left: 4px solid var(--line);
-      background: var(--sand);
-      border-radius: 0 14px 14px 0;
+      padding: 16px 20px;
+      border-left: 3px solid var(--terra);
+      background: var(--gray-100);
+      border-radius: 0 10px 10px 0;
       white-space: pre-wrap;
+      font-size: 15px;
+      line-height: 1.6;
     }
-    a.list-line {
-      color: inherit;
-      text-decoration: none;
+    .links {
+      gap: 8px 18px;
+    }
+    .account-links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .account-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
     }
   `,
 })

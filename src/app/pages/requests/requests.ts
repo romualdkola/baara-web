@@ -13,20 +13,27 @@ import { RequestTable } from '../../shared/request-table';
   template: `
     <div class="page">
       <div class="page-head">
-        <h1>Demandes et missions</h1>
-        <input class="search" type="search" placeholder="Référence (BA-0412), titre, client, prestataire"
-          aria-label="Rechercher une demande" [ngModel]="q()" (ngModelChange)="q.set($event)" />
-      </div>
-      <div class="tabs" role="group" aria-label="Étape">
-        @for (s of stages; track s.label) {
-          <button type="button" class="tab" [class.on]="current() === s.value" [attr.aria-pressed]="current() === s.value"
-            (click)="current.set(s.value)">{{ s.label }}</button>
-        }
+        <div>
+          <h1>Demandes et missions</h1>
+          <p class="muted">Toutes les demandes de la plateforme, de la publication au paiement.</p>
+        </div>
       </div>
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>
       }
-      <app-request-table [rows]="rows()" [emptyText]="loading() ? 'Chargement…' : 'Aucune demande ne correspond.'" />
+      <section class="card flush">
+        <div class="card-header">
+          <input class="search" type="search" placeholder="Référence (BA-0412), titre, client, prestataire"
+            aria-label="Rechercher une demande" [ngModel]="q()" (ngModelChange)="q.set($event)" />
+          <div class="tabs" role="group" aria-label="Étape">
+            @for (s of stages; track s.label) {
+              <button type="button" class="tab" [class.on]="current() === s.value" [attr.aria-pressed]="current() === s.value"
+                (click)="current.set(s.value)">{{ s.label }}</button>
+            }
+          </div>
+        </div>
+        <app-request-table [rows]="rows()" [emptyText]="loading() ? 'Chargement…' : 'Aucune demande ne correspond.'" />
+      </section>
     </div>
   `,
 })
@@ -35,6 +42,8 @@ export class RequestsPage {
 
   /** Étape demandée par un lien (?stage=OPEN), par exemple depuis le tableau de bord. */
   readonly stage = input<string | undefined>();
+  /** Recherche lancée depuis la barre du haut (?search=BA-0412). */
+  readonly search = input<string | undefined>();
 
   protected readonly stages: { value: Stage | null; label: string }[] = [
     { value: null, label: 'Toutes' },
@@ -54,6 +63,13 @@ export class RequestsPage {
     effect(() => {
       const fromLink = this.stages.find((s) => s.value === this.stage())?.value;
       if (fromLink) this.current.set(fromLink);
+    });
+    effect(() => {
+      const search = this.search();
+      if (search) {
+        this.current.set(null);
+        this.q.set(search);
+      }
     });
     effect((onCleanup) => {
       const filter = { stage: this.current(), q: this.q() };

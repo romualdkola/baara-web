@@ -4,6 +4,7 @@ import { AdminApi } from '../core/admin-api';
 import { AuthService, errorMessage } from '../core/auth';
 import { AppAccountStatus } from '../core/models';
 import { ReasonDialog } from './reason-dialog';
+import { Icon } from './icon';
 
 /**
  * Actions sur un compte depuis une fiche : note interne (tout le monde), suspension, réactivation et
@@ -11,31 +12,55 @@ import { ReasonDialog } from './reason-dialog';
  */
 @Component({
   selector: 'app-account-actions',
-  imports: [ReasonDialog],
+  imports: [ReasonDialog, Icon],
+  styles: `
+    :host {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .secret-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+  `,
   template: `
     <div class="row">
-      <button type="button" class="btn outline small" (click)="mode.set('note')">Ajouter une note</button>
+      <button type="button" class="btn light small" (click)="mode.set('note')">
+        <app-icon name="note" [size]="15" /> Ajouter une note
+      </button>
       @if (auth.can('moderate') && status() !== 'DELETED') {
+        <button type="button" class="btn light small" (click)="mode.set('password')">
+          <app-icon name="key" [size]="15" /> Réinitialiser le mot de passe
+        </button>
         @if (status() === 'SUSPENDED') {
-          <button type="button" class="btn green small" (click)="mode.set('reactivate')">Réactiver le compte</button>
+          <button type="button" class="btn green small" (click)="mode.set('reactivate')">
+            <app-icon name="refresh" [size]="15" /> Réactiver le compte
+          </button>
         } @else {
-          <button type="button" class="btn terra small" (click)="mode.set('suspend')">Suspendre</button>
+          <button type="button" class="btn light-terra small" (click)="mode.set('suspend')">
+            <app-icon name="ban" [size]="15" /> Suspendre
+          </button>
         }
-        <button type="button" class="btn outline small" (click)="mode.set('password')">Réinitialiser le mot de passe</button>
       }
     </div>
     @if (secret(); as password) {
-      <div class="card" role="status">
-        <h2>Mot de passe provisoire</h2>
-        <p style="margin: 0">
-          Transmettez-le à {{ subject() }} par un canal sûr. Il ne sera plus affiché. Il servira à se connecter une fois,
-          puis l’app demandera d’en choisir un nouveau.
-        </p>
-        <div class="row">
-          <code class="secret">{{ password }}</code>
-          <button type="button" class="btn small outline" (click)="copy(password)">{{ copied() ? 'Copié' : 'Copier' }}</button>
-          <span class="spacer"></span>
-          <button type="button" class="btn small" (click)="secret.set(null)">J’ai transmis le mot de passe</button>
+      <div class="notice green" role="status">
+        <div class="secret-box">
+          <strong>Mot de passe provisoire</strong>
+          <span>
+            Transmettez-le à {{ subject() }} par un canal sûr. Il ne sera plus affiché. Il servira à se connecter une fois,
+            puis l’app demandera d’en choisir un nouveau.
+          </span>
+          <div class="row">
+            <code class="secret">{{ password }}</code>
+            <button type="button" class="btn small light" (click)="copy(password)">
+              <app-icon name="copy" [size]="15" /> {{ copied() ? 'Copié' : 'Copier' }}
+            </button>
+            <span class="spacer"></span>
+            <button type="button" class="btn small green" (click)="secret.set(null)">J’ai transmis le mot de passe</button>
+          </div>
         </div>
       </div>
     }
@@ -56,16 +81,24 @@ import { ReasonDialog } from './reason-dialog';
           (cancelled)="mode.set(null)" (confirmed)="run('suspend', $event)" />
       }
       @case ('password') {
-        <div class="card" role="dialog" aria-label="Réinitialiser le mot de passe">
-          <h2>Réinitialiser le mot de passe</h2>
-          <p style="margin: 0">
-            {{ subject() }} sera déconnecté de tous ses appareils et recevra un mot de passe provisoire, à changer
-            à la connexion. À réserver aux personnes qui n’ont pas accès à leur e-mail.
-          </p>
-          <div class="row">
-            <span class="spacer"></span>
-            <button type="button" class="btn outline small" [disabled]="busy()" (click)="mode.set(null)">Annuler</button>
-            <button type="button" class="btn terra small" [disabled]="busy()" (click)="resetPassword()">Réinitialiser</button>
+        <div class="dialog-backdrop" (click)="mode.set(null)">
+          <div class="dialog" role="dialog" aria-modal="true" aria-label="Réinitialiser le mot de passe" (click)="$event.stopPropagation()">
+            <div class="dialog-header">
+              <h2>Réinitialiser le mot de passe</h2>
+              <button type="button" class="btn icon small ghost" aria-label="Fermer" (click)="mode.set(null)">
+                <app-icon name="close" [size]="18" />
+              </button>
+            </div>
+            <div class="dialog-body">
+              <div class="notice">
+                {{ subject() }} sera déconnecté de tous ses appareils et recevra un mot de passe provisoire, à changer
+                à la connexion. À réserver aux personnes qui n’ont pas accès à leur e-mail.
+              </div>
+            </div>
+            <div class="dialog-footer">
+              <button type="button" class="btn light" [disabled]="busy()" (click)="mode.set(null)">Annuler</button>
+              <button type="button" class="btn terra" [disabled]="busy()" (click)="resetPassword()">Réinitialiser</button>
+            </div>
           </div>
         </div>
       }
