@@ -10,6 +10,7 @@ import { DayPipe, FcfaPipe, InitialsPipe } from '../../shared/format';
 import { HistoryList } from '../../shared/history-list';
 import { BadgePipe } from '../../shared/labels';
 import { RequestTable } from '../../shared/request-table';
+import { Icon } from '../../shared/icon';
 
 /**
  * Clients : liste à gauche, fiche du client choisi à droite (chiffres, demandes, historique, actions).
@@ -17,21 +18,14 @@ import { RequestTable } from '../../shared/request-table';
  */
 @Component({
   selector: 'app-clients',
-  imports: [FormsModule, RouterLink, AccountActions, HistoryList, RequestTable, BadgePipe, DayPipe, FcfaPipe, InitialsPipe],
+  imports: [FormsModule, RouterLink, AccountActions, HistoryList, RequestTable, BadgePipe, DayPipe, FcfaPipe, InitialsPipe, Icon],
   styleUrl: './clients.scss',
   template: `
     <div class="page">
       <div class="page-head">
-        <h1>Clients</h1>
-        <div class="row">
-          <div class="tabs" role="group" aria-label="Statut">
-            @for (t of tabs; track t.label) {
-              <button type="button" class="tab" [class.on]="status() === t.value" [attr.aria-pressed]="status() === t.value"
-                (click)="status.set(t.value)">{{ t.label }}</button>
-            }
-          </div>
-          <input class="search" type="search" placeholder="Nom ou téléphone" aria-label="Rechercher un client"
-            [ngModel]="q()" (ngModelChange)="q.set($event)" />
+        <div>
+          <h1>Clients</h1>
+          <p class="muted">Les comptes de l’app : demandes, statut, suppression programmée.</p>
         </div>
       </div>
 
@@ -40,35 +34,60 @@ import { RequestTable } from '../../shared/request-table';
       }
 
       <div class="split">
-        <div class="card list" role="list">
-          @for (c of rows(); track c.id) {
-            @let s = c.status | badge: 'account';
-            <button type="button" role="listitem" class="client" [class.on]="selectedId() === c.id"
-              [attr.aria-current]="selectedId() === c.id" (click)="select(c.id)">
-              <span class="avatar">{{ c.fullName | initials }}</span>
-              <span class="grow">
-                <strong>{{ c.fullName || 'Sans nom' }}</strong>
-                <span class="small muted">{{ c.phone }} · {{ c.requestCount }} demande{{ c.requestCount > 1 ? 's' : '' }}</span>
-              </span>
-              @if (c.deletionScheduledAt && c.status !== 'DELETED') {
-                <span class="pill yellow-soft" [title]="'Suppression programmée le ' + (c.deletionScheduledAt | day)">À supprimer</span>
-              } @else {
-                <span class="pill {{ s.tone }}">{{ s.label }}</span>
+        <section class="card flush list-card">
+          <div class="card-header">
+            <input class="search" type="search" placeholder="Nom ou téléphone" aria-label="Rechercher un client"
+              [ngModel]="q()" (ngModelChange)="q.set($event)" />
+            <div class="tabs" role="group" aria-label="Statut">
+              @for (t of tabs; track t.label) {
+                <button type="button" class="tab" [class.on]="status() === t.value" [attr.aria-pressed]="status() === t.value"
+                  (click)="status.set(t.value)">{{ t.label }}</button>
               }
-            </button>
-          } @empty {
-            <p class="muted empty">{{ loading() ? 'Chargement…' : 'Aucun client ne correspond.' }}</p>
-          }
-        </div>
+            </div>
+          </div>
+          <div class="list" role="list">
+            @for (c of rows(); track c.id) {
+              @let s = c.status | badge: 'account';
+              <button type="button" role="listitem" class="client" [class.on]="selectedId() === c.id"
+                [attr.aria-current]="selectedId() === c.id" (click)="select(c.id)">
+                <span class="avatar">{{ c.fullName | initials }}</span>
+                <span class="grow">
+                  <strong>{{ c.fullName || 'Sans nom' }}</strong>
+                  <span class="small muted">{{ c.phone }} · {{ c.requestCount }} demande{{ c.requestCount > 1 ? 's' : '' }}</span>
+                </span>
+                @if (c.deletionScheduledAt && c.status !== 'DELETED') {
+                  <span class="pill yellow-soft" [title]="'Suppression programmée le ' + (c.deletionScheduledAt | day)">À supprimer</span>
+                } @else {
+                  <span class="pill {{ s.tone }}">{{ s.label }}</span>
+                }
+              </button>
+            } @empty {
+              <p class="muted empty">{{ loading() ? 'Chargement…' : 'Aucun client ne correspond.' }}</p>
+            }
+          </div>
+        </section>
 
         <div class="detail">
           @if (detail(); as d) {
+            @let ds = d.status | badge: 'account';
             <section class="card">
-              <div class="row">
+              <div class="profile">
                 <span class="avatar big">{{ d.fullName | initials }}</span>
                 <div class="grow">
-                  <h2>{{ d.fullName || 'Sans nom' }}</h2>
-                  <div class="muted">{{ d.phone }} · inscrit le {{ d.createdAt | day }}</div>
+                  <div class="row">
+                    <h2>{{ d.fullName || 'Sans nom' }}</h2>
+                    <span class="pill {{ ds.tone }}">{{ ds.label }}</span>
+                  </div>
+                  <div class="row small muted facts">
+                    <span><app-icon name="phone" [size]="14" /> {{ d.phone }}</span>
+                    <span><app-icon name="calendar" [size]="14" /> inscrit le {{ d.createdAt | day }}</span>
+                  </div>
+                  <div class="stat-boxes">
+                    <div class="stat-box"><strong>{{ d.stats.requests }}</strong><span>demandes</span></div>
+                    <div class="stat-box"><strong>{{ d.stats.done }}</strong><span>terminées</span></div>
+                    <div class="stat-box"><strong>{{ d.stats.cancelled }}</strong><span>annulées</span></div>
+                    <div class="stat-box"><strong>{{ d.stats.volumePaidFcfa | fcfa }}</strong><span>payés</span></div>
+                  </div>
                 </div>
               </div>
               @if (d.provider && d.businessId) {
@@ -92,23 +111,30 @@ import { RequestTable } from '../../shared/request-table';
                   }
                 </div>
               }
-              <div class="grid-kpi">
-                <div class="kpi stat"><strong>{{ d.stats.requests }}</strong><span class="small muted">demandes</span></div>
-                <div class="kpi stat"><strong>{{ d.stats.done }}</strong><span class="small muted">terminées</span></div>
-                <div class="kpi stat"><strong>{{ d.stats.cancelled }}</strong><span class="small muted">annulées</span></div>
-                <div class="kpi stat"><strong>{{ d.stats.volumePaidFcfa | fcfa }}</strong><span class="small muted">payés</span></div>
-              </div>
+              <hr class="separator" />
               <app-account-actions [accountId]="d.id" [status]="d.status" [subject]="d.fullName || 'Ce client'"
                 (changed)="refresh()" />
             </section>
-            <h3>Demandes</h3>
-            <app-request-table [rows]="d.requests" [hideClient]="true" emptyText="Aucune demande pour l’instant." />
-            <section class="card">
-              <h3>Historique</h3>
-              <app-history-list [entries]="d.history" />
+            <section class="card flush">
+              <div class="card-header">
+                <div class="card-title">
+                  <h3>Demandes</h3>
+                  <span class="muted">{{ d.requests.length }} demande{{ d.requests.length > 1 ? 's' : '' }}</span>
+                </div>
+              </div>
+              <app-request-table [rows]="d.requests" [hideClient]="true" emptyText="Aucune demande pour l’instant." />
+            </section>
+            <section class="card flush">
+              <div class="card-header"><div class="card-title"><h3>Historique</h3></div></div>
+              <div class="card-body tight">
+                <app-history-list [entries]="d.history" />
+              </div>
             </section>
           } @else if (rows().length) {
-            <div class="card empty">Choisissez un client dans la liste.</div>
+            <div class="card empty">
+              <app-icon name="user" [size]="32" />
+              Choisissez un client dans la liste.
+            </div>
           }
         </div>
       </div>

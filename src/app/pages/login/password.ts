@@ -13,12 +13,13 @@ import { AuthService, errorMessage } from '../../core/auth';
     <div class="auth">
       <aside class="brand">
         <div class="logo"><span class="mark" aria-hidden="true">b</span> baara</div>
+        <div class="art" aria-hidden="true"><span></span><span></span><span></span></div>
         <h1>Choisissez votre mot de passe</h1>
         <p>Le mot de passe provisoire ne sert qu’une fois. Le vôtre doit faire au moins 12 caractères.</p>
       </aside>
       <main class="panel">
         <form class="form" (ngSubmit)="submit()">
-          <h2>Nouveau mot de passe</h2>
+          <div class="form-head"><h2>Nouveau mot de passe</h2><p class="muted">Au moins 12 caractères</p></div>
           <label class="field">
             Mot de passe actuel (provisoire)
             <input type="password" name="current" autocomplete="current-password" required [(ngModel)]="current" />
@@ -44,7 +45,7 @@ import { AuthService, errorMessage } from '../../core/auth';
           >
             Enregistrer
           </button>
-          <button class="btn ghost" type="button" (click)="auth.logout()">Se déconnecter</button>
+          <button class="btn light" type="button" (click)="auth.logout()">Se déconnecter</button>
         </form>
       </main>
     </div>

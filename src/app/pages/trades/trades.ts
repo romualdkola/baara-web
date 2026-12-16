@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
 import { TradeRow } from '../../core/models';
+import { Icon } from '../../shared/icon';
 
 /**
  * Métiers proposés aux clients et aux prestataires, par famille. Un métier masqué n'accepte plus de nouvelles
@@ -11,7 +12,7 @@ import { TradeRow } from '../../core/models';
  */
 @Component({
   selector: 'app-trades',
-  imports: [FormsModule],
+  imports: [FormsModule, Icon],
   styleUrl: './trades.scss',
   template: `
     <div class="page">
@@ -21,24 +22,33 @@ import { TradeRow } from '../../core/models';
           <p class="muted">Les métiers proposés aux clients et aux prestataires. Un métier masqué n’accepte plus de nouvelles demandes.</p>
         </div>
         @if (canEdit()) {
-          <button type="button" class="btn green" (click)="adding.set(!adding())">+ Ajouter un métier</button>
+          <button type="button" class="btn green" (click)="adding.set(!adding())">
+            <app-icon name="plus" [size]="17" /> Ajouter un métier
+          </button>
         }
       </div>
 
       @if (adding()) {
-        <form class="card row" (ngSubmit)="add()">
-          <label class="field">Famille
-            <input name="family" list="families" required [(ngModel)]="newFamily" placeholder="Maison" />
-            <datalist id="families">
-              @for (g of groups(); track g.family) {
-                <option [value]="g.family"></option>
-              }
-            </datalist>
-          </label>
-          <label class="field grow">Métier
-            <input name="label" required maxlength="100" [(ngModel)]="newLabel" placeholder="Vitrerie" />
-          </label>
-          <button class="btn green" type="submit" [disabled]="busy() || !newFamily.trim() || !newLabel.trim()">Ajouter</button>
+        <form class="card flush" (ngSubmit)="add()">
+          <div class="card-header">
+            <div class="card-title"><h2>Nouveau métier</h2></div>
+          </div>
+          <div class="card-body">
+            <div class="row add-row">
+              <label class="field">Famille
+                <input name="family" list="families" required [(ngModel)]="newFamily" placeholder="Maison" />
+                <datalist id="families">
+                  @for (g of groups(); track g.family) {
+                    <option [value]="g.family"></option>
+                  }
+                </datalist>
+              </label>
+              <label class="field grow">Métier
+                <input name="label" required maxlength="100" [(ngModel)]="newLabel" placeholder="Vitrerie" />
+              </label>
+              <button class="btn green" type="submit" [disabled]="busy() || !newFamily.trim() || !newLabel.trim()">Ajouter</button>
+            </div>
+          </div>
         </form>
       }
 
@@ -47,34 +57,46 @@ import { TradeRow } from '../../core/models';
       }
 
       @for (g of groups(); track g.family) {
-        <section class="card">
-          <h2>{{ g.family }}</h2>
-          <div class="trades">
-            @for (t of g.trades; track t.id) {
-              <div class="trade" [class.off]="!t.active">
-                @if (editingId() === t.id) {
-                  <input class="grow" [attr.aria-label]="'Nouveau nom de ' + t.label" [(ngModel)]="editLabel"
-                    (keydown.enter)="rename(t)" (keydown.escape)="editingId.set(null)" />
-                  <button type="button" class="btn small green" (click)="rename(t)">OK</button>
-                } @else {
-                  <span class="grow">
-                    <strong>{{ t.label }}</strong>
-                    <span class="small muted">{{ t.providerCount }} prestataire{{ t.providerCount > 1 ? 's' : '' }} ·
-                      {{ t.requestCount }} demande{{ t.requestCount > 1 ? 's' : '' }}</span>
-                  </span>
-                  @if (canEdit()) {
-                    <button type="button" class="btn small ghost" [attr.aria-label]="'Renommer ' + t.label"
-                      (click)="startRename(t)">Renommer</button>
-                    <button type="button" class="switch" role="switch" [attr.aria-checked]="t.active"
-                      [attr.aria-label]="(t.active ? 'Masquer ' : 'Afficher ') + t.label" (click)="toggle(t)">
-                      <span></span>
+        <section class="card flush">
+          <div class="card-header">
+            <div class="card-title">
+              <h2>{{ g.family }}</h2>
+              <span class="muted">{{ g.trades.length }} métier{{ g.trades.length > 1 ? 's' : '' }}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="trades">
+              @for (t of g.trades; track t.id) {
+                <div class="trade" [class.off]="!t.active">
+                  @if (editingId() === t.id) {
+                    <input class="grow" [attr.aria-label]="'Nouveau nom de ' + t.label" [(ngModel)]="editLabel"
+                      (keydown.enter)="rename(t)" (keydown.escape)="editingId.set(null)" />
+                    <button type="button" class="btn small icon green" aria-label="Valider" (click)="rename(t)">
+                      <app-icon name="check" [size]="16" />
                     </button>
-                  } @else if (!t.active) {
-                    <span class="pill">Masqué</span>
+                  } @else {
+                    <span class="avatar green"><app-icon name="tools" [size]="18" /></span>
+                    <span class="grow">
+                      <strong>{{ t.label }}</strong>
+                      <span class="small muted">{{ t.providerCount }} prestataire{{ t.providerCount > 1 ? 's' : '' }} ·
+                        {{ t.requestCount }} demande{{ t.requestCount > 1 ? 's' : '' }}</span>
+                    </span>
+                    @if (canEdit()) {
+                      <button type="button" class="btn small icon ghost" [attr.aria-label]="'Renommer ' + t.label"
+                        title="Renommer" (click)="startRename(t)">
+                        <app-icon name="edit" [size]="16" />
+                      </button>
+                      <button type="button" class="switch" role="switch" [attr.aria-checked]="t.active"
+                        [attr.aria-label]="(t.active ? 'Masquer ' : 'Afficher ') + t.label" (click)="toggle(t)">
+                        <span></span>
+                      </button>
+                    } @else if (!t.active) {
+                      <span class="pill">Masqué</span>
+                    }
                   }
-                }
-              </div>
-            }
+                </div>
+              }
+            </div>
           </div>
         </section>
       }

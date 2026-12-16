@@ -5,77 +5,105 @@ import { Router } from '@angular/router';
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
 import { ProviderRow, ProviderStatusFilter, TradeRow } from '../../core/models';
-import { AgoPipe, RatingPipe } from '../../shared/format';
+import { AgoPipe, InitialsPipe, RatingPipe } from '../../shared/format';
+import { Icon } from '../../shared/icon';
 import { BadgePipe } from '../../shared/labels';
 
 /** Prestataires : onglets par statut, filtre par métier, recherche, export CSV de la liste affichée. */
 @Component({
   selector: 'app-providers',
-  imports: [FormsModule, AgoPipe, RatingPipe, BadgePipe],
+  imports: [FormsModule, AgoPipe, RatingPipe, BadgePipe, InitialsPipe, Icon],
+  styles: `
+    .trade-filter {
+      min-width: 180px;
+    }
+    .rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .rating app-icon {
+      color: var(--yellow);
+    }
+  `,
   template: `
     <div class="page">
       <div class="page-head">
-        <h1>Prestataires</h1>
-        <button type="button" class="btn outline" [disabled]="!rows().length" (click)="exportCsv()">Exporter (CSV)</button>
-      </div>
-      <div class="row">
-        <div class="tabs" role="group" aria-label="Statut">
-          @for (t of tabs; track t.label) {
-            <button type="button" class="tab" [class.on]="status() === t.value" [attr.aria-pressed]="status() === t.value"
-              (click)="status.set(t.value)">{{ t.label }}</button>
-          }
+        <div>
+          <h1>Prestataires</h1>
+          <p class="muted">Artisans et entreprises inscrits sur Baara.</p>
         </div>
-        <label class="row small" style="font-weight: 700">
-          Métier
-          <select [ngModel]="tradeId()" (ngModelChange)="tradeId.set($event)" aria-label="Filtrer par métier">
-            <option [ngValue]="null">Tous</option>
-            @for (t of trades(); track t.id) {
-              <option [ngValue]="t.id">{{ t.label }}</option>
-            }
-          </select>
-        </label>
-        <input class="search" type="search" placeholder="Nom, téléphone ou entreprise" aria-label="Rechercher un prestataire"
-          [ngModel]="q()" (ngModelChange)="q.set($event)" />
+        <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
+          <app-icon name="download" [size]="17" /> Exporter (CSV)
+        </button>
       </div>
-
       @if (error()) {
         <div class="notice terra">{{ error() }}</div>
       }
-
-      @if (rows().length) {
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Prestataire</th>
-                <th>Métiers</th>
-                <th>Note</th>
-                <th>Missions</th>
-                <th>Statut</th>
-                <th>Dernière activité</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (p of rows(); track p.businessId) {
-                @let status = p.status | badge: 'provider';
-                <tr class="clickable" tabindex="0" (click)="open(p)" (keydown.enter)="open(p)">
-                  <td>
-                    <div class="cell-main">{{ p.businessName }}</div>
-                    <div class="cell-sub">{{ p.fullName }} · {{ p.phone }}</div>
-                  </td>
-                  <td>{{ p.trades || '—' }}</td>
-                  <td class="cell-main">{{ p.ratingAvg | rating }}@if (p.ratingCount) { <span class="cell-sub">({{ p.ratingCount }})</span> }</td>
-                  <td>{{ p.completedMissions }}</td>
-                  <td><span class="pill {{ status.tone }}">{{ status.label }}</span></td>
-                  <td class="cell-sub">{{ p.lastActivityAt | ago }}</td>
-                </tr>
+      <section class="card flush">
+        <div class="card-header">
+          <input class="search" type="search" placeholder="Nom, téléphone ou entreprise" aria-label="Rechercher un prestataire"
+            [ngModel]="q()" (ngModelChange)="q.set($event)" />
+          <div class="card-toolbar">
+            <select class="trade-filter" [ngModel]="tradeId()" (ngModelChange)="tradeId.set($event)" aria-label="Filtrer par métier">
+              <option [ngValue]="null">Tous les métiers</option>
+              @for (t of trades(); track t.id) {
+                <option [ngValue]="t.id">{{ t.label }}</option>
               }
-            </tbody>
-          </table>
+            </select>
+            <div class="tabs" role="group" aria-label="Statut">
+              @for (t of tabs; track t.label) {
+                <button type="button" class="tab" [class.on]="status() === t.value" [attr.aria-pressed]="status() === t.value"
+                  (click)="status.set(t.value)">{{ t.label }}</button>
+              }
+            </div>
+          </div>
         </div>
-      } @else if (!loading()) {
-        <div class="card empty">Aucun prestataire ne correspond.</div>
-      }
+        @if (rows().length) {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Prestataire</th>
+                  <th>Métiers</th>
+                  <th>Note</th>
+                  <th>Missions</th>
+                  <th>Statut</th>
+                  <th class="text-end">Dernière activité</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of rows(); track p.businessId) {
+                  @let status = p.status | badge: 'provider';
+                  <tr class="clickable" tabindex="0" (click)="open(p)" (keydown.enter)="open(p)">
+                    <td>
+                      <div class="cell-user">
+                        <span class="avatar">{{ p.businessName | initials }}</span>
+                        <span>
+                          <div class="cell-main">{{ p.businessName }}</div>
+                          <div class="cell-sub">{{ p.fullName }} · {{ p.phone }}</div>
+                        </span>
+                      </div>
+                    </td>
+                    <td>{{ p.trades || '—' }}</td>
+                    <td>
+                      <span class="rating"><app-icon name="star" [size]="14" fill="currentColor" /> {{ p.ratingAvg | rating }}</span>
+                      @if (p.ratingCount) { <span class="cell-sub">({{ p.ratingCount }})</span> }
+                    </td>
+                    <td class="fw-bold">{{ p.completedMissions }}</td>
+                    <td><span class="pill {{ status.tone }}">{{ status.label }}</span></td>
+                    <td class="cell-sub text-end">{{ p.lastActivityAt | ago }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (!loading()) {
+          <div class="empty">Aucun prestataire ne correspond.</div>
+        }
+      </section>
     </div>
   `,
 })

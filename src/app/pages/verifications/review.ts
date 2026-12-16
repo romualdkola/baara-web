@@ -5,123 +5,138 @@ import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
 import { ReviewDetail } from '../../core/models';
 import { AgoPipe, DayPipe, DayTimePipe, InitialsPipe } from '../../shared/format';
-import { ActionPipe, BadgePipe, DOCUMENTS } from '../../shared/labels';
+import { HistoryList } from '../../shared/history-list';
+import { BadgePipe, DOCUMENTS } from '../../shared/labels';
 import { ReasonDialog } from '../../shared/reason-dialog';
+import { Icon } from '../../shared/icon';
 
 /** Examen d'un dossier : pièces, points de contrôle, décision (validation ou refus motivé), historique. */
 @Component({
   selector: 'app-review',
-  imports: [RouterLink, AgoPipe, DayPipe, DayTimePipe, InitialsPipe, BadgePipe, ActionPipe, ReasonDialog],
+  imports: [RouterLink, AgoPipe, DayPipe, DayTimePipe, InitialsPipe, BadgePipe, ReasonDialog, HistoryList, Icon],
   styleUrl: './review.scss',
   template: `
     <div class="page">
-      <a routerLink="/verifications">← File de vérification</a>
+      <a class="back" routerLink="/verifications"><app-icon name="arrow-left" [size]="15" /> File de vérification</a>
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>
       }
       @if (detail(); as d) {
         @let status = d.status | badge: 'provider';
-        <div class="row">
-          <span class="avatar big">{{ d.fullName || d.businessName | initials }}</span>
-          <div>
-            <div class="row">
-              <h1>{{ d.fullName || d.businessName }}</h1>
-              <span class="pill {{ status.tone }}">{{ status.label }}</span>
-            </div>
-            <div class="muted">
-              {{ tradeLabels() }} · {{ d.radiusKm }} km
-              @if (d.yearsExperience) { · {{ d.yearsExperience }} ans d’expérience }
-              · inscrit {{ d.accountCreatedAt | ago }}
+        <section class="card">
+          <div class="head">
+            <span class="avatar big">{{ d.fullName || d.businessName | initials }}</span>
+            <div class="grow">
+              <div class="row">
+                <h1>{{ d.fullName || d.businessName }}</h1>
+                <span class="pill {{ status.tone }}">{{ status.label }}</span>
+              </div>
+              <div class="row small muted facts">
+                <span><app-icon name="tools" [size]="14" /> {{ tradeLabels() }}</span>
+                <span><app-icon name="pin" [size]="14" /> {{ d.radiusKm }} km</span>
+                @if (d.yearsExperience) { <span><app-icon name="star" [size]="14" /> {{ d.yearsExperience }} ans d’expérience</span> }
+                <span><app-icon name="calendar" [size]="14" /> inscrit {{ d.accountCreatedAt | ago }}</span>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
 
         <div class="split">
-          <section class="card docs">
-            <div class="row" role="group" aria-label="Pièces du dossier">
-              @for (doc of d.documents; track doc.id; let i = $index) {
-                <button type="button" class="btn small" [class.outline]="i !== docIndex()" (click)="docIndex.set(i)">
-                  {{ documents[doc.type] || doc.type }}
-                </button>
+          <section class="card flush docs">
+            <div class="card-header">
+              <div class="card-title">
+                <h2>Pièces du dossier</h2>
+                <span class="muted">{{ d.documents.length }} pièce{{ d.documents.length > 1 ? 's' : '' }} envoyée{{ d.documents.length > 1 ? 's' : '' }}</span>
+              </div>
+              @if (d.documents.length) {
+                <div class="tabs" role="group" aria-label="Pièces du dossier">
+                  @for (doc of d.documents; track doc.id; let i = $index) {
+                    <button type="button" class="tab" [class.on]="i === docIndex()" [attr.aria-pressed]="i === docIndex()" (click)="docIndex.set(i)">
+                      {{ documents[doc.type] || doc.type }}
+                    </button>
+                  }
+                </div>
               }
             </div>
-            <div class="viewer">
-              @if (currentUrl(); as url) {
-                <a [href]="url" target="_blank" rel="noopener" title="Ouvrir en grand">
-                  <img [src]="url" [alt]="currentLabel()" />
-                </a>
-              } @else {
-                <span class="muted">{{ d.documents.length ? 'Chargement de la pièce…' : 'Aucune pièce' }}</span>
-              }
-            </div>
-            <div class="checks">
-              @for (c of checks; track c; let i = $index) {
-                <label><input type="checkbox" [checked]="checked()[i]" (change)="toggle(i)" /> {{ c }}</label>
-              }
-            </div>
-          </section>
-
-          <section class="card decision">
-            <h2>Décision</h2>
-            @if (d.status === 'PENDING') {
-              @if (auth.can('moderate')) {
-                <button type="button" class="btn green block" [disabled]="busy() || !allChecked()" (click)="approve()">
-                  Valider le prestataire
-                </button>
-                <button type="button" class="btn outline-terra block" [disabled]="busy()" (click)="rejecting.set(true)">
-                  Refuser ou demander un complément
-                </button>
-                @if (!allChecked()) {
-                  <p class="small muted">Cochez les points de contrôle avant de valider.</p>
-                }
-              } @else {
-                <div class="notice">Votre rôle permet de consulter ce dossier, pas de décider.</div>
-              }
-            } @else {
-              <div class="notice" [class.green]="d.status === 'APPROVED'" [class.terra]="d.status === 'REJECTED'">
-                <strong>{{ d.status === 'APPROVED' ? 'Prestataire validé' : 'Dossier refusé' }}</strong>
-                @if (d.reviewedBy) { par {{ d.reviewedBy }} } · {{ d.reviewedAt | dayTime }}
-                @if (d.reason) {
-                  <div>Motif : {{ d.reason }}</div>
+            <div class="card-body">
+              <div class="viewer">
+                @if (currentUrl(); as url) {
+                  <a [href]="url" target="_blank" rel="noopener" title="Ouvrir en grand">
+                    <img [src]="url" [alt]="currentLabel()" />
+                  </a>
+                } @else {
+                  <span class="muted placeholder">
+                    <app-icon name="image" [size]="36" />
+                    {{ d.documents.length ? 'Chargement de la pièce…' : 'Aucune pièce' }}
+                  </span>
                 }
               </div>
-              <button type="button" class="btn block" (click)="next()">Dossier suivant</button>
-            }
-            <div class="small muted facts">
-              <span>Téléphone vérifié par SMS · {{ d.phone }}</span>
-              <span>Envoyé le {{ d.submittedAt | day }}</span>
-              @if (d.previous.length) {
-                <span>{{ d.previous.length }} dossier{{ d.previous.length > 1 ? 's' : '' }} précédent{{ d.previous.length > 1 ? 's' : '' }}</span>
+              <div class="checks">
+                @for (c of checks; track c; let i = $index) {
+                  <label [class.on]="checked()[i]"><input type="checkbox" [checked]="checked()[i]" (change)="toggle(i)" /> {{ c }}</label>
+                }
+              </div>
+            </div>
+          </section>
+          <section class="card flush decision">
+            <div class="card-header"><div class="card-title"><h2>Décision</h2></div></div>
+            <div class="card-body">
+              @if (d.status === 'PENDING') {
+                @if (auth.can('moderate')) {
+                  <div class="progress-line">
+                    <span class="small muted">Points de contrôle</span>
+                    <strong class="small">{{ checkedCount() }}/{{ checks.length }}</strong>
+                  </div>
+                  <div class="bar" aria-hidden="true"><span [style.width.%]="(checkedCount() / checks.length) * 100"></span></div>
+                  <button type="button" class="btn green block" [disabled]="busy() || !allChecked()" (click)="approve()">
+                    <app-icon name="check-circle" [size]="18" /> Valider le prestataire
+                  </button>
+                  <button type="button" class="btn light-terra block" [disabled]="busy()" (click)="rejecting.set(true)">
+                    Refuser ou demander un complément
+                  </button>
+                  @if (!allChecked()) {
+                    <p class="small muted" style="margin: 0">Cochez les points de contrôle avant de valider.</p>
+                  }
+                } @else {
+                  <div class="notice">Votre rôle permet de consulter ce dossier, pas de décider.</div>
+                }
+              } @else {
+                <div class="notice" [class.green]="d.status === 'APPROVED'" [class.terra]="d.status === 'REJECTED'">
+                  <strong>{{ d.status === 'APPROVED' ? 'Prestataire validé' : 'Dossier refusé' }}</strong>
+                  @if (d.reviewedBy) { par {{ d.reviewedBy }} } · {{ d.reviewedAt | dayTime }}
+                  @if (d.reason) {
+                    <div>Motif : {{ d.reason }}</div>
+                  }
+                </div>
+                <button type="button" class="btn block" (click)="next()">
+                  Dossier suivant <app-icon name="arrow-right" [size]="17" />
+                </button>
               }
-              <a [routerLink]="['/providers', d.businessId]">Fiche du prestataire</a>
+              <div class="facts-list">
+                <div class="info-line"><span>Téléphone vérifié par SMS</span><strong>{{ d.phone }}</strong></div>
+                <div class="info-line"><span>Envoyé le</span><strong>{{ d.submittedAt | day }}</strong></div>
+                @if (d.previous.length) {
+                  <div class="info-line"><span>Dossiers précédents</span><strong>{{ d.previous.length }}</strong></div>
+                }
+              </div>
+              <a class="btn light block" [routerLink]="['/providers', d.businessId]">Fiche du prestataire</a>
             </div>
           </section>
         </div>
-
         @if (d.description) {
-          <section class="card">
-            <h3>Présentation</h3>
-            <p style="margin: 0">{{ d.description }}</p>
+          <section class="card flush">
+            <div class="card-header"><div class="card-title"><h3>Présentation</h3></div></div>
+            <div class="card-body"><p style="margin: 0">{{ d.description }}</p></div>
           </section>
         }
-
-        <section class="card">
-          <h3>Historique</h3>
-          @for (h of d.history; track h.id) {
-            <div class="list-line">
-              <span class="grow">
-                <strong>{{ h.action | action }}</strong>
-                <span class="small muted">{{ h.staffName ? 'par ' + h.staffName : 'automatique' }}@if (h.note) { · {{ h.note }} }</span>
-              </span>
-              <span class="small muted">{{ h.createdAt | dayTime }}</span>
-            </div>
-          } @empty {
-            <p class="muted" style="margin: 0">Aucune action de l’équipe pour l’instant.</p>
-          }
+        <section class="card flush">
+          <div class="card-header"><div class="card-title"><h3>Historique</h3></div></div>
+          <div class="card-body tight">
+            <app-history-list [entries]="d.history" />
+          </div>
         </section>
       }
     </div>
-
     @if (rejecting()) {
       <app-reason-dialog
         title="Refuser le dossier"
@@ -165,6 +180,7 @@ export class ReviewPage {
   private readonly urls = signal<Record<number, string>>({});
 
   protected readonly allChecked = computed(() => this.checked().every(Boolean));
+  protected readonly checkedCount = computed(() => this.checked().filter(Boolean).length);
   protected readonly tradeLabels = computed(() => this.detail()?.trades.map((t) => t.label).join(', ') || 'Aucun métier');
   protected readonly currentDoc = computed(() => this.detail()?.documents[this.docIndex()] ?? null);
   protected readonly currentUrl = computed(() => {

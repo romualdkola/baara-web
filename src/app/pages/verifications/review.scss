@@ -1,21 +1,41 @@
-.split {
+/* Dossier de vérification et signalement : en-tête, pièce à gauche, décision à droite. */
+.head {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
-  align-items: flex-start;
+  align-items: center;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.head .grow {
+  gap: 10px;
+}
+.facts {
+  gap: 6px 18px;
+}
+.facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .docs {
   flex: 999 1 480px;
-  min-width: 0;
 }
 .decision {
   flex: 1 1 300px;
-  min-width: 0;
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
 }
 .viewer {
-  height: 420px;
-  border-radius: 18px;
-  background: var(--line);
+  height: 440px;
+  border-radius: 10px;
+  border: 1px dashed var(--gray-300);
+  background: var(--gray-100);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -23,34 +43,71 @@
 }
 .viewer img {
   max-width: 100%;
-  max-height: 420px;
+  max-height: 440px;
   display: block;
+}
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 .checks {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
 }
 .checks label {
   display: flex;
   gap: 10px;
   align-items: center;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--sand);
-  font-size: 14px;
-  font-weight: 600;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--gray-300);
+  font-size: 13.5px;
+  font-weight: 500;
   cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.checks label.on {
+  background: var(--green-light);
+  border-color: var(--green);
+  color: var(--green-dark);
 }
 .checks input {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   accent-color: var(--green);
 }
-.facts {
-  border-top: 1px solid var(--line-soft);
-  padding-top: 12px;
+.progress-line {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  justify-content: space-between;
+}
+.bar {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--gray-200);
+  overflow: hidden;
+  margin-top: -6px;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  border-radius: 6px;
+  transition: width 0.25s;
+}
+.facts-list {
+  border-top: 1px dashed var(--line);
+  padding-top: 4px;
+}
+.facts-list .info-line {
+  font-size: 13px;
+}
+@media (max-width: 860px) {
+  .decision {
+    position: static;
+  }
 }

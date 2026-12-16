@@ -19,75 +19,77 @@ import { AgoPipe, InitialsPipe } from '../../shared/format';
           <p class="muted">Les dossiers les plus anciens en premier. Objectif : réponse sous 48 h.</p>
         </div>
       </div>
-      <div class="row">
-        <div class="tabs" role="group" aria-label="Statut des dossiers">
-          @for (t of tabs; track t.value) {
-            <button type="button" class="tab" [class.on]="status() === t.value" [attr.aria-pressed]="status() === t.value"
-              (click)="status.set(t.value)">{{ t.label }}</button>
-          }
-        </div>
-        <span class="spacer"></span>
-        <input class="search" type="search" placeholder="Nom, téléphone, métier" aria-label="Rechercher un dossier"
-          [ngModel]="q()" (ngModelChange)="q.set($event)" />
-      </div>
 
       @if (error()) {
         <div class="notice terra">{{ error() }}</div>
       }
 
-      @if (rows().length) {
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Prestataire</th>
-                <th>Métiers</th>
-                <th>Zone</th>
-                <th>Pièces</th>
-                <th>{{ status() === 'PENDING' ? 'En attente depuis' : 'Décision' }}</th>
-                <th><span class="visually-hidden">Action</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (p of rows(); track p.id) {
-                <tr class="clickable" (click)="open(p)">
-                  <td>
-                    <div class="row" style="flex-wrap: nowrap">
-                      <span class="avatar">{{ p.fullName || p.businessName | initials }}</span>
-                      <span>
-                        <div class="cell-main">{{ p.fullName || p.businessName }}</div>
-                        <div class="cell-sub">{{ p.phone }}</div>
-                      </span>
-                    </div>
-                  </td>
-                  <td>{{ p.trades || '—' }}</td>
-                  <td>{{ p.radiusKm }} km</td>
-                  <td><span class="pill green-soft">{{ p.documentCount }} pièce{{ p.documentCount > 1 ? 's' : '' }}</span></td>
-                  <td>
-                    @if (status() === 'PENDING') {
-                      <span [style.color]="old(p) ? 'var(--terra-dark)' : null" style="font-weight: 600">{{ p.submittedAt | ago }}</span>
-                    } @else {
-                      <div>{{ p.reviewedAt | ago }}</div>
-                      @if (p.reason) {
-                        <div class="cell-sub">{{ p.reason }}</div>
-                      }
-                    }
-                  </td>
-                  <td style="text-align: right">
-                    <button type="button" class="btn small green" (click)="open(p); $event.stopPropagation()">
-                      {{ status() === 'PENDING' ? 'Examiner' : 'Voir' }}
-                    </button>
-                  </td>
+      <section class="card flush">
+        <div class="card-header">
+          <input class="search" type="search" placeholder="Nom, téléphone, métier" aria-label="Rechercher un dossier"
+            [ngModel]="q()" (ngModelChange)="q.set($event)" />
+          <div class="tabs" role="group" aria-label="Statut des dossiers">
+            @for (t of tabs; track t.value) {
+              <button type="button" class="tab" [class.on]="status() === t.value" [attr.aria-pressed]="status() === t.value"
+                (click)="status.set(t.value)">{{ t.label }}</button>
+            }
+          </div>
+        </div>
+        @if (rows().length) {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Prestataire</th>
+                  <th>Métiers</th>
+                  <th>Zone</th>
+                  <th>Pièces</th>
+                  <th>{{ status() === 'PENDING' ? 'En attente depuis' : 'Décision' }}</th>
+                  <th class="text-end">Action</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      } @else if (!loading()) {
-        <div class="card empty">
-          {{ status() === 'PENDING' ? 'Aucun dossier en attente. Tout est à jour.' : 'Aucun dossier.' }}
-        </div>
-      }
+              </thead>
+              <tbody>
+                @for (p of rows(); track p.id) {
+                  <tr class="clickable" (click)="open(p)">
+                    <td>
+                      <div class="cell-user">
+                        <span class="avatar">{{ p.fullName || p.businessName | initials }}</span>
+                        <span>
+                          <div class="cell-main">{{ p.fullName || p.businessName }}</div>
+                          <div class="cell-sub">{{ p.phone }}</div>
+                        </span>
+                      </div>
+                    </td>
+                    <td>{{ p.trades || '—' }}</td>
+                    <td>{{ p.radiusKm }} km</td>
+                    <td><span class="pill green-soft">{{ p.documentCount }} pièce{{ p.documentCount > 1 ? 's' : '' }}</span></td>
+                    <td>
+                      @if (status() === 'PENDING') {
+                        <span class="pill" [class.terra-soft]="old(p)">{{ p.submittedAt | ago }}</span>
+                      } @else {
+                        <div>{{ p.reviewedAt | ago }}</div>
+                        @if (p.reason) {
+                          <div class="cell-sub">{{ p.reason }}</div>
+                        }
+                      }
+                    </td>
+                    <td class="text-end">
+                      <button type="button" class="btn small" [class.light-green]="status() === 'PENDING'" [class.light]="status() !== 'PENDING'"
+                        (click)="open(p); $event.stopPropagation()">
+                        {{ status() === 'PENDING' ? 'Examiner' : 'Voir' }}
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (!loading()) {
+          <div class="empty">
+            {{ status() === 'PENDING' ? 'Aucun dossier en attente. Tout est à jour.' : 'Aucun dossier.' }}
+          </div>
+        }
+      </section>
     </div>
   `,
 })

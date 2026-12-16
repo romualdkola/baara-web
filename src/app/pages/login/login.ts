@@ -18,6 +18,7 @@ import { StaffChallenge } from '../../core/models';
     <div class="auth">
       <aside class="brand">
         <div class="logo"><span class="mark" aria-hidden="true">b</span> baara</div>
+        <div class="art" aria-hidden="true"><span></span><span></span><span></span></div>
         <h1>Le back-office de l’équipe</h1>
         <p>Vérifier les artisans, suivre les demandes, garder la confiance des clients.</p>
       </aside>
@@ -25,7 +26,7 @@ import { StaffChallenge } from '../../core/models';
       <main class="panel">
         @if (!challenge()) {
           <form class="form" (ngSubmit)="submitPassword()">
-            <h2>Connexion</h2>
+            <div class="form-head"><h2>Connexion</h2><p class="muted">Espace réservé à l’équipe Baara</p></div>
             <label class="field">
               E-mail
               <input type="email" name="email" autocomplete="username" required [(ngModel)]="email" />
@@ -41,7 +42,7 @@ import { StaffChallenge } from '../../core/models';
           </form>
         } @else {
           <form class="form" (ngSubmit)="submitCode()">
-            <h2>Double authentification</h2>
+            <div class="form-head"><h2>Double authentification</h2></div>
             @if (qr()) {
               <p class="muted">
                 Première connexion : scannez ce code avec une appli d’authentification (Google Authenticator,
@@ -68,7 +69,7 @@ import { StaffChallenge } from '../../core/models';
               <div class="notice terra" role="alert">{{ error() }}</div>
             }
             <button class="btn green block" type="submit" [disabled]="busy() || code.length !== 6">Se connecter</button>
-            <button class="btn ghost" type="button" (click)="restart()">Recommencer</button>
+            <button class="btn light" type="button" (click)="restart()">Recommencer</button>
           </form>
         }
       </main>

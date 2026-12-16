@@ -1,0 +1,88 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.head .grow {
+  gap: 10px;
+}
+.facts {
+  gap: 6px 18px;
+}
+.facts span:not(.pill) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.main {
+  flex: 999 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.side {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.price {
+  font-size: 16px;
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.steps li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  color: var(--muted);
+}
+.steps li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 36px;
+  bottom: -8px;
+  border-left: 2px dashed var(--gray-300);
+}
+.steps li.done {
+  color: var(--ink);
+  font-weight: 500;
+}
+.steps li.done:not(:last-child)::before {
+  border-left-style: solid;
+  border-color: var(--green);
+}
+.bullet {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--gray-300);
+  background: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white);
+}
+.done .bullet {
+  background: var(--green);
+  border-color: var(--green);
+}
