@@ -198,7 +198,14 @@
 }
 
 /* ---------- Contenu ---------- */
+/*
+ * Conteneur façon Metronic : la marge intérieure (--gutter) et la largeur maximale (--container) suivent la taille
+ * de l'écran. En-tête, contenu et pied de page partagent le même conteneur et restent alignés.
+ */
 .wrapper {
+  --gutter: 14px;
+  --container: 100%;
+  --edge: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -215,7 +222,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 32px;
+  padding: 0 var(--edge);
 }
 .heading {
   min-width: 0;
@@ -466,22 +473,51 @@ kbd {
   flex: 1;
   min-width: 0;
   width: 100%;
-  max-width: 1600px;
+  max-width: var(--container);
   margin: 0 auto;
-  padding: 30px 32px 40px;
+  padding: var(--gutter-top, 20px) var(--gutter) 40px;
 }
 .footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  padding: 18px 32px;
+  padding: 18px var(--edge);
   background: var(--surface);
   font-size: 13px;
   color: var(--ink-soft);
 }
 .overlay {
   display: none;
+}
+
+/* Paliers : fluide jusqu'aux grands écrans, puis une largeur bornée qui grandit avec l'écran */
+@media (min-width: 768px) {
+  .wrapper {
+    --gutter: 20px;
+    --gutter-top: 24px;
+  }
+}
+@media (min-width: 992px) {
+  .wrapper {
+    --gutter: 30px;
+    --gutter-top: 30px;
+  }
+}
+@media (min-width: 1800px) {
+  .wrapper {
+    --container: 1520px;
+  }
+}
+@media (min-width: 2200px) {
+  .wrapper {
+    --container: 1760px;
+  }
+}
+@media (min-width: 2560px) {
+  .wrapper {
+    --container: 1920px;
+  }
 }
 
 /* ---------- Menu replié (ordinateur) : icônes seules, déplié au survol ---------- */
@@ -563,15 +599,6 @@ kbd {
   .mobile-logo {
     display: flex;
   }
-  .header {
-    padding: 0 20px;
-  }
-  .content {
-    padding: 24px 20px 32px;
-  }
-  .footer {
-    padding: 16px 20px;
-  }
 }
 @media (max-width: 767.98px) {
   .quick-search {
@@ -590,9 +617,6 @@ kbd {
   }
   .crumbs {
     display: none;
-  }
-  .content {
-    padding: 20px 14px 28px;
   }
   .dropdown {
     position: fixed;
