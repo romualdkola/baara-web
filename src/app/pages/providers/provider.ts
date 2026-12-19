@@ -10,11 +10,12 @@ import { HistoryList } from '../../shared/history-list';
 import { BadgePipe } from '../../shared/labels';
 import { ReasonDialog } from '../../shared/reason-dialog';
 import { Icon } from '../../shared/icon';
+import { ProviderPlan } from './provider-plan';
 
 /** Fiche prestataire : chiffres, équipe, missions, avis (masquables), historique ; suspension et notes internes. */
 @Component({
   selector: 'app-provider',
-  imports: [PhonePipe, RouterLink, AccountActions, HistoryList, ReasonDialog, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe, Icon],
+  imports: [PhonePipe, RouterLink, AccountActions, HistoryList, ReasonDialog, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe, Icon, ProviderPlan],
   styleUrl: './provider.scss',
   template: `
     <div class="page">
@@ -157,8 +158,8 @@ import { Icon } from '../../shared/icon';
             </div>
           </section>
 
-          @if (d.description || d.yearsExperience || d.members.length > 1) {
-            <div class="side">
+          <div class="side">
+              <app-provider-plan [businessId]="d.businessId" />
               @if (d.description || d.yearsExperience) {
                 <section class="card flush">
                   <div class="card-header"><div class="card-title"><h3>Présentation</h3></div></div>
@@ -189,8 +190,7 @@ import { Icon } from '../../shared/icon';
                   </div>
                 </section>
               }
-            </div>
-          }
+          </div>
         </div>
       }
     </div>
