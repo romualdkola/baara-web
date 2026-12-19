@@ -98,6 +98,51 @@ import { Icon } from '../../shared/icon';
         </div>
       }
 
+      @if (pending().length) {
+        <section class="card flush pending">
+          <div class="card-header">
+            <div class="card-title">
+              <h2>À valider</h2>
+              <span class="pill yellow">{{ pending().length }}</span>
+            </div>
+            <span class="muted small">Proposés par des artisans, déjà utilisables. Renommez ou fusionnez un doublon avant de valider.</span>
+          </div>
+          <div class="card-body">
+            <div class="trades">
+              @for (t of pending(); track t.id) {
+                <div class="trade">
+                  @if (editingId() === t.id) {
+                    <input class="grow" [attr.aria-label]="'Nouveau nom de ' + t.label" [(ngModel)]="editLabel"
+                      (keydown.enter)="rename(t)" (keydown.escape)="editingId.set(null)" />
+                    <button type="button" class="btn small icon green" aria-label="Valider le nom" (click)="rename(t)">
+                      <app-icon name="check" [size]="16" />
+                    </button>
+                  } @else {
+                    <span class="avatar yellow"><app-icon name="sparkle" [size]="18" /></span>
+                    <span class="grow">
+                      <strong>{{ t.label }}</strong>
+                      <span class="small muted">{{ t.family }} · proposé par {{ t.proposedBy || 'un artisan' }} ·
+                        {{ t.providerCount }} prestataire{{ t.providerCount > 1 ? 's' : '' }}</span>
+                    </span>
+                    @if (canEdit()) {
+                      <button type="button" class="btn small icon ghost" [attr.aria-label]="'Renommer ' + t.label"
+                        title="Renommer" (click)="startRename(t)">
+                        <app-icon name="edit" [size]="16" />
+                      </button>
+                      <button type="button" class="btn small icon ghost" [attr.aria-label]="'Fusionner ' + t.label + ' dans un autre métier'"
+                        title="Fusionner dans un autre métier" (click)="startMerge(t)">
+                        <app-icon name="layers" [size]="16" />
+                      </button>
+                      <button type="button" class="btn small green" [disabled]="busy()" (click)="approve(t)">Valider</button>
+                    }
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
       @for (g of groups(); track g.family) {
         <section class="card flush">
           <div class="card-header">
@@ -157,9 +202,10 @@ export class TradesPage {
   protected readonly trades = signal<TradeRow[]>([]);
   protected readonly groups = computed(() => {
     const byFamily = new Map<string, TradeRow[]>();
-    for (const t of this.trades()) byFamily.set(t.family, [...(byFamily.get(t.family) ?? []), t]);
+    for (const t of this.trades().filter((t) => !t.pending)) byFamily.set(t.family, [...(byFamily.get(t.family) ?? []), t]);
     return [...byFamily.entries()].map(([family, trades]) => ({ family, trades }));
   });
+  protected readonly pending = computed(() => this.trades().filter((t) => t.pending));
   protected readonly adding = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -186,6 +232,13 @@ export class TradesPage {
 
   protected async toggle(t: TradeRow): Promise<void> {
     await this.run(async () => this.replace(await this.api.updateTrade(t.id, { active: !t.active })));
+  }
+
+  protected async approve(t: TradeRow): Promise<void> {
+    await this.run(async () => {
+      this.replace(await this.api.approveTrade(t.id));
+      this.merged.set(`« ${t.label} » est validé. L’artisan qui l’a proposé est prévenu.`);
+    });
   }
 
   protected startRename(t: TradeRow): void {

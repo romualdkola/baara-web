@@ -427,6 +427,72 @@ export interface TradeRow {
   sortOrder: number;
   providerCount: number;
   requestCount: number;
+  /** Proposé par un artisan, utilisable tout de suite, en attente de validation par l'équipe. */
+  pending?: boolean;
+  proposedBy?: string | null;
+}
+
+// --- Plans des artisans ----------------------------------------------------------------------
+
+export type PlanCode = 'FREE' | 'PRO' | 'PRO_PLUS' | string;
+
+export interface PlanRow {
+  code: PlanCode;
+  label: string;
+  priceFcfa: number;
+  /** null : propositions illimitées. */
+  monthlyProposals: number | null;
+  featured: boolean;
+  activeBusinesses: number;
+}
+
+export interface PlanChanges {
+  label?: string;
+  priceFcfa?: number;
+  monthlyProposals?: number;
+  unlimited?: boolean;
+}
+
+/** Zone où la limite du plan gratuit s'applique ; ville ou métier vide : tous. */
+export interface QuotaRule {
+  id: number;
+  cityId: number | null;
+  city: string | null;
+  tradeId: number | null;
+  trade: string | null;
+  createdAt: string;
+}
+
+export interface CountryCities {
+  code: string;
+  name: string;
+  cities: { id: number; name: string }[];
+}
+
+export interface PlanView {
+  code: PlanCode;
+  label: string;
+  priceFcfa: number;
+  monthlyProposals: number | null;
+  featured: boolean;
+}
+
+export interface BusinessPlan {
+  current: {
+    plan: PlanView;
+    endsAt: string | null;
+    quota: { enforced: boolean; used: number; limit: number | null; resetsAt: string };
+    plans: PlanView[];
+  };
+  history: {
+    id: number;
+    planCode: PlanCode;
+    startsAt: string;
+    endsAt: string;
+    source: 'ADMIN' | 'PAYMENT';
+    note: string | null;
+    createdAt: string;
+  }[];
 }
 
 export interface TemporaryPassword {

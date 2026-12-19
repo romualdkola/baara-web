@@ -36,6 +36,11 @@ import {
   StaffView,
   TemporaryPassword,
   TradeRow,
+  PlanRow,
+  PlanChanges,
+  QuotaRule,
+  CountryCities,
+  BusinessPlan,
   VerificationStatus, AdminLegalDocument, LegalDraft, SupportDetail, SupportRow, SupportStatus } from './models';
 
 /** Paramètres de requête sans les valeurs vides. */
@@ -67,6 +72,10 @@ export class AdminApi {
 
   private patch<T>(path: string, body: unknown): Promise<T> {
     return this.changing(firstValueFrom(this.http.patch<T>(this.base + path, body)));
+  }
+
+  private delete<T>(path: string): Promise<T> {
+    return this.changing(firstValueFrom(this.http.delete<T>(this.base + path)));
   }
 
   private async changing<T>(action: Promise<T>): Promise<T> {
@@ -197,6 +206,41 @@ export class AdminApi {
   /** Fusionne le métier id dans intoId : demandes et prestataires déplacés, doublon supprimé. */
   mergeTrade(id: number, intoId: number) {
     return this.post<TradeRow>(`/trades/${id}/merge`, { intoId });
+  }
+  /** Valide un métier proposé par un artisan ; l'artisan est prévenu. */
+  approveTrade(id: number) {
+    return this.post<TradeRow>(`/trades/${id}/approve`);
+  }
+
+  // Plans des artisans
+  plans() {
+    return this.get<PlanRow[]>('/billing/plans');
+  }
+  updatePlan(code: string, changes: PlanChanges) {
+    return this.patch<PlanRow[]>(`/billing/plans/${code}`, changes);
+  }
+  quotaRules() {
+    return this.get<QuotaRule[]>('/billing/quota-rules');
+  }
+  addQuotaRule(cityId: number | null, tradeId: number | null) {
+    return this.post<QuotaRule[]>('/billing/quota-rules', { cityId, tradeId });
+  }
+  removeQuotaRule(id: number) {
+    return this.delete<QuotaRule[]>(`/billing/quota-rules/${id}`);
+  }
+  businessPlan(businessId: number) {
+    return this.get<BusinessPlan>(`/billing/businesses/${businessId}`);
+  }
+  /** Accorde un plan payant pour 1 à 12 mois (paiement reçu hors de l'app) ; les gérants sont prévenus. */
+  grantPlan(businessId: number, planCode: string, months: number, note: string) {
+    return this.post<BusinessPlan>(`/billing/businesses/${businessId}/subscriptions`, { planCode, months, note: note || null });
+  }
+  endSubscription(businessId: number, subscriptionId: number) {
+    return this.post<BusinessPlan>(`/billing/businesses/${businessId}/subscriptions/${subscriptionId}/end`);
+  }
+  /** Pays et villes proposés dans l'app (catalogue public). */
+  countries() {
+    return firstValueFrom(this.http.get<CountryCities[]>(`${environment.apiUrl}/api/v2/geo/countries`));
   }
 
   // Journal et notifications (super admin)
