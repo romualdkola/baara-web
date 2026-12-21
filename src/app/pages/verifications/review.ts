@@ -67,7 +67,13 @@ import { Icon } from '../../shared/icon';
                 } @else {
                   <span class="muted placeholder">
                     <app-icon name="image" [size]="36" />
-                    {{ d.documents.length ? 'Chargement de la pièce…' : 'Aucune pièce' }}
+                    @if (!d.documents.length) {
+                      Aucune pièce
+                    } @else if (auth.can('moderate')) {
+                      Chargement de la pièce…
+                    } @else {
+                      Pièces réservées à la modération
+                    }
                   </span>
                 }
               </div>
@@ -200,10 +206,10 @@ export class ReviewPage {
       this.checked.set([false, false, false, false]);
       this.load(id);
     });
-    // Les pièces s'ouvrent par une URL signée, demandée à l'affichage de chacune
+    // Les pièces s'ouvrent par une URL signée, demandée à l'affichage de chacune : réservé à la modération et tracé
     effect(() => {
       const doc = this.currentDoc();
-      if (doc && !this.urls()[doc.id]) {
+      if (doc && this.auth.can('moderate') && !this.urls()[doc.id]) {
         this.api
           .documentUrl(doc.id)
           .then((url) => this.urls.update((u) => ({ ...u, [doc.id]: url })))
