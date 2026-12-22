@@ -8,7 +8,7 @@ import { JournalEntry, StaffView } from '../../core/models';
 import { downloadCsv } from '../../shared/csv';
 import { DayTimePipe, InitialsPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
-import { ActionPipe, TARGET_TYPES, actionLabel } from '../../shared/labels';
+import { ActionPipe, TARGET_TYPES, actionLabel, auditTargetName } from '../../shared/labels';
 import { ToolbarActions } from '../../shared/toolbar';
 
 const PAGE = 50;
@@ -23,6 +23,10 @@ const ICONS: Record<string, string> = {
   BROADCAST: 'bell',
   APP_CONFIG: 'phone',
   LEGAL: 'file',
+  BUSINESS: 'tools',
+  REPORT: 'flag',
+  PLAN: 'wallet',
+  QUOTA_RULE: 'wallet',
 };
 
 /**
@@ -54,7 +58,6 @@ const ICONS: Record<string, string> = {
     .check input {
       width: 16px;
       height: 16px;
-      accent-color: var(--terra);
     }
     .note {
       max-width: 420px;
@@ -215,11 +218,7 @@ export class JournalPage {
     return 'avatar';
   }
 
-  protected targetName(e: JournalEntry): string {
-    if (e.targetType === 'BROADCAST') return 'Annonce';
-    if (e.targetType === 'APP_CONFIG') return 'Configuration de l’app';
-    return e.targetLabel || `${TARGET_TYPES[e.targetType] ?? e.targetType} n° ${e.targetId}`;
-  }
+  protected readonly targetName = auditTargetName;
 
   protected targetLink(e: JournalEntry): { path: string[]; query?: Record<string, number> } | null {
     if (e.targetId === null) return null;
