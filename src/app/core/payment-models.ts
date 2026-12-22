@@ -1,0 +1,41 @@
+/** Paiements des plans par Mobile Money, déclarés par les artisans et validés par l'équipe. */
+export type PaymentStatus = 'INITIATED' | 'DECLARED' | 'COMPLETED' | 'REJECTED' | 'CANCELLED' | 'EXPIRED';
+
+export interface PaymentView {
+  reference: string;
+  planCode: string;
+  planLabel: string;
+  months: number;
+  amountFcfa: number;
+  operator: string;
+  operatorLabel: string;
+  payerPhone: string | null;
+  receiverNumber: string;
+  ussdCode: string;
+  status: PaymentStatus;
+  operatorReference: string | null;
+  rejectReason: string | null;
+  createdAt: string;
+  expiresAt: string;
+  declaredAt: string | null;
+  reviewedAt: string | null;
+}
+
+export interface PaymentRow {
+  id: number;
+  businessId: number;
+  businessName: string;
+  payerName: string | null;
+  payment: PaymentView;
+}
+
+/** Compte Mobile Money de Baara chez un opérateur. */
+export interface PaymentOperator {
+  code: string;
+  label: string;
+  receiverNumber: string | null;
+  ussdTemplate: string;
+  enabled: boolean;
+}
+
+export type PaymentOperatorChanges = Partial<Pick<PaymentOperator, 'ussdTemplate' | 'enabled'>> & { receiverNumber?: string };

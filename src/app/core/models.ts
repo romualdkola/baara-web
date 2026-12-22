@@ -294,6 +294,8 @@ export interface Dashboard {
     /** Demandes d'aide en attente de l'équipe (absent avant l'API des demandes d'aide). */
     waitingTickets?: number;
     oldestWaitingTicketSince?: string | null;
+    /** Paiements de plans déclarés par les artisans, à vérifier (absent avant l'API des paiements). */
+    declaredPayments?: number;
   };
   recentRequests: RequestRow[];
 }

@@ -14,11 +14,14 @@ describe('libellés du journal', () => {
     'SUBSCRIPTION_GRANTED',
     'SUBSCRIPTION_ENDED',
     'TRADE_APPROVED',
+    'PAYMENT_CONFIRMED',
+    'PAYMENT_REJECTED',
+    'PAYMENT_OPERATOR_UPDATED',
   ])('traduit l’action %s', (action) => {
     expect(actionLabel(action)).not.toBe(action);
   });
 
-  it.each(['PLAN', 'QUOTA_RULE', 'BUSINESS', 'REPORT'])('traduit le type de cible %s', (type) => {
+  it.each(['PLAN', 'QUOTA_RULE', 'BUSINESS', 'REPORT', 'PAYMENT_OPERATOR'])('traduit le type de cible %s', (type) => {
     expect(TARGET_TYPES[type]).toBeTruthy();
   });
 

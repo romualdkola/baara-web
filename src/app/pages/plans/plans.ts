@@ -49,8 +49,8 @@ interface PlanDraft {
         <div class="card-header">
           <div class="card-title"><h2>Les plans</h2></div>
           <span class="muted small"
-            >Le paiement dans l’app n’existe pas encore : un plan payant s’accorde depuis la fiche
-            du prestataire.</span
+            >Un plan payé dans l’app se valide depuis « Paiements ». Il peut aussi s’accorder depuis
+            la fiche du prestataire.</span
           >
         </div>
         <div class="card-body">

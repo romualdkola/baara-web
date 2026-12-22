@@ -110,6 +110,15 @@ import { TrendChart } from './trend-chart';
                 <span class="value">{{ d.todo.waitingTickets ?? 0 }}</span>
                 <app-icon class="go" name="chevron-right" [size]="18" />
               </a>
+              <a class="todo green" routerLink="/payments">
+                <span class="n green"><app-icon name="wallet" [size]="22" /></span>
+                <span class="grow">
+                  <strong>Paiements de plans à vérifier</strong>
+                  <span class="small muted">Déclarés par les artisans depuis l’app</span>
+                </span>
+                <span class="value">{{ d.todo.declaredPayments ?? 0 }}</span>
+                <app-icon class="go" name="chevron-right" [size]="18" />
+              </a>
               <a class="todo ink" routerLink="/requests" [queryParams]="{ stage: 'OPEN' }">
                 <span class="n ink"><app-icon name="clock" [size]="22" /></span>
                 <span class="grow">
