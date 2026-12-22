@@ -6,11 +6,12 @@ import { ThemeMode, ThemeService } from '../../core/theme';
 import { AgoPipe, InitialsPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ROLE_RIGHTS, ROLES } from '../../shared/labels';
+import { PasswordField } from '../../shared/password-field';
 
 /** Mon compte : profil et droits du membre connecté, changement de mot de passe, thème de l'interface. */
 @Component({
   selector: 'app-account',
-  imports: [FormsModule, AgoPipe, InitialsPipe, Icon],
+  imports: [FormsModule, AgoPipe, InitialsPipe, Icon, PasswordField],
   styleUrl: './account.scss',
   template: `
     <div class="page">
@@ -48,18 +49,9 @@ import { ROLE_RIGHTS, ROLES } from '../../shared/labels';
             <app-icon class="muted" name="lock" [size]="20" />
           </div>
           <div class="card-body">
-            <label class="field">
-              Mot de passe actuel
-              <input type="password" name="current" autocomplete="current-password" required [(ngModel)]="current" />
-            </label>
-            <label class="field">
-              Nouveau mot de passe
-              <input type="password" name="next" autocomplete="new-password" minlength="12" required [(ngModel)]="next" />
-            </label>
-            <label class="field">
-              Confirmation
-              <input type="password" name="confirm" autocomplete="new-password" required [(ngModel)]="confirm" />
-            </label>
+            <app-password-field label="Mot de passe actuel" name="current" autocomplete="current-password" [(value)]="current" />
+            <app-password-field label="Nouveau mot de passe" name="next" autocomplete="new-password" [(value)]="next" />
+            <app-password-field label="Confirmation" name="confirm" autocomplete="new-password" [(value)]="confirm" />
             @if (next && next.length < 12) {
               <div class="small muted">Encore {{ 12 - next.length }} caractère{{ 12 - next.length > 1 ? 's' : '' }}.</div>
             }
