@@ -1,6 +1,6 @@
 /*
- * Back-office Baara : structure façon Metronic (menu sombre, barre du haut, cartes à en-tête, séparateurs en
- * pointillés, pastilles pâles) sur la palette de la piste A « Chaleureux et local » : terre cuite, vert manguier,
+ * Back-office Baara : structure façon Metronic 8 (menu sombre, barre du haut, barre d'outils, cartes à en-tête,
+ * lignes de tableau en pointillés, pastilles pâles) sur la palette de la piste A « Chaleureux et local » : terre cuite, vert manguier,
  * jaune karité, brun encre sur fond sable.
  */
 :root {
@@ -33,20 +33,22 @@
 
   /* Menu latéral */
   --aside-bg: #22150e;
+  --aside-head: #1b100a;
   --aside-bg-hover: #2f1f16;
   --aside-text: #b9a594;
   --aside-muted: #7f6a5a;
   --aside-width: 265px;
   --aside-mini: 76px;
-  --header-height: 70px;
+  --header-height: 65px;
+  --toolbar-height: 56px;
 
-  --radius: 12px;
-  --radius-sm: 8px;
+  --radius: 8px;
+  --radius-sm: 7px;
   --shadow: 0 0 20px 0 rgba(42, 26, 18, 0.04);
   --shadow-lg: 0 10px 30px 0 rgba(42, 26, 18, 0.12);
 
-  --display: 'Inter', system-ui, sans-serif;
-  --body: 'Inter', system-ui, sans-serif;
+  --display: 'Poppins', system-ui, sans-serif;
+  --body: 'Poppins', system-ui, sans-serif;
   --brand: 'Bricolage Grotesque', system-ui, sans-serif;
 }
 
@@ -72,6 +74,7 @@
   --gray-200: #33251b;
   --gray-300: #4a382b;
   --aside-bg: #120b07;
+  --aside-head: #0c0704;
   --aside-bg-hover: #23170f;
   --shadow: 0 0 20px 0 rgba(0, 0, 0, 0.25);
   --shadow-lg: 0 10px 30px 0 rgba(0, 0, 0, 0.5);
@@ -95,7 +98,7 @@ body {
   background: var(--sand);
   color: var(--ink);
   font-family: var(--body);
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -116,7 +119,7 @@ h3 {
   font-family: var(--display);
   margin: 0;
   color: var(--ink);
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 h1 {
   font-size: 22px;
@@ -161,19 +164,15 @@ app-icon {
   flex-direction: column;
   gap: 24px;
 }
-.page-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  align-items: center;
-  justify-content: space-between;
-}
-.page-head p {
-  margin: 4px 0 0;
+.page-intro {
+  margin: 0 0 -8px;
+  color: var(--muted);
   font-size: 13px;
 }
-.page-head h1 {
-  line-height: 1.25;
+/* Nom de la fiche ouverte (le titre de l'écran est dans la barre d'outils) */
+.record-title {
+  font-size: 20px;
+  line-height: 1.3;
 }
 .back {
   display: inline-flex;
@@ -197,11 +196,6 @@ app-icon {
   gap: 24px;
   grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
 }
-.grid-kpi {
-  display: grid;
-  gap: 24px;
-  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
-}
 .spacer {
   flex: 1;
 }
@@ -215,7 +209,6 @@ app-icon {
 /* Cartes : en-tête (titre et outils), corps, pied */
 .card {
   background: var(--surface);
-  border: 1px solid var(--line-soft);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 24px 28px;
@@ -236,7 +229,7 @@ app-icon {
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line-soft);
 }
 .card-header.borderless {
   border-bottom: 0;
@@ -274,7 +267,7 @@ app-icon {
 }
 .card-footer {
   padding: 16px 28px;
-  border-top: 1px dashed var(--line);
+  border-top: 1px solid var(--line-soft);
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -287,90 +280,6 @@ app-icon {
   width: 100%;
 }
 
-/* Indicateurs */
-.kpi {
-  position: relative;
-  border-radius: var(--radius);
-  padding: 22px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: var(--surface);
-  border: 1px solid var(--line-soft);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-.kpi > span:first-child,
-.kpi .kpi-label {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-.kpi strong {
-  font-family: var(--display);
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-.kpi .kpi-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 14px;
-  background: var(--gray-200);
-  color: var(--ink-soft);
-}
-.kpi-icon.terra {
-  background: var(--terra-light);
-  color: var(--terra);
-}
-.kpi-icon.green {
-  background: var(--green-light);
-  color: var(--green);
-}
-.kpi-icon.yellow {
-  background: var(--yellow-light);
-  color: var(--yellow-ink);
-}
-.kpi.terra,
-.kpi.green {
-  color: var(--white);
-  border-color: transparent;
-}
-.kpi.terra {
-  background: var(--terra);
-}
-.kpi.green {
-  background: var(--green);
-}
-.kpi.terra > span:first-child,
-.kpi.green > span:first-child,
-.kpi.terra .kpi-label,
-.kpi.green .kpi-label,
-.kpi.terra .muted,
-.kpi.green .muted {
-  color: rgba(255, 255, 255, 0.75);
-}
-.kpi.terra .kpi-icon,
-.kpi.green .kpi-icon {
-  background: rgba(255, 255, 255, 0.16);
-  color: var(--white);
-}
-.kpi.terra::after,
-.kpi.green::after {
-  content: '';
-  position: absolute;
-  right: -40px;
-  top: -40px;
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
-}
 /* Encadré de chiffre en pointillés (fiches) */
 .stat-box {
   border: 1px dashed var(--gray-300);
@@ -710,12 +619,10 @@ table {
 th {
   text-align: left;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   padding: 16px 12px 12px;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 th:first-child,
@@ -911,7 +818,7 @@ code.secret {
   justify-content: space-between;
   gap: 12px;
   padding: 18px 24px;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line-soft);
 }
 .dialog-body {
   padding: 22px 24px;
@@ -924,7 +831,7 @@ code.secret {
   justify-content: flex-end;
   gap: 10px;
   padding: 16px 24px;
-  border-top: 1px dashed var(--line);
+  border-top: 1px solid var(--line-soft);
 }
 @keyframes fade {
   from {

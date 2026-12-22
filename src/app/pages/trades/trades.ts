@@ -5,6 +5,7 @@ import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
 import { TradeRow } from '../../core/models';
 import { Icon } from '../../shared/icon';
+import { ToolbarActions } from '../../shared/toolbar';
 
 /**
  * Métiers proposés aux clients et aux prestataires, par famille. Un métier masqué n'accepte plus de nouvelles
@@ -12,21 +13,18 @@ import { Icon } from '../../shared/icon';
  */
 @Component({
   selector: 'app-trades',
-  imports: [FormsModule, Icon],
+  imports: [FormsModule, Icon, ToolbarActions],
   styleUrl: './trades.scss',
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Métiers</h1>
-          <p class="muted">Les métiers proposés aux clients et aux prestataires. Un métier masqué n’accepte plus de nouvelles demandes.</p>
-        </div>
+      <p class="page-intro">Les métiers proposés aux clients et aux prestataires. Un métier masqué n’accepte plus de nouvelles demandes.</p>
+      <ng-template appToolbar>
         @if (canEdit()) {
-          <button type="button" class="btn green" (click)="adding.set(!adding())">
+          <button type="button" class="btn green" (click)="toggleForm()">
             <app-icon name="plus" [size]="17" /> Ajouter un métier
           </button>
         }
-      </div>
+      </ng-template>
 
       @if (adding()) {
         <form class="card flush" (ngSubmit)="add()">
@@ -293,5 +291,11 @@ export class TradesPage {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Le bouton reste visible au défilement : à l'ouverture, on remonte au formulaire, en haut de la page. */
+  protected toggleForm(): void {
+    this.adding.set(!this.adding());
+    if (this.adding()) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

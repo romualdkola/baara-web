@@ -34,7 +34,7 @@ type Mode = 'resolve' | 'dismiss' | 'hide' | 'restore';
             <span class="avatar big terra"><app-icon name="flag" [size]="34" /></span>
             <div class="grow">
               <div class="row">
-                <h1>{{ targets[r.targetType] || r.targetType }} signalé{{ feminine(r) ? 'e' : '' }}</h1>
+                <h2 class="record-title">{{ targets[r.targetType] || r.targetType }} signalé{{ feminine(r) ? 'e' : '' }}</h2>
                 <span class="pill {{ status.tone }}">{{ status.label }}</span>
               </div>
               <div class="row small muted facts">

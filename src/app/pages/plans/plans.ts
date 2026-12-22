@@ -36,15 +36,7 @@ interface PlanDraft {
   styleUrl: './plans.scss',
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Plans</h1>
-          <p class="muted">
-            Ce que paient les artisans, et où la limite du plan gratuit s’applique. Les invitations
-            d’un client restent toujours gratuites.
-          </p>
-        </div>
-      </div>
+      <p class="page-intro">Ce que paient les artisans, et où la limite du plan gratuit s’applique. Les invitations d’un client restent toujours gratuites.</p>
 
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>

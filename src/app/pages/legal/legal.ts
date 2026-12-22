@@ -95,16 +95,7 @@ export function draftProblems(d: LegalDraft): string[] {
   `,
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Textes légaux</h1>
-          <p class="muted">
-            Conditions d’utilisation et politique de confidentialité de l’app. Chaque nouvelle
-            version doit être acceptée par tous les utilisateurs à leur prochaine ouverture de
-            l’app.
-          </p>
-        </div>
-      </div>
+      <p class="page-intro">Conditions d’utilisation et politique de confidentialité de l’app. Chaque nouvelle version doit être acceptée par tous les utilisateurs à leur prochaine ouverture de l’app.</p>
 
       @if (saved()) {
         <div class="notice green" role="status">{{ saved() }}</div>

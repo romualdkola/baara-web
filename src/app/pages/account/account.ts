@@ -14,12 +14,7 @@ import { ROLE_RIGHTS, ROLES } from '../../shared/labels';
   styleUrl: './account.scss',
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Mon compte</h1>
-          <p class="muted">Votre profil dans l’équipe, votre mot de passe et l’apparence du back-office.</p>
-        </div>
-      </div>
+      <p class="page-intro">Votre profil dans l’équipe, votre mot de passe et l’apparence du back-office.</p>
 
       @if (auth.staff(); as me) {
         <section class="card">

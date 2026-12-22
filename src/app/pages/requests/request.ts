@@ -30,7 +30,7 @@ const SLOTS: Record<string, string> = { MORNING: 'matin', AFTERNOON: 'après-mid
             <span class="avatar big terra"><app-icon name="file" [size]="34" /></span>
             <div class="grow">
               <div class="row">
-                <h1>{{ r.title }}</h1>
+                <h2 class="record-title">{{ r.title }}</h2>
                 <span class="pill {{ status.tone }}">{{ status.label }}</span>
                 @if (r.urgent) {
                   <span class="pill terra-soft">Urgent</span>

@@ -14,15 +14,7 @@ import { SUPPORT_CATEGORIES } from '../../shared/labels';
   imports: [AgoPipe, Icon],
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Demandes d’aide</h1>
-          <p class="muted">
-            Écrites depuis la page « Aide » de l’app. L’utilisateur reçoit une notification à chaque
-            réponse.
-          </p>
-        </div>
-      </div>
+      <p class="page-intro">Écrites depuis la page « Aide » de l’app. L’utilisateur reçoit une notification à chaque réponse.</p>
 
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>

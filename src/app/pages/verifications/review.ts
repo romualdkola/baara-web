@@ -28,7 +28,7 @@ import { Icon } from '../../shared/icon';
             <span class="avatar big">{{ d.fullName || d.businessName | initials }}</span>
             <div class="grow">
               <div class="row">
-                <h1>{{ d.fullName || d.businessName }}</h1>
+                <h2 class="record-title">{{ d.fullName || d.businessName }}</h2>
                 <span class="pill {{ status.tone }}">{{ status.label }}</span>
               </div>
               <div class="row small muted facts">

@@ -1,4 +1,4 @@
-/* Menu latéral sombre (fixe), barre du haut collante, contenu et pied de page. */
+/* Menu latéral sombre (fixe), barre du haut et barre d'outils collantes, contenu et pied de page. */
 .layout {
   min-height: 100vh;
 }
@@ -24,8 +24,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 22px;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+  padding: 0 25px;
+  background: var(--aside-head);
 }
 .logo {
   display: flex;
@@ -92,15 +92,14 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 12px 14px 20px;
+  padding: 16px 0 20px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
   scrollbar-width: thin;
   scrollbar-color: var(--aside-bg-hover) transparent;
 }
 .section {
-  padding: 18px 12px 8px;
+  padding: 22px 25px 8px;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -109,11 +108,11 @@
   white-space: nowrap;
 }
 .aside-menu a {
-  height: 44px;
-  padding: 0 12px;
-  border-radius: 8px;
+  flex: none;
+  height: 42px;
+  padding: 0 25px;
   color: var(--aside-text);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -144,7 +143,7 @@
   color: var(--yellow);
 }
 .aside-menu a.on {
-  background: var(--aside-bg-hover);
+  background: var(--aside-head);
   color: var(--white);
   font-weight: 600;
 }
@@ -218,16 +217,79 @@
   z-index: 100;
   height: var(--header-height);
   background: var(--surface);
-  box-shadow: 0 10px 30px 0 rgba(42, 26, 18, 0.05);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   padding: 0 var(--edge);
+}
+/* Rubriques (menu horizontal) */
+.top-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--body);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.top-link:hover,
+.top-link[aria-expanded='true'] {
+  background: var(--gray-100);
+  color: var(--terra-dark);
+}
+.top-link.on {
+  background: var(--terra-light);
+  color: var(--terra-dark);
+}
+.dropdown.nav-menu {
+  left: 0;
+  right: auto;
+  width: 240px;
+}
+.dropdown-link.on {
+  color: var(--terra-dark);
+  background: var(--terra-light);
+}
+
+/* Barre d'outils : titre, fil d'Ariane, actions de la page */
+.toolbar {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 90;
+  min-height: var(--toolbar-height);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 5px var(--edge);
+  background: var(--surface);
+  border-top: 1px solid var(--line-soft);
+  box-shadow: 0 10px 30px 0 rgba(42, 26, 18, 0.05);
+}
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 .heading {
   min-width: 0;
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
 }
 .title {
   font-size: 17px;
@@ -239,13 +301,19 @@
 }
 .crumbs {
   list-style: none;
-  margin: 2px 0 0;
-  padding: 0;
+  margin: 0;
+  padding: 0 0 0 14px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   font-size: 12.5px;
   color: var(--muted);
+}
+.crumbs::before {
+  content: '';
+  height: 20px;
+  margin-right: 14px;
+  border-left: 1px solid var(--gray-300);
 }
 .crumbs li {
   display: inline-flex;
@@ -266,17 +334,11 @@
 .crumbs a:hover {
   color: var(--terra);
 }
-.crumbs [aria-current] {
-  color: var(--ink-soft);
-}
-.spacer {
-  flex: 1;
-}
 .quick-search {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 340px;
+  width: 210px;
   height: 40px;
   padding: 0 8px 0 14px;
   border: 1px solid var(--gray-200);
@@ -328,9 +390,6 @@ kbd {
 .burger,
 .mobile-logo {
   display: none;
-}
-.btn.ghost {
-  color: var(--muted);
 }
 
 /* Menus déroulants de la barre du haut */
@@ -569,6 +628,12 @@ kbd {
 }
 
 /* ---------- Tiroir (tablette et mobile) ---------- */
+/* Entre la tablette et le grand écran, les rubriques restent dans le menu latéral */
+@media (max-width: 1279.98px) {
+  .top-nav {
+    display: none;
+  }
+}
 @media (max-width: 991.98px) {
   .aside {
     transform: translateX(-100%);
@@ -612,8 +677,11 @@ kbd {
   .quick-search kbd {
     display: none;
   }
-  .heading {
-    flex: 1;
+  .toolbar {
+    position: static;
+  }
+  .header {
+    box-shadow: 0 4px 16px 0 rgba(42, 26, 18, 0.08);
   }
   .crumbs {
     display: none;

@@ -16,17 +16,11 @@ import { StaffChallenge } from '../../core/models';
   styleUrl: './login.scss',
   template: `
     <div class="auth">
-      <aside class="brand">
-        <div class="logo"><span class="mark" aria-hidden="true">b</span> baara</div>
-        <div class="art" aria-hidden="true"><span></span><span></span><span></span></div>
-        <h1>Le back-office de l’équipe</h1>
-        <p>Vérifier les artisans, suivre les demandes, garder la confiance des clients.</p>
-      </aside>
-
+      <div class="logo"><span class="mark" aria-hidden="true">b</span> baara</div>
       <main class="panel">
         @if (!challenge()) {
           <form class="form" (ngSubmit)="submitPassword()">
-            <div class="form-head"><h2>Connexion</h2><p class="muted">Espace réservé à l’équipe Baara</p></div>
+            <div class="form-head"><h1>Connexion au back-office</h1><p class="muted">Espace réservé à l’équipe Baara</p></div>
             <label class="field">
               E-mail
               <input type="email" name="email" autocomplete="username" required [(ngModel)]="email" />
@@ -42,7 +36,7 @@ import { StaffChallenge } from '../../core/models';
           </form>
         } @else {
           <form class="form" (ngSubmit)="submitCode()">
-            <div class="form-head"><h2>Double authentification</h2></div>
+            <div class="form-head"><h1>Double authentification</h1></div>
             @if (qr()) {
               <p class="muted">
                 Première connexion : scannez ce code avec une appli d’authentification (Google Authenticator,
@@ -73,6 +67,7 @@ import { StaffChallenge } from '../../core/models';
           </form>
         }
       </main>
+      <div class="art" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     </div>
   `,
 })

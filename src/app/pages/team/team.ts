@@ -7,6 +7,7 @@ import { Invited, StaffRole, StaffView } from '../../core/models';
 import { AgoPipe, InitialsPipe } from '../../shared/format';
 import { BadgePipe, ROLE_RIGHTS, ROLES } from '../../shared/labels';
 import { Icon } from '../../shared/icon';
+import { ToolbarActions } from '../../shared/toolbar';
 
 /**
  * Équipe Baara : membres, rôles et droits. Le super admin invite (mot de passe provisoire affiché une seule fois),
@@ -14,20 +15,17 @@ import { Icon } from '../../shared/icon';
  */
 @Component({
   selector: 'app-team',
-  imports: [FormsModule, AgoPipe, InitialsPipe, BadgePipe, Icon],
+  imports: [FormsModule, AgoPipe, InitialsPipe, BadgePipe, Icon, ToolbarActions],
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Équipe Baara</h1>
-          <p class="muted">Chaque membre se connecte avec son e-mail, son mot de passe et un code de double authentification.</p>
-        </div>
+      <p class="page-intro">Chaque membre se connecte avec son e-mail, son mot de passe et un code de double authentification.</p>
+      <ng-template appToolbar>
         @if (isAdmin()) {
-          <button type="button" class="btn green" (click)="inviting.set(!inviting())">
+          <button type="button" class="btn green" (click)="toggleForm()">
             <app-icon name="user-plus" [size]="17" /> Inviter un membre
           </button>
         }
-      </div>
+      </ng-template>
 
       @if (inviting()) {
         <form class="card flush" (ngSubmit)="invite()">
@@ -240,5 +238,11 @@ export class TeamPage {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Le bouton reste visible au défilement : à l'ouverture, on remonte au formulaire, en haut de la page. */
+  protected toggleForm(): void {
+    this.inviting.set(!this.inviting());
+    if (this.inviting()) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

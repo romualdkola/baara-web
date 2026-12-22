@@ -146,15 +146,7 @@ export function problems(d: Draft): string[] {
   `,
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Configuration de l’app</h1>
-          <p class="muted">
-            Versions et maintenance de l’app mobile, sans la republier. Les téléphones la relisent
-            toutes les 5 minutes et à chaque ouverture de l’app.
-          </p>
-        </div>
-      </div>
+      <p class="page-intro">Versions et maintenance de l’app mobile, sans la republier. Les téléphones la relisent toutes les 5 minutes et à chaque ouverture de l’app.</p>
 
       @if (saved()) {
         <div class="notice green" role="status">{{ saved() }}</div>
