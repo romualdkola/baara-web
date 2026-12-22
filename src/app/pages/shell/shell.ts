@@ -38,7 +38,7 @@ const REFRESH_MS = 60_000;
     <div class="layout" [class.mini]="mini()" [class.drawer-open]="drawer()">
       <aside class="aside" aria-label="Menu">
         <div class="aside-head">
-          <a class="logo" routerLink="/" aria-label="Baara, tableau de bord">
+          <a class="logo" routerLink="/" aria-label="Bolodem, tableau de bord">
             <app-brand-symbol [height]="42" />
             <span class="name"><app-brand-wordmark [height]="19" /><small>Back-office</small></span>
           </a>
@@ -80,7 +80,7 @@ const REFRESH_MS = 60_000;
           <button type="button" class="btn icon ghost burger" aria-label="Ouvrir le menu" (click)="drawer.set(true); $event.stopPropagation()">
             <app-icon name="menu" [size]="22" />
           </button>
-          <a class="logo mobile-logo" routerLink="/" aria-label="Baara"><app-brand-symbol [height]="36" /></a>
+          <a class="logo mobile-logo" routerLink="/" aria-label="Bolodem"><app-brand-symbol [height]="36" /></a>
 
           <nav class="top-nav" aria-label="Rubriques">
             @for (s of sections(); track s.title) {
@@ -178,7 +178,7 @@ const REFRESH_MS = 60_000;
                     <app-icon name="user" [size]="17" /> Mon compte
                   </a>
                   <a class="dropdown-link" routerLink="/team" role="menuitem" (click)="menu.set(null)">
-                    <app-icon name="team" [size]="17" /> Équipe Baara
+                    <app-icon name="team" [size]="17" /> Équipe Bolodem
                   </a>
                   <div class="theme-row" role="group" aria-label="Thème" (click)="$event.stopPropagation()">
                     <span class="small muted">Thème</span>
@@ -223,7 +223,7 @@ const REFRESH_MS = 60_000;
 
         <span class="motif-frise" aria-hidden="true"></span>
         <footer class="footer">
-          <span><strong>Baara</strong>&nbsp;<span class="muted">· back-office de l’équipe</span></span>
+          <span><strong>Bolodem</strong>&nbsp;<span class="muted">· back-office de l’équipe</span></span>
           <span class="muted">{{ year }} ©</span>
         </footer>
       </div>
@@ -361,7 +361,7 @@ export class Shell implements OnInit {
     return '/' + (this.router.url.split(/[?#]/)[0].split('/')[1] ?? '');
   }
 
-  /** Fil d'Ariane : rubrique du menu, puis l'écran ouvert (titre de la route, sans « · Baara »). */
+  /** Fil d'Ariane : rubrique du menu, puis l'écran ouvert (titre de la route, sans « · Bolodem »). */
   private buildCrumbs(): Crumb[] {
     const path = this.router.url.split(/[?#]/)[0];
     const first = this.firstSegment();
@@ -369,7 +369,7 @@ export class Shell implements OnInit {
 
     let snap: ActivatedRouteSnapshot = this.router.routerState.snapshot.root;
     while (snap.firstChild) snap = snap.firstChild;
-    const pageTitle = (typeof snap.title === 'string' ? snap.title : '').replace(/\s*·\s*Baara$/, '');
+    const pageTitle = (typeof snap.title === 'string' ? snap.title : '').replace(/\s*·\s*Bolodem$/, '');
 
     const section = NAV.find((s) => s.items.some((i) => i.path === first));
     const item = section?.items.find((i) => i.path === first);

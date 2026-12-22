@@ -29,7 +29,7 @@ export interface PaymentRow {
   payment: PaymentView;
 }
 
-/** Compte Mobile Money de Baara chez un opérateur. */
+/** Compte Mobile Money de Bolodem chez un opérateur. */
 export interface PaymentOperator {
   code: string;
   label: string;

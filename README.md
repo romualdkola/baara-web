@@ -1,6 +1,6 @@
-# Baara — back-office
+# Bolodem — back-office
 
-Back-office web de Baara pour l'équipe : vérification des artisans, prestataires et clients, demandes et missions,
+Back-office web de Bolodem pour l'équipe : vérification des artisans, prestataires et clients, demandes et missions,
 métiers, équipe. Angular 22 (composants autonomes, signaux), branché sur l'API v2 de
 [TrustLinkApi](https://github.com/romualdkola/TrustLinkApi) (`/api/v2/admin`). Design : piste A « Chaleureux et local ».
 L'espace prestataire (phase 5) viendra dans la même app.
@@ -43,7 +43,7 @@ npm run build
 ## Production
 Le `Dockerfile` construit l'app puis la sert avec nginx sur le port 80 (`deploy/nginx.conf`) : routes Angular
 renvoyées vers `index.html`, fichiers versionnés mis en cache un an, `index.html` jamais, en-têtes de sécurité (dont
-une CSP qui n'autorise que l'API de Baara et les polices Google). En ligne : https://admin-baara.grapeit.tech, déployé
+une CSP qui n'autorise que l'API de Bolodem et les polices Google). En ligne : https://admin-baara.grapeit.tech, déployé
 par Dokploy depuis `main`.
 
 ```bash
