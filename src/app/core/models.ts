@@ -89,6 +89,51 @@ export interface AudienceCounts {
   all: number;
   clients: number;
   providers: number;
+  /** Comptes qui ont un appareil enregistré : les seuls à recevoir le push. */
+  reachable: { all: number; clients: number; providers: number };
+}
+
+/** Actualité, ou offre promotionnelle : l'app les présente différemment. */
+export type BroadcastCategory = 'NEWS' | 'PROMO';
+
+/** Annonce envoyée ; reads : comptes qui l'ont ouverte dans l'app, inconnu au-delà de 90 jours. */
+export interface BroadcastRow {
+  id: number;
+  audience: Audience;
+  category: BroadcastCategory;
+  title: string;
+  body: string;
+  recipients: number;
+  reads: number | null;
+  staffName: string | null;
+  createdAt: string;
+}
+
+// --- Pays et villes ----------------------------------------------------------------------
+
+export interface AdminCity {
+  id: number;
+  name: string;
+  active: boolean;
+  requestCount: number;
+}
+
+export interface AdminCountry {
+  id: number;
+  code: string;
+  name: string;
+  active: boolean;
+  cities: AdminCity[];
+}
+
+/** Photo de la galerie publique ; visible : faux si l'artisan a retiré le métier de la photo. */
+export interface GalleryPhoto {
+  id: number;
+  documentId: number;
+  caption: string | null;
+  trade: string;
+  visible: boolean;
+  createdAt: string;
 }
 
 // --- Vérifications -----------------------------------------------------------------------
@@ -338,6 +383,7 @@ export interface MissionView {
 export interface AdminRequestDetail {
   ref: string;
   client: { id: number; fullName: string | null; phone: string; status: AccountStatus };
+  history: AuditEntry[];
   request: {
     id: number;
     title: string;

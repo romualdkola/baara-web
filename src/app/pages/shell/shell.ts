@@ -6,6 +6,7 @@ import { filter } from 'rxjs';
 
 import { AdminApi } from '../../core/admin-api';
 import { AuthService } from '../../core/auth';
+import { LiveService } from '../../core/live';
 import { InitialsPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ROLES } from '../../shared/labels';
@@ -105,6 +106,10 @@ const REFRESH_MS = 60_000;
 
           <span class="spacer"></span>
 
+          <span class="live" [class.on]="live.connected()" role="status"
+            [title]="live.connected() ? 'Les changements de l’app s’affichent tout de suite' : 'Temps réel coupé : seuls les compteurs s’actualisent, chaque minute'">
+            <span class="live-dot" aria-hidden="true"></span>{{ live.connected() ? 'En direct' : 'Hors direct' }}
+          </span>
           <button type="button" class="quick-search" aria-label="Accès rapide (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K"
             (click)="openPalette($event)">
             <app-icon name="search" [size]="17" />
@@ -223,6 +228,7 @@ const REFRESH_MS = 60_000;
 export class Shell implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly api = inject(AdminApi);
+  protected readonly live = inject(LiveService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -255,7 +261,12 @@ export class Shell implements OnInit {
   protected readonly section = signal<string | null>(null);
   protected readonly title = computed(() => this.crumbs().at(-1)?.label ?? '');
 
+  constructor() {
+    this.live.on(['requests', 'verifications', 'reports', 'support'], () => this.refreshCounts());
+  }
+
   ngOnInit(): void {
+    this.live.start().catch(() => undefined); // sans temps réel, les compteurs restent relus chaque minute
     this.refresh();
     // Les compteurs (dossiers à vérifier, signalements ouverts) suivent les décisions prises d'un écran à l'autre
     this.router.events
@@ -276,6 +287,7 @@ export class Shell implements OnInit {
     const onVisible = () => document.visibilityState === 'visible' && this.refreshCounts();
     document.addEventListener('visibilitychange', onVisible);
     this.destroyRef.onDestroy(() => {
+      this.live.stop();
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     });

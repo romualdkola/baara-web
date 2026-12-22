@@ -41,6 +41,7 @@ export const NAV: NavSection[] = [
     items: [
       { path: '/requests', label: 'Demandes et missions', icon: 'file', keywords: 'propositions' },
       { path: '/trades', label: 'Métiers', icon: 'layers', keywords: 'catalogue proposés valider' },
+      { path: '/cities', label: 'Pays et villes', icon: 'pin', keywords: 'zones géographie localisation ouvrir ville' },
       { path: '/plans', label: 'Plans', icon: 'wallet', keywords: 'abonnement pro prix limite quota propositions zones monétisation' },
     ],
   },

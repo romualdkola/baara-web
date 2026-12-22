@@ -677,3 +677,25 @@ kbd {
     display: none;
   }
 }
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gray-300);
+}
+.live.on .live-dot {
+  background: var(--green);
+}
+@media (max-width: 700px) {
+  .live {
+    display: none;
+  }
+}

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
+import { LiveService } from '../../core/live';
 import { ReportRow, ReportStatus, ReportTargetType } from '../../core/models';
 import { AgoPipe, DayTimePipe } from '../../shared/format';
 import { badge, BadgePipe, REPORT_REASONS, REPORT_TARGETS } from '../../shared/labels';
@@ -160,6 +161,7 @@ export class ReportsPage {
     effect(() => {
       this.load(this.status(), this.targetType());
     });
+    inject(LiveService).on(['reports'], () => this.load(this.status(), this.targetType(), true));
   }
 
   /** Plus de 48 h sans réponse : comme pour les vérifications, l'objectif de délai est dépassé. */
@@ -171,10 +173,12 @@ export class ReportsPage {
     this.router.navigate(['/reports', r.id]);
   }
 
-  private async load(status: ReportStatus, targetType: ReportTargetType | null): Promise<void> {
-    this.loading.set(true);
+  private async load(status: ReportStatus, targetType: ReportTargetType | null, quiet = false): Promise<void> {
+    if (!quiet) this.loading.set(true);
     try {
-      this.rows.set(await this.api.reports({ status, targetType }));
+      const rows = await this.api.reports({ status, targetType });
+      if (status !== this.status() || targetType !== this.targetType()) return;
+      this.rows.set(rows);
       this.error.set(null);
     } catch (e) {
       this.error.set(errorMessage(e));

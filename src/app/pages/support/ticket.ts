@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
+import { LiveService } from '../../core/live';
 import { SupportDetail } from '../../core/models';
 import { AgoPipe, DayTimePipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
@@ -235,6 +236,9 @@ export class SupportTicketPage {
   protected readonly busy = signal(false);
   protected readonly closing = signal(false);
 
+  /** Change à chaque lecture et à chaque action : une réponse plus ancienne est ignorée. */
+  private version = 0;
+
   constructor() {
     effect(() => {
       const id = Number(this.id());
@@ -242,6 +246,8 @@ export class SupportTicketPage {
       this.reply.set('');
       this.load(id);
     });
+    // Le compte complète sa demande pendant qu'on la lit : la réponse en cours de rédaction est gardée
+    inject(LiveService).on(['support'], () => this.load(Number(this.id()), true), () => Number(this.id()));
   }
 
   protected async answer(close: boolean): Promise<void> {
@@ -272,6 +278,7 @@ export class SupportTicketPage {
 
   private async run(action: () => Promise<void>): Promise<void> {
     this.busy.set(true);
+    this.version++;
     try {
       await action();
       this.error.set(null);
@@ -282,12 +289,17 @@ export class SupportTicketPage {
     }
   }
 
-  private async load(id: number): Promise<void> {
+  /** live : relecture en direct, qui laisse affichée l'erreur d'une action et n'en ajoute pas. */
+  private async load(id: number, live = false): Promise<void> {
+    if (live && this.busy()) return;
+    const version = ++this.version;
     try {
-      this.show(await this.api.supportTicket(id));
-      this.error.set(null);
+      const ticket = await this.api.supportTicket(id);
+      if (version !== this.version) return;
+      this.show(ticket);
+      if (!live) this.error.set(null);
     } catch (e) {
-      this.error.set(errorMessage(e));
+      if (!live && version === this.version) this.error.set(errorMessage(e));
     }
   }
 

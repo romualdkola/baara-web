@@ -229,6 +229,13 @@ export class JournalPage {
         return { path: ['/verifications', String(e.targetId)] };
       case 'REQUEST':
         return { path: ['/requests', String(e.targetId)] };
+      case 'BUSINESS':
+        return { path: ['/providers', String(e.targetId)] };
+      case 'CITY':
+      case 'COUNTRY':
+        return { path: ['/cities'] };
+      case 'BROADCAST':
+        return { path: ['/notifications'] };
       case 'TRADE':
         return { path: ['/trades'] };
       case 'STAFF':
