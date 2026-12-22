@@ -17,11 +17,11 @@ import { BrandSymbol, BrandWordmark } from '../../shared/brand';
   styleUrl: './login.scss',
   template: `
     <div class="auth">
-      <div class="logo" role="img" aria-label="Baara"><app-brand-symbol [height]="76" /><app-brand-wordmark [height]="45" /></div>
+      <div class="logo" role="img" aria-label="Bolodem"><app-brand-symbol [height]="76" /><app-brand-wordmark [height]="36" /></div>
       <main class="panel">
         @if (!challenge()) {
           <form class="form" (ngSubmit)="submitPassword()">
-            <div class="form-head"><h1>Connexion au back-office</h1><p class="muted">Espace réservé à l’équipe Baara</p></div>
+            <div class="form-head"><h1>Connexion au back-office</h1><p class="muted">Espace réservé à l’équipe Bolodem</p></div>
             <label class="field">
               E-mail
               <input type="email" name="email" autocomplete="username" required [(ngModel)]="email" />

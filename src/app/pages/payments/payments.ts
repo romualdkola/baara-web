@@ -36,7 +36,7 @@ const STATUSES: { value: PaymentStatus; label: string }[] = [
     <div class="page">
       <p class="page-intro">
         Plans payés depuis l’app. Validez seulement après avoir retrouvé le versement sur le compte
-        Mobile Money de Baara.
+        Mobile Money de Bolodem.
       </p>
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>
@@ -134,7 +134,7 @@ const STATUSES: { value: PaymentStatus; label: string }[] = [
         <app-reason-dialog
           title="Valider ce paiement ?"
           [message]="summary(d.row)"
-          fieldLabel="N° de transaction lu sur le compte Mobile Money de Baara"
+          fieldLabel="N° de transaction lu sur le compte Mobile Money de Bolodem"
           confirmLabel="Activer le plan"
           tone="green"
           [maxLength]="60"

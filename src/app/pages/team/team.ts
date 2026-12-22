@@ -10,7 +10,7 @@ import { Icon } from '../../shared/icon';
 import { ToolbarActions } from '../../shared/toolbar';
 
 /**
- * Équipe Baara : membres, rôles et droits. Le super admin invite (mot de passe provisoire affiché une seule fois),
+ * Équipe Bolodem : membres, rôles et droits. Le super admin invite (mot de passe provisoire affiché une seule fois),
  * change les rôles, suspend et réinitialise les accès.
  */
 @Component({

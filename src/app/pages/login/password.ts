@@ -12,7 +12,7 @@ import { BrandSymbol, BrandWordmark } from '../../shared/brand';
   styleUrl: './login.scss',
   template: `
     <div class="auth">
-      <div class="logo" role="img" aria-label="Baara"><app-brand-symbol [height]="76" /><app-brand-wordmark [height]="45" /></div>
+      <div class="logo" role="img" aria-label="Bolodem"><app-brand-symbol [height]="76" /><app-brand-wordmark [height]="36" /></div>
       <main class="panel">
         <form class="form" (ngSubmit)="submit()">
           <div class="form-head"><h1>Choisissez votre mot de passe</h1><p class="muted">Le mot de passe provisoire ne sert qu’une fois. Le vôtre doit faire au moins 12 caractères.</p></div>

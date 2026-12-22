@@ -215,7 +215,7 @@ export function readRate(b: Pick<BroadcastRow, 'reads' | 'recipients'>): number 
                 <div class="push">
                   <span class="logo"><app-brand-symbol [height]="25" /></span>
                   <span>
-                    <span class="app">Baara · maintenant</span>
+                    <span class="app">Bolodem · maintenant</span>
                     <strong>{{ title.trim() || 'Titre de la notification' }}</strong>
                     <p>{{ body.trim() || 'Le message apparaît ici.' }}</p>
                   </span>

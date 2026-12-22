@@ -2,10 +2,10 @@ import { TestBed } from '@angular/core/testing';
 
 import { BrandSymbol, BrandWordmark } from './brand';
 
-describe('Logo Baara', () => {
+describe('Logo Bolodem', () => {
   it.each([
-    { name: 'symbole', type: BrandSymbol, ratio: 322 / 426 },
-    { name: 'nom', type: BrandWordmark, ratio: 718 / 190 },
+    { name: 'symbole', type: BrandSymbol, ratio: 290 / 440 },
+    { name: 'nom', type: BrandWordmark, ratio: 1084 / 190 },
   ])('garde les proportions du $name et le cache aux lecteurs d’écran', async ({ type, ratio }) => {
     const fixture = TestBed.createComponent<BrandSymbol | BrandWordmark>(type);
     fixture.componentRef.setInput('height', 100);

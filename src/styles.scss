@@ -1,10 +1,10 @@
 /*
- * Back-office Baara : structure façon Metronic 8 (menu sombre, barre du haut, barre d'outils, cartes à en-tête,
+ * Back-office Bolodem : structure façon Metronic 8 (menu sombre, barre du haut, barre d'outils, cartes à en-tête,
  * lignes de tableau en pointillés, pastilles pâles) sur la palette de la piste A « Chaleureux et local » : terre cuite, vert manguier,
  * jaune karité, brun encre sur fond sable.
  */
 :root {
-  /* Palette Baara */
+  /* Palette Bolodem */
   /* --terra : fonds et bordures (texte blanc dessus) ; --terra-ink : textes, icônes et liens */
   --terra: #b9461f;
   --terra-ink: #b9461f;
@@ -54,7 +54,7 @@
   --brand: 'Bricolage Grotesque', system-ui, sans-serif;
 }
 
-/* Thème sombre : mêmes teintes Baara, fonds brun nuit, tons pâles remplacés par des voiles. */
+/* Thème sombre : mêmes teintes Bolodem, fonds brun nuit, tons pâles remplacés par des voiles. */
 [data-theme='dark'] {
   --terra: #c65026;
   --terra-ink: #e2734a;
@@ -900,7 +900,7 @@ code.secret {
 }
 
 /*
- * Motifs tirés du logo : la frise reprend les dents de la crinière, le semis les cornes, l'engrenage et le soleil.
+ * Motifs tirés du logo : la frise reprend les doigts croisés du pagne tissé, le semis la main, les barres et le damier.
  * Dessinés en masque, ils prennent la couleur du texte. Toujours décoratifs (aria-hidden).
  */
 .motif-frise,

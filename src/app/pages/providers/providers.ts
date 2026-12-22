@@ -32,7 +32,7 @@ import { ToolbarActions } from '../../shared/toolbar';
   `,
   template: `
     <div class="page">
-      <p class="page-intro">Artisans et entreprises inscrits sur Baara.</p>
+      <p class="page-intro">Artisans et entreprises inscrits sur Bolodem.</p>
       <ng-template appToolbar>
         <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
           <app-icon name="download" [size]="17" /> Exporter (CSV)
