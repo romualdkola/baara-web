@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
+import { LiveService } from '../../core/live';
 import { PaymentRow, PaymentStatus } from '../../core/payment-models';
 import { AgoPipe, FcfaPipe, fcfa, phone } from '../../shared/format';
 import { ReasonDialog } from '../../shared/reason-dialog';
@@ -176,6 +177,7 @@ export class PaymentsPage {
 
   constructor() {
     effect(() => void this.load(this.status()));
+    inject(LiveService).on(['payments'], () => void this.load(this.status()));
   }
 
   protected ask(action: 'confirm' | 'reject', row: PaymentRow): void {

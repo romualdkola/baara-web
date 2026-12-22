@@ -62,8 +62,8 @@ export class ReasonDialog {
   readonly tone = input<'terra' | 'green'>('terra');
   readonly presets = input<string[]>([]);
   readonly required = input(true);
-  readonly busy = input(false);
   readonly maxLength = input(1000);
+  readonly busy = input(false);
 
   readonly confirmed = output<string>();
   readonly cancelled = output<void>();

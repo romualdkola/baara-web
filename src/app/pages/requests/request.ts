@@ -3,22 +3,41 @@ import { RouterLink } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
+import { LiveService } from '../../core/live';
 import { AdminRequestDetail } from '../../core/models';
 import { DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, PhonePipe } from '../../shared/format';
 import { BadgePipe } from '../../shared/labels';
+import { HistoryList } from '../../shared/history-list';
 import { Icon } from '../../shared/icon';
+import { ReasonDialog } from '../../shared/reason-dialog';
+import { ToolbarActions } from '../../shared/toolbar';
 import { RequestMessages } from './request-messages';
 
 const SLOTS: Record<string, string> = { MORNING: 'matin', AFTERNOON: 'après-midi', EVENING: 'soir', ANYTIME: 'peu importe' };
 
+/** Statuts d'une demande que l'équipe peut encore annuler, comme côté API. */
+const CANCELLABLE = new Set(['PUBLISHED', 'OFFERS_RECEIVED', 'ASSIGNED', 'IN_PROGRESS', 'DISPUTED']);
+
 /** Détail d'une demande : client, besoin, propositions reçues, mission et ses étapes. */
 @Component({
   selector: 'app-request',
-  imports: [PhonePipe, RouterLink, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, Icon, RequestMessages],
+  imports: [PhonePipe, RouterLink, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, Icon, RequestMessages, ReasonDialog, HistoryList, ToolbarActions],
   styleUrl: './request.scss',
   template: `
     <div class="page">
       <a class="back" routerLink="/requests"><app-icon name="arrow-left" [size]="15" /> Demandes et missions</a>
+      <ng-template appToolbar>
+        @if (cancellable()) {
+          <button type="button" class="btn light-terra" (click)="cancelling.set(true)">
+            <app-icon name="ban" [size]="17" /> Annuler la demande
+          </button>
+        }
+      </ng-template>
+      @if (cancelling()) {
+        <app-reason-dialog title="Annuler la demande" confirmLabel="Annuler la demande" fieldLabel="Motif, envoyé au client"
+          message="Définitif. Le client reçoit le motif et l’artisan retenu est prévenu dans l’app ; les propositions en cours sont closes."
+          [maxLength]="300" [presets]="cancelReasons" [busy]="busy()" (cancelled)="cancelling.set(false)" (confirmed)="cancel($event)" />
+      }
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>
       }
@@ -114,6 +133,12 @@ const SLOTS: Record<string, string> = { MORNING: 'matin', AFTERNOON: 'après-mid
             @if (auth.can('moderate')) {
               <app-request-messages [requestId]="r.id" />
             }
+            @if (d.history.length) {
+              <section class="card flush">
+                <div class="card-header"><div class="card-title"><h3>Historique admin</h3></div></div>
+                <div class="card-body tight"><app-history-list [entries]="d.history" /></div>
+              </section>
+            }
           </div>
 
           <div class="side">
@@ -152,7 +177,7 @@ const SLOTS: Record<string, string> = { MORNING: 'matin', AFTERNOON: 'après-mid
                   </span>
                   <span class="pill {{ cs.tone }}">{{ cs.label }}</span>
                 </div>
-                <a class="btn small light" routerLink="/clients">Voir la liste des clients</a>
+                <a class="btn small light" routerLink="/clients" [queryParams]="{ id: d.client.id }">Voir la fiche du client</a>
               </div>
             </section>
           </div>
@@ -169,6 +194,12 @@ export class RequestPage {
 
   protected readonly detail = signal<AdminRequestDetail | null>(null);
   protected readonly error = signal<string | null>(null);
+  protected readonly cancelling = signal(false);
+  protected readonly busy = signal(false);
+  protected readonly cancelReasons = ['Demande frauduleuse', 'Artisan injoignable', 'Client injoignable', 'Litige entre les deux parties'];
+  protected readonly cancellable = computed(
+    () => this.auth.can('moderate') && CANCELLABLE.has(this.detail()?.request.status ?? ''),
+  );
   protected readonly slot = computed(() => SLOTS[this.detail()?.request.timeSlot ?? ''] ?? '');
   protected readonly steps = computed(() => {
     const m = this.detail()?.request.mission;
@@ -183,16 +214,44 @@ export class RequestPage {
     ];
   });
 
+  /** Change à chaque lecture et à chaque action : une réponse plus ancienne est ignorée. */
+  private version = 0;
+
   constructor() {
     effect(() => {
-      const id = Number(this.id());
-      this.api
-        .request(id)
-        .then((d) => {
-          this.detail.set(d);
-          this.error.set(null);
-        })
-        .catch((e) => this.error.set(errorMessage(e)));
+      this.cancelling.set(false);
+      this.load(Number(this.id()));
     });
+    inject(LiveService).on(['requests'], () => this.load(Number(this.id()), true), () => Number(this.id()));
+  }
+
+  protected async cancel(reason: string): Promise<void> {
+    this.busy.set(true);
+    this.version++;
+    try {
+      this.detail.set(await this.api.cancelRequest(Number(this.id()), reason));
+      this.error.set(null);
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    } finally {
+      this.cancelling.set(false);
+      this.busy.set(false);
+    }
+  }
+
+  /** live : relecture en direct, qui laisse affichée l'erreur d'une action et n'en ajoute pas. */
+  private load(id: number, live = false): void {
+    if (live && this.busy()) return;
+    const version = ++this.version;
+    this.api
+      .request(id)
+      .then((d) => {
+        if (version !== this.version) return;
+        this.detail.set(d);
+        if (!live) this.error.set(null);
+      })
+      .catch((e) => {
+        if (!live && version === this.version) this.error.set(errorMessage(e));
+      });
   }
 }

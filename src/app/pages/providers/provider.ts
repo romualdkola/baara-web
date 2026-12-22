@@ -10,12 +10,13 @@ import { HistoryList } from '../../shared/history-list';
 import { BadgePipe } from '../../shared/labels';
 import { ReasonDialog } from '../../shared/reason-dialog';
 import { Icon } from '../../shared/icon';
+import { ProviderGallery } from './provider-gallery';
 import { ProviderPlan } from './provider-plan';
 
 /** Fiche prestataire : chiffres, équipe, missions, avis (masquables), historique ; suspension et notes internes. */
 @Component({
   selector: 'app-provider',
-  imports: [PhonePipe, RouterLink, AccountActions, HistoryList, ReasonDialog, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe, Icon, ProviderPlan],
+  imports: [PhonePipe, RouterLink, AccountActions, HistoryList, ReasonDialog, BadgePipe, DayPipe, DayTimePipe, FcfaPipe, InitialsPipe, RatingPipe, Icon, ProviderPlan, ProviderGallery],
   styleUrl: './provider.scss',
   template: `
     <div class="page">
@@ -151,6 +152,9 @@ import { ProviderPlan } from './provider-plan';
                     <p class="muted empty-line">Aucun avis pour l’instant.</p>
                   }
                 }
+                @case ('gallery') {
+                  <app-provider-gallery [businessId]="d.businessId" (changed)="reload()" />
+                }
                 @case ('history') {
                   <app-history-list [entries]="d.history" />
                 }
@@ -219,9 +223,10 @@ export class ProviderPage {
   protected readonly tabs = [
     { value: 'missions', label: 'Missions' },
     { value: 'reviews', label: 'Avis' },
+    { value: 'gallery', label: 'Galerie' },
     { value: 'history', label: 'Historique admin' },
   ] as const;
-  protected readonly tab = signal<'missions' | 'reviews' | 'history'>('missions');
+  protected readonly tab = signal<'missions' | 'reviews' | 'gallery' | 'history'>('missions');
   protected readonly tabLabel = computed(() => this.tabs.find((t) => t.value === this.tab())?.label ?? '');
   protected readonly detail = signal<ProviderDetail | null>(null);
   protected readonly error = signal<string | null>(null);

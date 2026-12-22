@@ -3,15 +3,22 @@ import { FormsModule } from '@angular/forms';
 
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
-import { Audience, AudienceCounts, JournalEntry } from '../../core/models';
+import { Audience, AudienceCounts, BroadcastCategory, BroadcastRow, JournalEntry } from '../../core/models';
 import { AgoPipe, DayTimePipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 
-const AUDIENCES: { value: Audience; label: string; hint: string; icon: string; count: keyof AudienceCounts }[] = [
+const AUDIENCES: { value: Audience; label: string; hint: string; icon: string; count: keyof AudienceCounts['reachable'] }[] = [
   { value: 'ALL', label: 'Tout le monde', hint: 'Clients et prestataires', icon: 'users', count: 'all' },
   { value: 'CLIENTS', label: 'Clients', hint: 'Comptes sans entreprise', icon: 'user', count: 'clients' },
   { value: 'PROVIDERS', label: 'Prestataires', hint: 'Membres d’une entreprise', icon: 'tools', count: 'providers' },
 ];
+
+const OLD_BROADCASTS = 20;
+
+/** Part des destinataires qui ont lu l'annonce, en pourcentage entier. */
+export function readRate(b: Pick<BroadcastRow, 'reads' | 'recipients'>): number {
+  return b.recipients ? Math.round(((b.reads ?? 0) / b.recipients) * 100) : 0;
+}
 
 /**
  * Notification de l'équipe vers les comptes actifs : annonce, nouveauté, maintenance. Elle arrive en push sur les
@@ -166,7 +173,19 @@ const AUDIENCES: { value: Audience; label: string; hint: string; icon: string; c
                     <span class="count">{{ counts() ? counts()![a.count] : '…' }}</span>
                     <strong>{{ a.label }}</strong>
                     <small class="muted">{{ a.hint }}</small>
+                    @if (counts()?.reachable; as r) {
+                      <small class="muted">{{ r[a.count] }} joignable{{ r[a.count] > 1 ? 's' : '' }} en push</small>
+                    }
                   </button>
+                }
+              </div>
+            </div>
+            <div class="field">
+              Type
+              <div class="tabs" role="group" aria-label="Type d’annonce">
+                @for (c of categories; track c.value) {
+                  <button type="button" class="tab" [class.on]="category() === c.value" [attr.aria-pressed]="category() === c.value"
+                    (click)="category.set(c.value)">{{ c.label }}</button>
                 }
               </div>
             </div>
@@ -207,14 +226,30 @@ const AUDIENCES: { value: Audience; label: string; hint: string; icon: string; c
           </section>
 
           <section class="card flush">
-            <div class="card-header"><div class="card-title"><h3>Déjà envoyées</h3><span class="muted">Les 20 dernières</span></div></div>
+            <div class="card-header"><div class="card-title"><h3>Déjà envoyées</h3><span class="muted">Et combien de comptes les ont lues</span></div></div>
             <div class="card-body">
+              @for (b of sent(); track b.id) {
+                <div class="sent">
+                  <strong>{{ b.title }}</strong>
+                  <p>{{ b.body }}</p>
+                  <span class="small">
+                    {{ b.category === 'PROMO' ? 'Promotion' : 'Actualité' }} · {{ audienceNames[b.audience] }} ·
+                    @if (b.reads !== null) {
+                      lue par {{ b.reads }} compte{{ b.reads > 1 ? 's' : '' }} sur {{ b.recipients }} ({{ readRate(b) }} %)
+                    } @else {
+                      {{ b.recipients }} compte{{ b.recipients > 1 ? 's' : '' }} · lectures non conservées après 90 jours
+                    }
+                  </span>
+                  <span class="small muted">{{ b.staffName || 'Équipe' }} · {{ b.createdAt | dayTime }} ({{ b.createdAt | ago }})</span>
+                </div>
+              }
               @for (h of history(); track h.id) {
                 <div class="sent">
                   <p>{{ h.note }}</p>
                   <span class="small muted">{{ h.staffName || 'Équipe' }} · {{ h.createdAt | dayTime }} ({{ h.createdAt | ago }})</span>
                 </div>
-              } @empty {
+              }
+              @if (!sent().length && !history().length) {
                 <p class="muted" style="margin: 0">Aucune notification envoyée pour l’instant.</p>
               }
             </div>
@@ -253,6 +288,14 @@ export class NotificationsPage {
   protected readonly audiences = AUDIENCES;
   protected readonly audience = signal<Audience>('ALL');
   protected readonly counts = signal<AudienceCounts | null>(null);
+  protected readonly categories: { value: BroadcastCategory; label: string }[] = [
+    { value: 'NEWS', label: 'Actualité' },
+    { value: 'PROMO', label: 'Promotion' },
+  ];
+  protected readonly category = signal<BroadcastCategory>('NEWS');
+  protected readonly audienceNames = Object.fromEntries(AUDIENCES.map((a) => [a.value, a.label])) as Record<Audience, string>;
+  protected readonly readRate = readRate;
+  protected readonly sent = signal<BroadcastRow[]>([]);
   protected readonly history = signal<JournalEntry[]>([]);
   protected readonly confirming = signal(false);
   protected readonly busy = signal(false);
@@ -282,7 +325,7 @@ export class NotificationsPage {
     this.busy.set(true);
     this.error.set(null);
     try {
-      const result = await this.api.broadcast(this.audience(), this.title.trim(), this.body.trim());
+      const result = await this.api.broadcast(this.audience(), this.category(), this.title.trim(), this.body.trim());
       this.sentNotice.set(
         `Notification envoyée à ${result.recipients} compte${result.recipients > 1 ? 's' : ''}. ` +
           'Elle arrive en push sur les téléphones enregistrés et dans l’historique de l’app.',
@@ -303,9 +346,14 @@ export class NotificationsPage {
       (c) => this.counts.set(c),
       (e) => this.error.set(errorMessage(e)),
     );
-    this.api.journal({ targetType: 'BROADCAST', limit: 20 }).then(
-      (h) => this.history.set(h),
-      () => undefined,
+    this.api.broadcasts().then(
+      (b) => this.sent.set(b),
+      (e) => this.error.set(errorMessage(e)),
+    );
+    // Annonces d'avant le suivi des lectures : elles n'existent que dans le journal, sans identifiant
+    this.api.journal({ targetType: 'BROADCAST', limit: 100 }).then(
+      (h) => this.history.set(h.filter((e) => !e.targetId).slice(0, OLD_BROADCASTS)),
+      (e) => this.error.set(errorMessage(e)),
     );
   }
 }

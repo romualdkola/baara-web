@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
+import { LiveService } from '../../core/live';
 import { SupportRow, SupportStatus } from '../../core/models';
 import { AgoPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
@@ -163,6 +164,7 @@ export class SupportTicketsPage {
     effect(() => {
       this.load(this.status());
     });
+    inject(LiveService).on(['support'], () => this.load(this.status(), true));
   }
 
   /** Plus de 24 h sans réponse : l'objectif annoncé dans l'app est dépassé. */
@@ -174,10 +176,12 @@ export class SupportTicketsPage {
     this.router.navigate(['/support', r.ticket.id]);
   }
 
-  private async load(status: SupportStatus): Promise<void> {
-    this.loading.set(true);
+  private async load(status: SupportStatus, quiet = false): Promise<void> {
+    if (!quiet) this.loading.set(true);
     try {
-      this.rows.set(await this.api.supportTickets(status));
+      const rows = await this.api.supportTickets(status);
+      if (status !== this.status()) return;
+      this.rows.set(rows);
       this.error.set(null);
     } catch (e) {
       this.error.set(errorMessage(e));

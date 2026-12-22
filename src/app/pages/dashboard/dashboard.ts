@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
+import { LiveService } from '../../core/live';
 import { Dashboard, Period } from '../../core/models';
 import { AgoPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
@@ -161,15 +162,18 @@ export class DashboardPage {
   }
 
   constructor() {
-    effect(() => {
-      const period = this.period();
-      this.api
-        .dashboard(period)
-        .then((d) => {
-          this.data.set(d);
-          this.error.set(null);
-        })
-        .catch((e) => this.error.set(errorMessage(e)));
-    });
+    effect(() => this.load(this.period()));
+    inject(LiveService).on(['requests', 'verifications', 'reports', 'support', 'payments'], () => this.load(this.period()));
+  }
+
+  private load(period: Period): void {
+    this.api
+      .dashboard(period)
+      .then((d) => {
+        if (period !== this.period()) return;
+        this.data.set(d);
+        this.error.set(null);
+      })
+      .catch((e) => this.error.set(errorMessage(e)));
   }
 }

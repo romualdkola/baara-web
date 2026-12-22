@@ -35,6 +35,7 @@ export const routes: Routes = [
       { path: 'plans', title: 'Plans · Baara', loadComponent: () => import('./pages/plans/plans').then((m) => m.PlansPage) },
       { path: 'payments', title: 'Paiements · Baara', loadComponent: () => import('./pages/payments/payments').then((m) => m.PaymentsPage) },
       { path: 'trades', title: 'Métiers · Baara', loadComponent: () => import('./pages/trades/trades').then((m) => m.TradesPage) },
+      { path: 'cities', title: 'Pays et villes · Baara', loadComponent: () => import('./pages/cities/cities').then((m) => m.CitiesPage) },
       { path: 'account', title: 'Mon compte · Baara', loadComponent: () => import('./pages/account/account').then((m) => m.AccountPage) },
       {
         path: 'journal',
