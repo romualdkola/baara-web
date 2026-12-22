@@ -37,28 +37,18 @@
 .logo:hover {
   color: var(--white);
 }
-.mark {
-  width: 34px;
-  height: 34px;
-  flex: none;
-  border-radius: 9px;
-  background: var(--terra);
-  color: var(--white);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--brand);
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1;
+.logo app-brand-symbol {
+  /* Terre cuite éclaircie : le menu est sombre dans les deux thèmes */
+  color: #e2734a;
+}
+.mobile-logo app-brand-symbol {
+  color: var(--terra-ink);
 }
 .name {
   display: flex;
   flex-direction: column;
-  font-family: var(--brand);
-  font-size: 21px;
-  font-weight: 800;
-  line-height: 1.05;
+  gap: 5px;
+  color: #fbf3e8;
   white-space: nowrap;
 }
 .name small {
@@ -67,6 +57,7 @@
   font-weight: 500;
   color: var(--aside-muted);
   letter-spacing: 0.04em;
+  line-height: 1;
 }
 .aside-toggle {
   width: 30px;
@@ -163,13 +154,17 @@
   align-items: center;
   justify-content: center;
 }
+.aside .motif-frise {
+  height: 12px;
+  color: #e2734a;
+  opacity: 0.55;
+}
 .aside-foot {
   flex: none;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 16px 22px;
-  border-top: 1px dashed rgba(255, 255, 255, 0.08);
   white-space: nowrap;
 }
 .aside-foot .avatar {
@@ -528,6 +523,11 @@ kbd {
   min-width: 0;
   width: 100%;
   padding: var(--gutter-top, 20px) var(--gutter) 40px;
+}
+.wrapper > .motif-frise {
+  height: 12px;
+  color: var(--terra);
+  opacity: 0.35;
 }
 .footer {
   display: flex;

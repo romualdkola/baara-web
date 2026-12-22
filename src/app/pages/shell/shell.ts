@@ -7,6 +7,7 @@ import { filter } from 'rxjs';
 import { AdminApi } from '../../core/admin-api';
 import { AuthService } from '../../core/auth';
 import { LiveService } from '../../core/live';
+import { BrandSymbol, BrandWordmark } from '../../shared/brand';
 import { InitialsPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ROLES } from '../../shared/labels';
@@ -31,15 +32,15 @@ const REFRESH_MS = 60_000;
  */
 @Component({
   selector: 'app-shell',
-  imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, InitialsPipe, Icon, CommandPalette],
+  imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, InitialsPipe, Icon, CommandPalette, BrandSymbol, BrandWordmark],
   styleUrl: './shell.scss',
   template: `
     <div class="layout" [class.mini]="mini()" [class.drawer-open]="drawer()">
       <aside class="aside" aria-label="Menu">
         <div class="aside-head">
           <a class="logo" routerLink="/" aria-label="Baara, tableau de bord">
-            <span class="mark" aria-hidden="true">b</span>
-            <span class="name">baara<small>Back-office</small></span>
+            <app-brand-symbol [height]="42" />
+            <span class="name"><app-brand-wordmark [height]="19" /><small>Back-office</small></span>
           </a>
           <button type="button" class="aside-toggle" (click)="toggleMini()"
             [attr.aria-label]="mini() ? 'Déplier le menu' : 'Replier le menu'" [attr.aria-pressed]="mini()">
@@ -62,6 +63,7 @@ const REFRESH_MS = 60_000;
           }
         </nav>
         @if (auth.staff(); as me) {
+          <span class="motif-frise" aria-hidden="true"></span>
           <div class="aside-foot">
             <span class="avatar">{{ me.fullName | initials }}</span>
             <span class="who">
@@ -78,7 +80,7 @@ const REFRESH_MS = 60_000;
           <button type="button" class="btn icon ghost burger" aria-label="Ouvrir le menu" (click)="drawer.set(true); $event.stopPropagation()">
             <app-icon name="menu" [size]="22" />
           </button>
-          <a class="logo mobile-logo" routerLink="/" aria-label="Baara"><span class="mark" aria-hidden="true">b</span></a>
+          <a class="logo mobile-logo" routerLink="/" aria-label="Baara"><app-brand-symbol [height]="36" /></a>
 
           <nav class="top-nav" aria-label="Rubriques">
             @for (s of sections(); track s.title) {
@@ -214,6 +216,7 @@ const REFRESH_MS = 60_000;
           <router-outlet />
         </main>
 
+        <span class="motif-frise" aria-hidden="true"></span>
         <footer class="footer">
           <span><strong>Baara</strong>&nbsp;<span class="muted">· back-office de l’équipe</span></span>
           <span class="muted">{{ year }} ©</span>

@@ -898,3 +898,22 @@ code.secret {
     max-width: none;
   }
 }
+
+/*
+ * Motifs tirés du logo : la frise reprend les dents de la crinière, le semis les cornes, l'engrenage et le soleil.
+ * Dessinés en masque, ils prennent la couleur du texte. Toujours décoratifs (aria-hidden).
+ */
+.motif-frise,
+.motif-semis {
+  display: block;
+  flex: none;
+  background: currentColor;
+  pointer-events: none;
+}
+.motif-frise {
+  height: 24px;
+  mask: url('./motifs/frise.svg') repeat-x left center / auto 100%;
+}
+.motif-semis {
+  mask: url('./motifs/semis.svg') repeat left top / 160px;
+}
