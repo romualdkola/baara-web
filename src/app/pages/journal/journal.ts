@@ -58,7 +58,6 @@ const ICONS: Record<string, string> = {
     .check input {
       width: 16px;
       height: 16px;
-      accent-color: var(--terra);
     }
     .note {
       max-width: 420px;

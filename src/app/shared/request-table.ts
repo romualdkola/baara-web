@@ -11,7 +11,7 @@ import { BadgePipe } from './labels';
   imports: [AgoPipe, FcfaPipe, BadgePipe],
   styles: `
     .urgent {
-      color: var(--terra);
+      color: var(--terra-ink);
       font-weight: 600;
     }
   `,
