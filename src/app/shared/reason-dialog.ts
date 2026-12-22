@@ -34,7 +34,7 @@ import { Icon } from './icon';
           }
           <label class="field">
             {{ fieldLabel() }}
-            <textarea [ngModel]="text()" (ngModelChange)="text.set($event)" maxlength="1000"></textarea>
+            <textarea [ngModel]="text()" (ngModelChange)="text.set($event)" [attr.maxlength]="maxLength()"></textarea>
           </label>
         </div>
         <div class="dialog-footer">
@@ -62,6 +62,7 @@ export class ReasonDialog {
   readonly tone = input<'terra' | 'green'>('terra');
   readonly presets = input<string[]>([]);
   readonly required = input(true);
+  readonly maxLength = input(1000);
   readonly busy = input(false);
 
   readonly confirmed = output<string>();

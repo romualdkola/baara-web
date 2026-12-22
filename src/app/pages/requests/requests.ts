@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
+import { LiveService } from '../../core/live';
 import { RequestRow, Stage } from '../../core/models';
 import { RequestTable } from '../../shared/request-table';
 import { csvDay, downloadCsv } from '../../shared/csv';
@@ -80,12 +81,16 @@ export class RequestsPage {
       const timer = setTimeout(() => this.load(filter), filter.q ? 250 : 0);
       onCleanup(() => clearTimeout(timer));
     });
+    inject(LiveService).on(['requests'], () => this.load({ stage: this.current(), q: this.q() }, true));
   }
 
-  private async load(filter: { stage: Stage | null; q: string }): Promise<void> {
-    this.loading.set(true);
+  private async load(filter: { stage: Stage | null; q: string }, quiet = false): Promise<void> {
+    if (!quiet) this.loading.set(true);
     try {
-      this.rows.set(await this.api.requests(filter));
+      const rows = await this.api.requests(filter);
+      // Filtre changé pendant l'appel : sa propre lecture arrive
+      if (filter.stage !== this.current() || filter.q !== this.q()) return;
+      this.rows.set(rows);
       this.error.set(null);
     } catch (e) {
       this.error.set(errorMessage(e));

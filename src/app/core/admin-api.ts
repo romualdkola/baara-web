@@ -5,6 +5,10 @@ import { firstValueFrom, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   AdminAppConfig,
+  AdminCountry,
+  BroadcastCategory,
+  BroadcastRow,
+  GalleryPhoto,
   AppConfigChanges,
   AccountState,
   AccountStatus,
@@ -103,6 +107,11 @@ export class AdminApi {
     return this.get<MessageThread[]>(`/requests/${id}/messages`);
   }
 
+  /** Annule une demande non terminée : le client reçoit le motif, l'artisan retenu est prévenu. */
+  cancelRequest(id: number, reason: string) {
+    return this.post<AdminRequestDetail>(`/requests/${id}/cancel`, { reason });
+  }
+
   // Vérifications
   verifications(status: VerificationStatus, q: string) {
     return this.get<QueueItem[]>('/verifications', { status, q });
@@ -131,6 +140,13 @@ export class AdminApi {
   }
   provider(businessId: number) {
     return this.get<ProviderDetail>(`/providers/${businessId}`);
+  }
+  gallery(businessId: number) {
+    return this.get<GalleryPhoto[]>(`/providers/${businessId}/gallery`);
+  }
+  /** Retire une photo de la galerie publique ; les gérants reçoivent le motif. */
+  removeGalleryPhoto(businessId: number, photoId: number, reason: string) {
+    return this.post<GalleryPhoto[]>(`/providers/${businessId}/gallery/${photoId}/remove`, { reason });
   }
   clients(filter: { status?: AccountStatus | null; q?: string }) {
     return this.get<ClientRow[]>('/clients', filter);
@@ -243,6 +259,20 @@ export class AdminApi {
     return firstValueFrom(this.http.get<CountryCities[]>(`${environment.apiUrl}/api/v2/geo/countries`));
   }
 
+  // Pays et villes de l'app : chaque action renvoie la liste à jour
+  adminCountries() {
+    return this.get<AdminCountry[]>('/geo/countries');
+  }
+  updateCountry(id: number, active: boolean) {
+    return this.patch<AdminCountry[]>(`/geo/countries/${id}`, { active });
+  }
+  addCity(countryId: number, name: string) {
+    return this.post<AdminCountry[]>(`/geo/countries/${countryId}/cities`, { name });
+  }
+  updateCity(id: number, changes: { name?: string; active?: boolean }) {
+    return this.patch<AdminCountry[]>(`/geo/cities/${id}`, changes);
+  }
+
   // Journal et notifications (super admin)
   journal(filter: {
     targetType?: string | null;
@@ -258,8 +288,11 @@ export class AdminApi {
   audience() {
     return this.get<AudienceCounts>('/notifications/audience');
   }
-  broadcast(audience: Audience, title: string, body: string) {
-    return this.post<{ audience: Audience; recipients: number }>('/notifications', { audience, title, body });
+  broadcasts() {
+    return this.get<BroadcastRow[]>('/notifications');
+  }
+  broadcast(audience: Audience, category: BroadcastCategory, title: string, body: string) {
+    return this.post<{ audience: Audience; recipients: number }>('/notifications', { audience, category, title, body });
   }
 
   // Configuration de l'app mobile

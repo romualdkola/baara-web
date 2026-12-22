@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
+import { LiveService } from '../../core/live';
 import { QueueItem, VerificationStatus } from '../../core/models';
 import { AgoPipe, InitialsPipe, PhonePipe } from '../../shared/format';
 import { csvDay, downloadCsv } from '../../shared/csv';
@@ -120,6 +121,7 @@ export class VerificationQueuePage {
       const timer = setTimeout(() => this.load(status, q), q ? 250 : 0);
       onCleanup(() => clearTimeout(timer));
     });
+    inject(LiveService).on(['verifications'], () => this.load(this.status(), this.q(), true));
   }
 
   /** Plus de 48 h d'attente : l'objectif de délai est dépassé. */
@@ -131,10 +133,12 @@ export class VerificationQueuePage {
     this.router.navigate(['/verifications', p.id]);
   }
 
-  private async load(status: VerificationStatus, q: string): Promise<void> {
-    this.loading.set(true);
+  private async load(status: VerificationStatus, q: string, quiet = false): Promise<void> {
+    if (!quiet) this.loading.set(true);
     try {
-      this.rows.set(await this.api.verifications(status, q));
+      const rows = await this.api.verifications(status, q);
+      if (status !== this.status() || q !== this.q()) return;
+      this.rows.set(rows);
       this.error.set(null);
     } catch (e) {
       this.error.set(errorMessage(e));

@@ -149,6 +149,11 @@ const ACTIONS: Record<string, string> = {
   SUPPORT_ANSWERED: 'Réponse à une demande d’aide',
   SUPPORT_ANSWERED_CLOSED: 'Réponse et clôture d’une demande d’aide',
   SUPPORT_CLOSED: 'Demande d’aide close',
+  REQUEST_CANCELLED: 'Demande annulée par l’équipe',
+  GALLERY_PHOTO_REMOVED: 'Photo de galerie retirée',
+  CITY_CREATED: 'Ville ajoutée',
+  CITY_UPDATED: 'Ville modifiée',
+  COUNTRY_UPDATED: 'Pays modifié',
 };
 
 /** Cibles du journal d'audit, en clair. */
@@ -164,6 +169,9 @@ export const TARGET_TYPES: Record<string, string> = {
   APP_CONFIG: 'Configuration de l’app',
   LEGAL: 'Texte légal',
   SUPPORT_TICKET: 'Demandes d’aide',
+  BUSINESS: 'Entreprises',
+  CITY: 'Villes',
+  COUNTRY: 'Pays',
 };
 
 const TABLES = { request: REQUEST, provider: PROVIDER, account: ACCOUNT, mission: MISSION, proposal: PROPOSAL, report: REPORT, support: SUPPORT };
