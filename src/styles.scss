@@ -5,7 +5,9 @@
  */
 :root {
   /* Palette Baara */
+  /* --terra : fonds et bordures (texte blanc dessus) ; --terra-ink : textes, icônes et liens */
   --terra: #b9461f;
+  --terra-ink: #b9461f;
   --terra-dark: #8e3416;
   --terra-light: #fbe7dd;
   --green: #1e5b44;
@@ -36,7 +38,7 @@
   --aside-head: #1b100a;
   --aside-bg-hover: #2f1f16;
   --aside-text: #b9a594;
-  --aside-muted: #7f6a5a;
+  --aside-muted: #9a8371;
   --aside-width: 265px;
   --aside-mini: 76px;
   --header-height: 65px;
@@ -54,7 +56,8 @@
 
 /* Thème sombre : mêmes teintes Baara, fonds brun nuit, tons pâles remplacés par des voiles. */
 [data-theme='dark'] {
-  --terra: #d0582c;
+  --terra: #c65026;
+  --terra-ink: #e2734a;
   --terra-dark: #f2a585;
   --terra-light: rgba(208, 88, 44, 0.16);
   --green: #2b7d5d;
@@ -103,8 +106,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--terra);
+}
+
 a {
-  color: var(--terra);
+  color: var(--terra-ink);
   font-weight: 600;
   text-decoration: none;
   transition: color 0.15s;
@@ -183,7 +191,7 @@ app-icon {
   color: var(--muted);
 }
 .back:hover {
-  color: var(--terra);
+  color: var(--terra-ink);
 }
 .row {
   display: flex;
@@ -451,7 +459,7 @@ button:focus-visible {
     color 0.15s;
 }
 .tab:hover {
-  color: var(--terra);
+  color: var(--terra-ink);
 }
 .tab.on {
   background: var(--terra-light);
@@ -474,8 +482,8 @@ button:focus-visible {
 }
 .tabs.line .tab.on {
   background: transparent;
-  color: var(--terra);
-  border-bottom-color: var(--terra);
+  color: var(--terra-ink);
+  border-bottom-color: var(--terra-ink);
 }
 
 /* Champs (form-control-solid) */
@@ -646,7 +654,7 @@ tr.clickable {
   cursor: pointer;
 }
 tr.clickable:hover td .cell-main {
-  color: var(--terra);
+  color: var(--terra-ink);
 }
 tr.clickable:hover td {
   background: var(--gray-100);
@@ -716,7 +724,7 @@ a.list-line {
   font-weight: 400;
 }
 a.list-line:hover strong {
-  color: var(--terra);
+  color: var(--terra-ink);
 }
 .list-line:last-child {
   border-bottom: 0;
