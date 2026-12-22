@@ -33,6 +33,7 @@ export const routes: Routes = [
       { path: 'support', title: 'Demandes d’aide · Baara', loadComponent: () => import('./pages/support/tickets').then((m) => m.SupportTicketsPage) },
       { path: 'support/:id', title: 'Demande d’aide · Baara', loadComponent: () => import('./pages/support/ticket').then((m) => m.SupportTicketPage) },
       { path: 'plans', title: 'Plans · Baara', loadComponent: () => import('./pages/plans/plans').then((m) => m.PlansPage) },
+      { path: 'payments', title: 'Paiements · Baara', loadComponent: () => import('./pages/payments/payments').then((m) => m.PaymentsPage) },
       { path: 'trades', title: 'Métiers · Baara', loadComponent: () => import('./pages/trades/trades').then((m) => m.TradesPage) },
       { path: 'cities', title: 'Pays et villes · Baara', loadComponent: () => import('./pages/cities/cities').then((m) => m.CitiesPage) },
       { path: 'account', title: 'Mon compte · Baara', loadComponent: () => import('./pages/account/account').then((m) => m.AccountPage) },

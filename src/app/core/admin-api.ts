@@ -46,6 +46,7 @@ import {
   CountryCities,
   BusinessPlan,
   VerificationStatus, AdminLegalDocument, LegalDraft, SupportDetail, SupportRow, SupportStatus } from './models';
+import { PaymentOperator, PaymentOperatorChanges, PaymentRow, PaymentStatus } from './payment-models';
 
 /** Paramètres de requête sans les valeurs vides. */
 function params(values: Record<string, string | number | null | undefined>): HttpParams {
@@ -253,6 +254,23 @@ export class AdminApi {
   }
   endSubscription(businessId: number, subscriptionId: number) {
     return this.post<BusinessPlan>(`/billing/businesses/${businessId}/subscriptions/${subscriptionId}/end`);
+  }
+  // Paiements des plans par Mobile Money
+  payments(status: PaymentStatus) {
+    return this.get<PaymentRow[]>(`/billing/payments?status=${status}`);
+  }
+  /** L'argent est arrivé : active le plan. Le numéro du reçu empêche de compter deux fois un même versement. */
+  confirmPayment(id: number, operatorReference: string) {
+    return this.post<PaymentRow>(`/billing/payments/${id}/confirm`, { operatorReference });
+  }
+  rejectPayment(id: number, reason: string) {
+    return this.post<PaymentRow>(`/billing/payments/${id}/reject`, { reason });
+  }
+  paymentOperators() {
+    return this.get<PaymentOperator[]>('/billing/operators');
+  }
+  updatePaymentOperator(code: string, changes: PaymentOperatorChanges) {
+    return this.patch<PaymentOperator[]>(`/billing/operators/${code}`, changes);
   }
   /** Pays et villes proposés dans l'app (catalogue public). */
   countries() {

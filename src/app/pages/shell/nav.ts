@@ -5,7 +5,7 @@ export interface NavItem {
   path: string;
   label: string;
   icon: string;
-  count?: 'pending' | 'reports' | 'support';
+  count?: 'pending' | 'reports' | 'support' | 'payments';
   /** Autres mots qui mènent à l'écran dans la palette. */
   keywords?: string;
   /** Faux : écran absent du menu latéral (il reste dans la palette et le menu du compte). */
@@ -41,6 +41,7 @@ export const NAV: NavSection[] = [
     items: [
       { path: '/requests', label: 'Demandes et missions', icon: 'file', keywords: 'propositions' },
       { path: '/trades', label: 'Métiers', icon: 'layers', keywords: 'catalogue proposés valider' },
+      { path: '/payments', label: 'Paiements', icon: 'wallet', count: 'payments', keywords: 'mobile money orange moov abonnement reçu valider' },
       { path: '/cities', label: 'Pays et villes', icon: 'pin', keywords: 'zones géographie localisation ouvrir ville' },
       { path: '/plans', label: 'Plans', icon: 'wallet', keywords: 'abonnement pro prix limite quota propositions zones monétisation' },
     ],

@@ -148,6 +148,11 @@ const REFRESH_MS = 60_000;
                   <span class="grow"><strong>{{ counts().support }} demande{{ counts().support > 1 ? 's' : '' }} d’aide à répondre</strong>
                     <small class="muted">L’utilisateur est prévenu de chaque réponse</small></span>
                 </a>
+                <a class="dropdown-item" routerLink="/payments" role="menuitem" (click)="menu.set(null)">
+                  <span class="avatar green"><app-icon name="wallet" [size]="18" /></span>
+                  <span class="grow"><strong>{{ counts().payments }} paiement{{ counts().payments > 1 ? 's' : '' }} à vérifier</strong>
+                    <small class="muted">L’artisan attend l’activation de son plan</small></span>
+                </a>
               </div>
             }
           </div>
@@ -246,8 +251,8 @@ export class Shell implements OnInit {
   );
   protected readonly year = new Date().getFullYear();
 
-  protected readonly counts = signal({ pending: 0, reports: 0, support: 0 });
-  protected readonly todoTotal = computed(() => this.counts().pending + this.counts().reports + this.counts().support);
+  protected readonly counts = signal({ pending: 0, reports: 0, support: 0, payments: 0 });
+  protected readonly todoTotal = computed(() => Object.values(this.counts()).reduce((sum, n) => sum + n, 0));
   protected readonly mini = signal(localStorage.getItem(MINI_KEY) === '1');
   protected readonly drawer = signal(false);
   protected readonly palette = signal(false);
@@ -265,7 +270,7 @@ export class Shell implements OnInit {
   protected readonly title = computed(() => this.crumbs().at(-1)?.label ?? '');
 
   constructor() {
-    this.live.on(['requests', 'verifications', 'reports', 'support'], () => this.refreshCounts());
+    this.live.on(['requests', 'verifications', 'reports', 'support', 'payments'], () => this.refreshCounts());
   }
 
   ngOnInit(): void {
@@ -346,6 +351,7 @@ export class Shell implements OnInit {
           pending: d.todo.pendingVerifications,
           reports: d.todo.openReports ?? 0,
           support: d.todo.waitingTickets ?? 0,
+          payments: d.todo.declaredPayments ?? 0,
         }),
       )
       .catch(() => undefined);

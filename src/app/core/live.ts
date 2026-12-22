@@ -19,6 +19,7 @@ const TOPICS = {
   verifications: ['VERIFICATION_'],
   reports: ['REPORT_'],
   support: ['SUPPORT_'],
+  payments: ['PAYMENT_'],
 } as const;
 export type LiveTopic = keyof typeof TOPICS;
 

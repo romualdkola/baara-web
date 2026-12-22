@@ -27,6 +27,7 @@ const ICONS: Record<string, string> = {
   REPORT: 'flag',
   PLAN: 'wallet',
   QUOTA_RULE: 'wallet',
+  PAYMENT_OPERATOR: 'wallet',
 };
 
 /**

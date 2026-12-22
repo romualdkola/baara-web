@@ -152,6 +152,9 @@ const ACTIONS: Record<string, string> = {
   QUOTA_RULE_REMOVED: 'Zone limitée retirée',
   SUBSCRIPTION_GRANTED: 'Plan accordé',
   SUBSCRIPTION_ENDED: 'Abonnement arrêté',
+  PAYMENT_CONFIRMED: 'Paiement validé',
+  PAYMENT_REJECTED: 'Paiement refusé',
+  PAYMENT_OPERATOR_UPDATED: 'Compte Mobile Money modifié',
   APP_CONFIG_UPDATED: 'Configuration de l’app modifiée',
   LEGAL_PUBLISHED: 'Texte légal publié',
   SUPPORT_ANSWERED: 'Réponse à une demande d’aide',
@@ -183,6 +186,7 @@ export const TARGET_TYPES: Record<string, string> = {
   REPORT: 'Signalements',
   PLAN: 'Plans',
   QUOTA_RULE: 'Zones limitées',
+  PAYMENT_OPERATOR: 'Comptes Mobile Money',
 };
 
 /** Nom d'une cible que l'API renvoie sans libellé. */
@@ -191,6 +195,7 @@ const TARGET_NAMES: Record<string, string> = {
   REPORT: 'Signalement',
   PLAN: 'Plan',
   QUOTA_RULE: 'Zone limitée',
+  PAYMENT_OPERATOR: 'Compte Mobile Money',
 };
 
 /** Cible d'une ligne du journal, en clair. Certaines actions (plan modifié, zone ajoutée) n'ont pas de numéro. */

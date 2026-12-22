@@ -28,6 +28,7 @@ describe('temps réel', () => {
 
   it('range chaque événement sous son sujet', () => {
     expect(concerns({ type: 'MISSION_ON_SITE' }, ['requests'])).toBe(true);
+    expect(concerns({ type: 'PAYMENT_DECLARED' }, ['payments'])).toBe(true);
     expect(concerns({ type: 'SUPPORT_CHANGED' }, ['requests', 'reports'])).toBe(false);
     expect(concerns({ type: 'RESYNC' }, ['support'])).toBe(true);
   });
