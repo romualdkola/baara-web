@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -8,6 +9,7 @@ import { AuthService } from '../../core/auth';
 import { InitialsPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ROLES } from '../../shared/labels';
+import { ToolbarService } from '../../shared/toolbar';
 import { ThemeMode, ThemeService } from '../../core/theme';
 import { CommandPalette } from './command-palette';
 import { NAV } from './nav';
@@ -22,12 +24,13 @@ const MINI_KEY = 'baara.aside.mini';
 const REFRESH_MS = 60_000;
 
 /**
- * Cadre du back-office, façon Metronic : menu latéral sombre (repliable sur ordinateur, tiroir sur mobile),
- * barre du haut avec fil d'Ariane, recherche d'une demande, choses à traiter et menu du membre connecté.
+ * Cadre du back-office, façon Metronic 8 : menu latéral sombre (repliable sur ordinateur, tiroir sur mobile),
+ * barre du haut avec les rubriques, l'accès rapide, les choses à traiter et le menu du membre connecté, puis
+ * barre d'outils avec le titre, le fil d'Ariane et les actions de la page.
  */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, InitialsPipe, Icon, CommandPalette],
+  imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, InitialsPipe, Icon, CommandPalette],
   styleUrl: './shell.scss',
   template: `
     <div class="layout" [class.mini]="mini()" [class.drawer-open]="drawer()">
@@ -43,10 +46,9 @@ const REFRESH_MS = 60_000;
           </button>
         </div>
         <nav class="aside-menu" aria-label="Menu principal">
-          @for (s of nav; track s.title) {
+          @for (s of sections(); track s.title) {
             <div class="section">{{ s.title }}</div>
             @for (item of s.items; track item.path) {
-              @if (item.menu !== false && (!item.right || auth.can(item.right))) {
               <a [routerLink]="item.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: item.path === '/' }"
                 [attr.title]="mini() ? item.label : null">
                 <span class="ico"><app-icon [name]="item.icon" [size]="20" /></span>
@@ -55,7 +57,6 @@ const REFRESH_MS = 60_000;
                   <span class="count" [attr.aria-label]="n + (item.count === 'reports' ? ' ouverts' : ' en attente')">{{ n }}</span>
                 }
               </a>
-              }
             }
           }
         </nav>
@@ -78,27 +79,36 @@ const REFRESH_MS = 60_000;
           </button>
           <a class="logo mobile-logo" routerLink="/" aria-label="Baara"><span class="mark" aria-hidden="true">b</span></a>
 
-          <div class="heading">
-            <div class="title">{{ title() }}</div>
-            <ol class="crumbs" aria-label="Fil d’Ariane">
-              @for (c of crumbs(); track $index; let last = $last) {
-                <li>
-                  @if (c.link && !last) {
-                    <a [routerLink]="c.link">{{ c.label }}</a>
-                  } @else {
-                    <span [attr.aria-current]="last ? 'page' : null">{{ c.label }}</span>
+          <nav class="top-nav" aria-label="Rubriques">
+            @for (s of sections(); track s.title) {
+              @if (s.items.length === 1) {
+                <a class="top-link" [class.on]="section() === s.title" [routerLink]="s.items[0].path">{{ s.items[0].label }}</a>
+              } @else {
+                <div class="drop">
+                  <button type="button" class="top-link" [class.on]="section() === s.title" [attr.aria-expanded]="menu() === s.title"
+                    (click)="toggleMenu(s.title, $event)">
+                    {{ s.title }} <app-icon name="chevron-down" [size]="14" />
+                  </button>
+                  @if (menu() === s.title) {
+                    <div class="dropdown nav-menu">
+                      @for (item of s.items; track item.path) {
+                        <a class="dropdown-link" [routerLink]="item.path" routerLinkActive="on" (click)="menu.set(null)">
+                          <app-icon [name]="item.icon" [size]="17" /> {{ item.label }}
+                        </a>
+                      }
+                    </div>
                   }
-                </li>
+                </div>
               }
-            </ol>
-          </div>
+            }
+          </nav>
 
           <span class="spacer"></span>
 
           <button type="button" class="quick-search" aria-label="Accès rapide (Ctrl+K)" aria-keyshortcuts="Control+K Meta+K"
             (click)="openPalette($event)">
             <app-icon name="search" [size]="17" />
-            <span class="qs-text">Rechercher un écran, un compte, une demande…</span>
+            <span class="qs-text">Rechercher…</span>
             <kbd>{{ shortcut }}</kbd>
           </button>
 
@@ -177,6 +187,24 @@ const REFRESH_MS = 60_000;
           }
         </header>
 
+        <div class="toolbar">
+          <div class="heading">
+            <h1 class="title">{{ title() }}</h1>
+            <ol class="crumbs" aria-label="Fil d’Ariane">
+              @for (c of crumbs(); track $index; let last = $last) {
+                <li>
+                  @if (c.link && !last) {
+                    <a [routerLink]="c.link">{{ c.label }}</a>
+                  } @else {
+                    <span [attr.aria-current]="last ? 'page' : null">{{ c.label }}</span>
+                  }
+                </li>
+              }
+            </ol>
+          </div>
+          <div class="toolbar-actions"><ng-container [ngTemplateOutlet]="toolbar.actions()" /></div>
+        </div>
+
         <main class="content">
           <router-outlet />
         </main>
@@ -199,7 +227,14 @@ export class Shell implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly roles = ROLES;
-  protected readonly nav = NAV;
+  protected readonly toolbar = inject(ToolbarService);
+  /** Rubriques et écrans que le membre connecté peut ouvrir. */
+  protected readonly sections = computed(() =>
+    NAV.map((s) => ({
+      ...s,
+      items: s.items.filter((i) => i.menu !== false && (!i.right || this.auth.can(i.right))),
+    })).filter((s) => s.items.length),
+  );
   protected readonly year = new Date().getFullYear();
 
   protected readonly counts = signal({ pending: 0, reports: 0, support: 0 });
@@ -214,8 +249,10 @@ export class Shell implements OnInit {
     { value: 'system', label: 'Système' },
   ];
   protected readonly shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
-  protected readonly menu = signal<'todo' | 'user' | null>(null);
+  protected readonly menu = signal<string | null>(null);
   protected readonly crumbs = signal<Crumb[]>([]);
+  /** Rubrique de l'écran ouvert, surlignée dans la barre du haut. */
+  protected readonly section = signal<string | null>(null);
   protected readonly title = computed(() => this.crumbs().at(-1)?.label ?? '');
 
   ngOnInit(): void {
@@ -267,7 +304,7 @@ export class Shell implements OnInit {
     localStorage.setItem(MINI_KEY, next ? '1' : '0');
   }
 
-  protected toggleMenu(which: 'todo' | 'user', event: Event): void {
+  protected toggleMenu(which: string, event: Event): void {
     event.stopPropagation();
     this.menu.set(this.menu() === which ? null : which);
   }
@@ -280,6 +317,8 @@ export class Shell implements OnInit {
   }
 
   private refresh(): void {
+    const first = this.firstSegment();
+    this.section.set(NAV.find((s) => s.items.some((i) => i.path === first))?.title ?? null);
     this.crumbs.set(this.buildCrumbs());
     this.refreshCounts();
   }
@@ -297,10 +336,14 @@ export class Shell implements OnInit {
       .catch(() => undefined);
   }
 
+  private firstSegment(): string {
+    return '/' + (this.router.url.split(/[?#]/)[0].split('/')[1] ?? '');
+  }
+
   /** Fil d'Ariane : rubrique du menu, puis l'écran ouvert (titre de la route, sans « · Baara »). */
   private buildCrumbs(): Crumb[] {
     const path = this.router.url.split(/[?#]/)[0];
-    const first = '/' + (path.split('/')[1] ?? '');
+    const first = this.firstSegment();
     if (first === '/') return [{ label: 'Accueil', link: '/' }, { label: 'Tableau de bord' }];
 
     let snap: ActivatedRouteSnapshot = this.router.routerState.snapshot.root;

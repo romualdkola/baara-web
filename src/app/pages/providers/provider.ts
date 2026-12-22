@@ -33,7 +33,7 @@ import { ProviderPlan } from './provider-plan';
                 <div class="profile-top">
                   <div class="profile-id">
                     <div class="row">
-                      <h1>{{ d.businessName }}</h1>
+                      <h2 class="record-title">{{ d.businessName }}</h2>
                       <span class="pill {{ status.tone }}">{{ status.label }}</span>
                       @if (!d.available) {
                         <span class="pill">Indisponible</span>

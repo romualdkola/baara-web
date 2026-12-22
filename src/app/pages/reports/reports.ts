@@ -8,22 +8,20 @@ import { AgoPipe, DayTimePipe } from '../../shared/format';
 import { badge, BadgePipe, REPORT_REASONS, REPORT_TARGETS } from '../../shared/labels';
 import { Icon } from '../../shared/icon';
 import { csvDay, downloadCsv } from '../../shared/csv';
+import { ToolbarActions } from '../../shared/toolbar';
 
 /** Signalements envoyés depuis l'app : ouverts (les plus anciens d'abord), résolus, classés sans suite. */
 @Component({
   selector: 'app-reports',
-  imports: [AgoPipe, DayTimePipe, BadgePipe, Icon],
+  imports: [AgoPipe, DayTimePipe, BadgePipe, Icon, ToolbarActions],
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Signalements</h1>
-          <p class="muted">Les plus anciens en premier. Traiter un signalement clôt aussi les autres ouverts sur la même cible.</p>
-        </div>
+      <p class="page-intro">Les plus anciens en premier. Traiter un signalement clôt aussi les autres ouverts sur la même cible.</p>
+      <ng-template appToolbar>
         <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
           <app-icon name="download" [size]="17" /> Exporter (CSV)
         </button>
-      </div>
+      </ng-template>
 
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>

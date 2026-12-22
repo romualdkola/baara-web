@@ -9,6 +9,7 @@ import { downloadCsv } from '../../shared/csv';
 import { DayTimePipe, InitialsPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { ActionPipe, TARGET_TYPES, actionLabel } from '../../shared/labels';
+import { ToolbarActions } from '../../shared/toolbar';
 
 const PAGE = 50;
 
@@ -30,7 +31,7 @@ const ICONS: Record<string, string> = {
  */
 @Component({
   selector: 'app-journal',
-  imports: [FormsModule, RouterLink, ActionPipe, DayTimePipe, InitialsPipe, Icon],
+  imports: [FormsModule, RouterLink, ActionPipe, DayTimePipe, InitialsPipe, Icon, ToolbarActions],
   styles: `
     .filters {
       display: flex;
@@ -67,15 +68,12 @@ const ICONS: Record<string, string> = {
   `,
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Journal</h1>
-          <p class="muted">Toutes les actions de l’équipe : qui a fait quoi, sur quel compte, dossier ou métier, et quand.</p>
-        </div>
+      <p class="page-intro">Toutes les actions de l’équipe : qui a fait quoi, sur quel compte, dossier ou métier, et quand.</p>
+      <ng-template appToolbar>
         <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
           <app-icon name="download" [size]="17" /> Exporter (CSV)
         </button>
-      </div>
+      </ng-template>
 
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>

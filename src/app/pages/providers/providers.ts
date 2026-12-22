@@ -9,11 +9,12 @@ import { AgoPipe, InitialsPipe, PhonePipe, RatingPipe } from '../../shared/forma
 import { Icon } from '../../shared/icon';
 import { badge, BadgePipe } from '../../shared/labels';
 import { csvDay, downloadCsv } from '../../shared/csv';
+import { ToolbarActions } from '../../shared/toolbar';
 
 /** Prestataires : onglets par statut, filtre par métier, recherche, export CSV de la liste affichée. */
 @Component({
   selector: 'app-providers',
-  imports: [PhonePipe, FormsModule, AgoPipe, RatingPipe, BadgePipe, InitialsPipe, Icon],
+  imports: [PhonePipe, FormsModule, AgoPipe, RatingPipe, BadgePipe, InitialsPipe, Icon, ToolbarActions],
   styles: `
     .trade-filter {
       min-width: 180px;
@@ -31,15 +32,12 @@ import { csvDay, downloadCsv } from '../../shared/csv';
   `,
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Prestataires</h1>
-          <p class="muted">Artisans et entreprises inscrits sur Baara.</p>
-        </div>
+      <p class="page-intro">Artisans et entreprises inscrits sur Baara.</p>
+      <ng-template appToolbar>
         <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
           <app-icon name="download" [size]="17" /> Exporter (CSV)
         </button>
-      </div>
+      </ng-template>
       @if (error()) {
         <div class="notice terra">{{ error() }}</div>
       }

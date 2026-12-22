@@ -2,7 +2,7 @@
   flex: 1 1 340px;
   max-width: 100%;
   position: sticky;
-  top: calc(var(--header-height) + 24px);
+  top: calc(var(--header-height) + var(--toolbar-height) + 24px);
 }
 .list-card .card-header {
   flex-direction: column;
@@ -21,7 +21,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-height: calc(100vh - 300px);
+  max-height: calc(100vh - 350px);
   min-height: 200px;
   overflow-y: auto;
 }

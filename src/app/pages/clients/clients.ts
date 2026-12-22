@@ -12,6 +12,7 @@ import { badge, BadgePipe } from '../../shared/labels';
 import { RequestTable } from '../../shared/request-table';
 import { Icon } from '../../shared/icon';
 import { csvDay, downloadCsv } from '../../shared/csv';
+import { ToolbarActions } from '../../shared/toolbar';
 
 /**
  * Clients : liste à gauche, fiche du client choisi à droite (chiffres, demandes, historique, actions).
@@ -19,19 +20,16 @@ import { csvDay, downloadCsv } from '../../shared/csv';
  */
 @Component({
   selector: 'app-clients',
-  imports: [PhonePipe, FormsModule, RouterLink, AccountActions, HistoryList, RequestTable, BadgePipe, DayPipe, FcfaPipe, InitialsPipe, Icon],
+  imports: [PhonePipe, FormsModule, RouterLink, AccountActions, HistoryList, RequestTable, BadgePipe, DayPipe, FcfaPipe, InitialsPipe, Icon, ToolbarActions],
   styleUrl: './clients.scss',
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Clients</h1>
-          <p class="muted">Les comptes de l’app : demandes, statut, suppression programmée.</p>
-        </div>
+      <p class="page-intro">Les comptes de l’app : demandes, statut, suppression programmée.</p>
+      <ng-template appToolbar>
         <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
           <app-icon name="download" [size]="17" /> Exporter (CSV)
         </button>
-      </div>
+      </ng-template>
 
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>

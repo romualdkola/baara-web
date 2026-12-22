@@ -8,22 +8,20 @@ import { RequestTable } from '../../shared/request-table';
 import { csvDay, downloadCsv } from '../../shared/csv';
 import { Icon } from '../../shared/icon';
 import { badge } from '../../shared/labels';
+import { ToolbarActions } from '../../shared/toolbar';
 
 /** Demandes et missions de toute la plateforme, par étape, avec recherche par référence, client ou prestataire. */
 @Component({
   selector: 'app-requests',
-  imports: [FormsModule, RequestTable, Icon],
+  imports: [FormsModule, RequestTable, Icon, ToolbarActions],
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Demandes et missions</h1>
-          <p class="muted">Toutes les demandes de la plateforme, de la publication au paiement.</p>
-        </div>
+      <p class="page-intro">Toutes les demandes de la plateforme, de la publication au paiement.</p>
+      <ng-template appToolbar>
         <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
           <app-icon name="download" [size]="17" /> Exporter (CSV)
         </button>
-      </div>
+      </ng-template>
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>
       }

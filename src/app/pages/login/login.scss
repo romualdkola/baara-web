@@ -1,72 +1,25 @@
-/* Connexion façon Metronic : formulaire à gauche sur fond blanc, panneau de marque à droite. */
+/* Connexion façon Metronic 8 : logo, carte centrée, formes aux couleurs Baara au bas de l'écran. */
 .auth {
+  position: relative;
   min-height: 100vh;
-  display: flex;
-  flex-wrap: wrap-reverse;
-  background: var(--surface);
-}
-.panel {
-  order: -1;
-  flex: 1 1 460px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 20px;
-}
-.form {
-  width: min(400px, 100%);
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-.form-head {
-  text-align: center;
-  margin-bottom: 10px;
-}
-.form-head h2 {
-  font-size: 24px;
-}
-.form-head p,
-.form p {
-  margin: 6px 0 0;
-}
-.brand {
-  flex: 1 1 460px;
-  position: relative;
   overflow: hidden;
-  background: var(--aside-bg);
-  color: #f5e9da;
-  padding: 56px 48px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  text-align: center;
-  gap: 18px;
-}
-.brand h1 {
-  position: relative;
-  color: var(--white);
-  font-size: 30px;
-  line-height: 1.2;
-  max-width: 440px;
-}
-.brand p {
-  position: relative;
-  margin: 0;
-  max-width: 400px;
-  color: #cdb8a3;
-  font-size: 15px;
+  gap: 36px;
+  padding: 56px 16px 120px;
 }
 .logo {
   position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
   font-family: var(--brand);
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 800;
-  color: var(--white);
+  line-height: 1;
+  color: var(--ink);
 }
 .mark {
   width: 46px;
@@ -78,60 +31,60 @@
   align-items: center;
   justify-content: center;
 }
-/* Formes décoratives aux couleurs Baara */
-.art {
+.panel {
   position: relative;
-  width: 220px;
-  height: 150px;
-  margin: 12px 0;
+  z-index: 1;
+  width: min(500px, 100%);
+  padding: 44px 48px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 0 40px 0 rgba(42, 26, 18, 0.08);
 }
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.form-head {
+  text-align: center;
+  margin-bottom: 10px;
+}
+.form-head p,
+.form p {
+  margin: 6px 0 0;
+}
+/* Collines et soleil, dessinés en CSS */
 .art span {
   position: absolute;
-  border-radius: 24px;
+  border-radius: 50%;
 }
 .art span:nth-child(1) {
-  width: 120px;
-  height: 120px;
-  left: 0;
-  top: 20px;
-  background: var(--terra);
-  transform: rotate(-8deg);
+  width: 560px;
+  height: 560px;
+  left: 6%;
+  bottom: -420px;
+  border: 90px solid var(--yellow-light);
 }
 .art span:nth-child(2) {
-  width: 96px;
-  height: 96px;
-  left: 92px;
-  top: 0;
-  background: var(--green);
-  transform: rotate(10deg);
-  opacity: 0.95;
-}
-.art span:nth-child(3) {
-  width: 64px;
-  height: 64px;
-  left: 150px;
-  top: 86px;
-  border-radius: 50%;
-  background: var(--yellow);
-}
-.brand::before,
-.brand::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  border: 1px dashed rgba(255, 255, 255, 0.08);
-}
-.brand::before {
   width: 520px;
   height: 520px;
-  right: -200px;
-  top: -200px;
+  left: -160px;
+  bottom: -430px;
+  background: var(--terra);
 }
-.brand::after {
-  width: 360px;
-  height: 360px;
-  left: -140px;
-  bottom: -160px;
+.art span:nth-child(3) {
+  width: 700px;
+  height: 700px;
+  right: -200px;
+  bottom: -590px;
+  background: var(--green);
+}
+.art span:nth-child(4) {
+  width: 64px;
+  height: 64px;
+  right: 20%;
+  bottom: 150px;
+  background: var(--yellow);
 }
 .qr {
   width: 220px;
@@ -145,14 +98,15 @@
 code {
   word-break: break-all;
 }
-@media (max-width: 960px) {
-  .brand {
-    padding: 36px 24px;
+@media (max-width: 600px) {
+  .auth {
+    padding-top: 36px;
+    gap: 24px;
   }
-  .art {
+  .panel {
+    padding: 32px 22px;
+  }
+  .art span:nth-child(4) {
     display: none;
-  }
-  .brand h1 {
-    font-size: 22px;
   }
 }

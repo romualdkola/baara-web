@@ -33,7 +33,7 @@ import { ReasonDialog } from '../../shared/reason-dialog';
             <span class="avatar big green"><app-icon name="help" [size]="30" /></span>
             <div class="grow">
               <div class="row">
-                <h1>{{ t.subject }}</h1>
+                <h2 class="record-title">{{ t.subject }}</h2>
                 <span class="pill {{ status.tone }}">{{ status.label }}</span>
               </div>
               <div class="row small muted facts">
@@ -160,7 +160,7 @@ import { ReasonDialog } from '../../shared/reason-dialog';
       gap: 16px;
       align-items: center;
     }
-    .head h1 {
+    .head .record-title {
       margin: 0;
       font-size: 22px;
     }

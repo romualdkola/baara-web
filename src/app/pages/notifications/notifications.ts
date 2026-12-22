@@ -138,12 +138,7 @@ const AUDIENCES: { value: Audience; label: string; hint: string; icon: string; c
   `,
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Notifications</h1>
-          <p class="muted">Une annonce aux comptes actifs : en push sur leur téléphone, et dans l’historique de l’app.</p>
-        </div>
-      </div>
+      <p class="page-intro">Une annonce aux comptes actifs : en push sur leur téléphone, et dans l’historique de l’app.</p>
 
       @if (sentNotice()) {
         <div class="notice green" role="status">{{ sentNotice() }}</div>

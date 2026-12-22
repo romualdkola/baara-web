@@ -9,22 +9,20 @@ import { AgoPipe, InitialsPipe, PhonePipe } from '../../shared/format';
 import { csvDay, downloadCsv } from '../../shared/csv';
 import { Icon } from '../../shared/icon';
 import { badge } from '../../shared/labels';
+import { ToolbarActions } from '../../shared/toolbar';
 
 /** File de vérification : dossiers en attente (les plus anciens d'abord), refusés, validés. */
 @Component({
   selector: 'app-verification-queue',
-  imports: [PhonePipe, FormsModule, AgoPipe, InitialsPipe, Icon],
+  imports: [PhonePipe, FormsModule, AgoPipe, InitialsPipe, Icon, ToolbarActions],
   template: `
     <div class="page">
-      <div class="page-head">
-        <div>
-          <h1>Vérifications</h1>
-          <p class="muted">Les dossiers les plus anciens en premier. Objectif : réponse sous 48 h.</p>
-        </div>
+      <p class="page-intro">Les dossiers les plus anciens en premier. Objectif : réponse sous 48 h.</p>
+      <ng-template appToolbar>
         <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
           <app-icon name="download" [size]="17" /> Exporter (CSV)
         </button>
-      </div>
+      </ng-template>
 
       @if (error()) {
         <div class="notice terra">{{ error() }}</div>
