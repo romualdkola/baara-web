@@ -2,16 +2,17 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 
 import { AdminApi } from '../../core/admin-api';
 import { Dashboard } from '../../core/models';
+import { BrandSymbol } from '../../shared/brand';
 import { FcfaPipe, RatingPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { sparkline } from './sparkline';
 
 const DAYS = 30;
 
-/** Les chiffres de la période : bandeau terre cuite avec la courbe des demandes, et quatre tuiles posées dessus. */
+/** Les chiffres de la période : bandeau terre cuite à motifs avec le logo, la courbe des demandes, et quatre tuiles posées dessus. */
 @Component({
   selector: 'app-stats-widget',
-  imports: [FcfaPipe, RatingPipe, Icon],
+  imports: [FcfaPipe, RatingPipe, Icon, BrandSymbol],
   styles: `
     :host {
       display: flex;
@@ -37,7 +38,25 @@ const DAYS = 30;
       font-size: 12.5px;
       color: rgba(255, 255, 255, 0.92);
     }
-    .banner svg {
+    .banner .motif-semis {
+      position: absolute;
+      inset: 0;
+      /* S'efface sous le titre et derrière le logo */
+      background: linear-gradient(to right, transparent max(35%, 230px), currentColor calc(100% - 140px), transparent calc(100% - 80px));
+      opacity: 0.16;
+    }
+    .banner h2,
+    .banner p {
+      position: relative;
+      max-width: calc(100% - 60px);
+    }
+    .banner app-brand-symbol {
+      position: absolute;
+      top: 16px;
+      right: 28px;
+      color: #fbf3e8;
+    }
+    .banner .curve {
       position: absolute;
       left: 0;
       bottom: 56px;
@@ -119,10 +138,12 @@ const DAYS = 30;
   template: `
     <section class="card flush" aria-label="Chiffres de la période">
       <div class="banner">
+        <span class="motif-semis" aria-hidden="true"></span>
+        <app-brand-symbol [height]="64" />
         <h2>Activité</h2>
-        <p>Courbe : demandes publiées sur {{ days }} jours</p>
+        <p>Courbe : demandes sur {{ days }} j</p>
         @if (curve(); as c) {
-          <svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
+          <svg class="curve" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
             <path class="area" [attr.d]="c.area" />
             <path class="line" [attr.d]="c.line" />
           </svg>

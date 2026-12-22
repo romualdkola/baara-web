@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
 import { Audience, AudienceCounts, BroadcastCategory, BroadcastRow, JournalEntry } from '../../core/models';
+import { BrandSymbol } from '../../shared/brand';
 import { AgoPipe, DayTimePipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 
@@ -26,7 +27,7 @@ export function readRate(b: Pick<BroadcastRow, 'reads' | 'recipients'>): number 
  */
 @Component({
   selector: 'app-notifications',
-  imports: [FormsModule, AgoPipe, DayTimePipe, Icon],
+  imports: [BrandSymbol, FormsModule, AgoPipe, DayTimePipe, Icon],
   styles: `
     .layout {
       display: grid;
@@ -91,10 +92,8 @@ export function readRate(b: Pick<BroadcastRow, 'reads' | 'recipients'>): number 
       height: 34px;
       flex: none;
       border-radius: 8px;
-      background: var(--terra);
-      color: #fff;
-      font-family: var(--brand);
-      font-weight: 800;
+      background: #b9461f;
+      color: #fbf3e8;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -214,7 +213,7 @@ export function readRate(b: Pick<BroadcastRow, 'reads' | 'recipients'>): number 
             <div class="card-body">
               <div class="phone">
                 <div class="push">
-                  <span class="logo">b</span>
+                  <span class="logo"><app-brand-symbol [height]="25" /></span>
                   <span>
                     <span class="app">Baara · maintenant</span>
                     <strong>{{ title.trim() || 'Titre de la notification' }}</strong>

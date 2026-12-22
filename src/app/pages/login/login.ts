@@ -5,6 +5,7 @@ import { toDataURL } from 'qrcode';
 
 import { AuthService, errorMessage } from '../../core/auth';
 import { StaffChallenge } from '../../core/models';
+import { BrandSymbol, BrandWordmark } from '../../shared/brand';
 
 /**
  * Connexion de l'équipe en deux temps : e-mail et mot de passe, puis code de l'appli d'authentification.
@@ -12,11 +13,11 @@ import { StaffChallenge } from '../../core/models';
  */
 @Component({
   selector: 'app-login',
-  imports: [FormsModule],
+  imports: [FormsModule, BrandSymbol, BrandWordmark],
   styleUrl: './login.scss',
   template: `
     <div class="auth">
-      <div class="logo"><span class="mark" aria-hidden="true">b</span> baara</div>
+      <div class="logo" role="img" aria-label="Baara"><app-brand-symbol [height]="76" /><app-brand-wordmark [height]="45" /></div>
       <main class="panel">
         @if (!challenge()) {
           <form class="form" (ngSubmit)="submitPassword()">
@@ -67,7 +68,7 @@ import { StaffChallenge } from '../../core/models';
           </form>
         }
       </main>
-      <div class="art" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="art" aria-hidden="true"><span class="motif-frise"></span><span class="motif-semis"></span></div>
     </div>
   `,
 })

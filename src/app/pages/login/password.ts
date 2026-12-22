@@ -3,15 +3,16 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import { AuthService, errorMessage } from '../../core/auth';
+import { BrandSymbol, BrandWordmark } from '../../shared/brand';
 
 /** Changement du mot de passe : obligatoire avec un mot de passe provisoire (invitation, réinitialisation). */
 @Component({
   selector: 'app-password',
-  imports: [FormsModule],
+  imports: [FormsModule, BrandSymbol, BrandWordmark],
   styleUrl: './login.scss',
   template: `
     <div class="auth">
-      <div class="logo"><span class="mark" aria-hidden="true">b</span> baara</div>
+      <div class="logo" role="img" aria-label="Baara"><app-brand-symbol [height]="76" /><app-brand-wordmark [height]="45" /></div>
       <main class="panel">
         <form class="form" (ngSubmit)="submit()">
           <div class="form-head"><h1>Choisissez votre mot de passe</h1><p class="muted">Le mot de passe provisoire ne sert qu’une fois. Le vôtre doit faire au moins 12 caractères.</p></div>
@@ -43,7 +44,7 @@ import { AuthService, errorMessage } from '../../core/auth';
           <button class="btn light" type="button" (click)="auth.logout()">Se déconnecter</button>
         </form>
       </main>
-      <div class="art" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="art" aria-hidden="true"><span class="motif-frise"></span><span class="motif-semis"></span></div>
     </div>
   `,
 })
