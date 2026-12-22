@@ -1,5 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
+import { JournalEntry } from '../core/models';
+
 /** Libellé et classe de pastille (voir .pill dans styles.scss) d'un statut renvoyé par l'API. */
 export interface Badge {
   label: string;
@@ -143,7 +145,13 @@ const ACTIONS: Record<string, string> = {
   MESSAGES_VIEWED: 'Messages consultés',
   IDENTITY_DOCUMENT_VIEWED: 'Pièce d’identité ouverte',
   BROADCAST_SENT: 'Notification envoyée',
+  TRADE_APPROVED: 'Métier validé',
   TRADE_MERGED: 'Métiers fusionnés',
+  PLAN_UPDATED: 'Plan modifié',
+  QUOTA_RULE_ADDED: 'Zone limitée ajoutée',
+  QUOTA_RULE_REMOVED: 'Zone limitée retirée',
+  SUBSCRIPTION_GRANTED: 'Plan accordé',
+  SUBSCRIPTION_ENDED: 'Abonnement arrêté',
   APP_CONFIG_UPDATED: 'Configuration de l’app modifiée',
   LEGAL_PUBLISHED: 'Texte légal publié',
   SUPPORT_ANSWERED: 'Réponse à une demande d’aide',
@@ -164,7 +172,28 @@ export const TARGET_TYPES: Record<string, string> = {
   APP_CONFIG: 'Configuration de l’app',
   LEGAL: 'Texte légal',
   SUPPORT_TICKET: 'Demandes d’aide',
+  BUSINESS: 'Entreprises',
+  REPORT: 'Signalements',
+  PLAN: 'Plans',
+  QUOTA_RULE: 'Zones limitées',
 };
+
+/** Nom d'une cible que l'API renvoie sans libellé. */
+const TARGET_NAMES: Record<string, string> = {
+  BUSINESS: 'Entreprise',
+  REPORT: 'Signalement',
+  PLAN: 'Plan',
+  QUOTA_RULE: 'Zone limitée',
+};
+
+/** Cible d'une ligne du journal, en clair. Certaines actions (plan modifié, zone ajoutée) n'ont pas de numéro. */
+export function auditTargetName(e: Pick<JournalEntry, 'targetType' | 'targetId' | 'targetLabel'>): string {
+  if (e.targetType === 'BROADCAST') return 'Annonce';
+  if (e.targetType === 'APP_CONFIG') return 'Configuration de l’app';
+  if (e.targetLabel) return e.targetLabel;
+  const name = TARGET_NAMES[e.targetType] ?? TARGET_TYPES[e.targetType] ?? e.targetType;
+  return e.targetId === null ? name : `${name} n° ${e.targetId}`;
+}
 
 const TABLES = { request: REQUEST, provider: PROVIDER, account: ACCOUNT, mission: MISSION, proposal: PROPOSAL, report: REPORT, support: SUPPORT };
 export type BadgeKind = keyof typeof TABLES;
