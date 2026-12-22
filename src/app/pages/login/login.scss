@@ -42,6 +42,34 @@
 .form p {
   margin: 6px 0 0;
 }
+.password {
+  position: relative;
+  display: flex;
+}
+.password input {
+  flex: 1;
+  min-width: 0;
+  padding-right: 48px;
+}
+/* Edge ajoute son propre bouton œil : on garde seulement le nôtre. */
+.password input::-ms-reveal {
+  display: none;
+}
+.password-toggle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.password-toggle:hover {
+  color: var(--ink);
+}
 .art {
   position: absolute;
   inset: auto 0 0;

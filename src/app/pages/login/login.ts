@@ -6,6 +6,7 @@ import { toDataURL } from 'qrcode';
 import { AuthService, errorMessage } from '../../core/auth';
 import { StaffChallenge } from '../../core/models';
 import { BrandSymbol, BrandWordmark } from '../../shared/brand';
+import { Icon } from '../../shared/icon';
 
 /**
  * Connexion de l'équipe en deux temps : e-mail et mot de passe, puis code de l'appli d'authentification.
@@ -13,7 +14,7 @@ import { BrandSymbol, BrandWordmark } from '../../shared/brand';
  */
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, BrandSymbol, BrandWordmark],
+  imports: [FormsModule, BrandSymbol, BrandWordmark, Icon],
   styleUrl: './login.scss',
   template: `
     <div class="auth">
@@ -26,10 +27,31 @@ import { BrandSymbol, BrandWordmark } from '../../shared/brand';
               E-mail
               <input type="email" name="email" autocomplete="username" required [(ngModel)]="email" />
             </label>
-            <label class="field">
-              Mot de passe
-              <input type="password" name="password" autocomplete="current-password" required [(ngModel)]="password" />
-            </label>
+            <div class="field">
+              <label for="password">Mot de passe</label>
+              <div class="password">
+                <input
+                  id="password"
+                  [type]="passwordVisible() ? 'text' : 'password'"
+                  name="password"
+                  autocomplete="current-password"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  required
+                  [(ngModel)]="password"
+                />
+                <button
+                  class="password-toggle"
+                  type="button"
+                  aria-controls="password"
+                  [attr.aria-label]="passwordVisible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                  [title]="passwordVisible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                  (click)="togglePassword()"
+                >
+                  <app-icon [name]="passwordVisible() ? 'eye-off' : 'eye'" [size]="18" />
+                </button>
+              </div>
+            </div>
             @if (error()) {
               <div class="notice terra" role="alert">{{ error() }}</div>
             }
@@ -79,15 +101,21 @@ export class LoginPage {
   protected email = '';
   protected password = '';
   protected code = '';
+  protected readonly passwordVisible = signal(false);
   protected readonly challenge = signal<StaffChallenge | null>(null);
   protected readonly qr = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
+  protected togglePassword(): void {
+    this.passwordVisible.update((visible) => !visible);
+  }
+
   protected async submitPassword(): Promise<void> {
     await this.run(async () => {
       const challenge = await this.auth.login(this.email.trim(), this.password);
       this.password = '';
+      this.passwordVisible.set(false);
       if (challenge.enrollment) {
         this.qr.set(await toDataURL(challenge.enrollment.otpauthUri, { width: 220, margin: 1 }));
       }
