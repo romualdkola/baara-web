@@ -4,11 +4,12 @@ import { Router } from '@angular/router';
 
 import { AuthService, errorMessage } from '../../core/auth';
 import { BrandSymbol, BrandWordmark } from '../../shared/brand';
+import { PasswordField } from '../../shared/password-field';
 
 /** Changement du mot de passe : obligatoire avec un mot de passe provisoire (invitation, réinitialisation). */
 @Component({
   selector: 'app-password',
-  imports: [FormsModule, BrandSymbol, BrandWordmark],
+  imports: [FormsModule, BrandSymbol, BrandWordmark, PasswordField],
   styleUrl: './login.scss',
   template: `
     <div class="auth">
@@ -16,18 +17,9 @@ import { BrandSymbol, BrandWordmark } from '../../shared/brand';
       <main class="panel">
         <form class="form" (ngSubmit)="submit()">
           <div class="form-head"><h1>Choisissez votre mot de passe</h1><p class="muted">Le mot de passe provisoire ne sert qu’une fois. Le vôtre doit faire au moins 12 caractères.</p></div>
-          <label class="field">
-            Mot de passe actuel (provisoire)
-            <input type="password" name="current" autocomplete="current-password" required [(ngModel)]="current" />
-          </label>
-          <label class="field">
-            Nouveau mot de passe
-            <input type="password" name="next" autocomplete="new-password" minlength="12" required [(ngModel)]="next" />
-          </label>
-          <label class="field">
-            Confirmation
-            <input type="password" name="confirm" autocomplete="new-password" required [(ngModel)]="confirm" />
-          </label>
+          <app-password-field label="Mot de passe actuel (provisoire)" name="current" autocomplete="current-password" [(value)]="current" />
+          <app-password-field label="Nouveau mot de passe" name="next" autocomplete="new-password" [(value)]="next" />
+          <app-password-field label="Confirmation" name="confirm" autocomplete="new-password" [(value)]="confirm" />
           @if (next && confirm && next !== confirm) {
             <div class="notice">Les deux mots de passe ne correspondent pas.</div>
           }

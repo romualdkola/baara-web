@@ -17,8 +17,8 @@ describe('Mot de passe à la connexion', () => {
       fixture,
       login,
       page,
-      input: () => page.querySelector<HTMLInputElement>('#password')!,
-      toggle: () => page.querySelector<HTMLButtonElement>('.password-toggle')!,
+      input: () => page.querySelector<HTMLInputElement>('#password-password')!,
+      toggle: () => page.querySelector<HTMLButtonElement>('app-password-field button')!,
     };
   }
 
@@ -26,7 +26,7 @@ describe('Mot de passe à la connexion', () => {
     const { input, toggle } = await setup();
 
     expect(input().type).toBe('password');
-    expect(toggle().getAttribute('aria-label')).toBe('Afficher le mot de passe');
+    expect(toggle().getAttribute('aria-label')).toBe('Afficher « Mot de passe »');
   });
 
   it('s’affiche puis se masque avec le bouton, sans envoyer le formulaire ni perdre la saisie', async () => {
@@ -38,7 +38,7 @@ describe('Mot de passe à la connexion', () => {
     await fixture.whenStable();
     expect(input().type).toBe('text');
     expect(input().value).toBe('essai');
-    expect(toggle().getAttribute('aria-label')).toBe('Masquer le mot de passe');
+    expect(toggle().getAttribute('aria-label')).toBe('Masquer « Mot de passe »');
 
     toggle().click();
     await fixture.whenStable();
