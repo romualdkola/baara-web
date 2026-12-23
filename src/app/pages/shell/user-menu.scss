@@ -1,0 +1,59 @@
+@use './dropdown';
+
+:host {
+  display: contents;
+}
+.theme-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.theme-row .tabs {
+  display: flex;
+}
+.theme-row .tab {
+  flex: 1;
+  height: 30px;
+  font-size: 12.5px;
+}
+.user-btn {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 8px;
+  display: flex;
+}
+.user-btn .avatar {
+  background: var(--terra-light);
+  color: var(--terra-dark);
+}
+.dropdown-user {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+}
+.dropdown-user strong {
+  font-size: 14px;
+}
+.dropdown-user small {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.dropdown-user .pill {
+  margin-top: 4px;
+}
+.big-ish {
+  width: 48px;
+  height: 48px;
+  font-size: 15px;
+  background: var(--terra-light);
+  color: var(--terra-dark);
+}
+.dropdown .separator {
+  margin: 4px 0;
+}

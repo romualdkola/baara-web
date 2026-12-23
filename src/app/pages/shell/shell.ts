@@ -8,15 +8,15 @@ import { AdminApi } from '../../core/admin-api';
 import { AuthService } from '../../core/auth';
 import { IdleWatch } from '../../core/idle';
 import { LiveService } from '../../core/live';
-import { BrandSymbol, BrandWordmark } from '../../shared/brand';
-import { InitialsPipe } from '../../shared/format';
+import { BrandSymbol } from '../../shared/brand';
 import { Icon } from '../../shared/icon';
-import { ROLES } from '../../shared/labels';
 import { ToolbarService } from '../../shared/toolbar';
-import { ThemeMode, ThemeService } from '../../core/theme';
 import { CommandPalette } from './command-palette';
 import { buildCrumbs, Crumb, sectionOf } from './crumbs';
-import { NAV } from './nav';
+import { NAV, TodoCounts } from './nav';
+import { ShellAside } from './shell-aside';
+import { TodoMenu } from './todo-menu';
+import { UserMenu } from './user-menu';
 
 const MINI_KEY = 'baara.aside.mini';
 /** Les compteurs de la cloche et du menu se rafraîchissent chaque minute, onglet visible seulement. */
@@ -29,7 +29,7 @@ const REFRESH_MS = 60_000;
  */
 @Component({
   selector: 'app-shell',
-  imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, InitialsPipe, Icon, CommandPalette, BrandSymbol, BrandWordmark],
+  imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, Icon, CommandPalette, BrandSymbol, ShellAside, TodoMenu, UserMenu],
   styleUrl: './shell.scss',
   host: {
     '(document:keydown)': 'shortcutKey($event)',
@@ -39,43 +39,7 @@ const REFRESH_MS = 60_000;
   template: `
     <button type="button" class="skip-link" (click)="content.focus()">Aller au contenu</button>
     <div class="layout" [class.mini]="mini()" [class.drawer-open]="drawer()">
-      <aside class="aside" aria-label="Menu">
-        <div class="aside-head">
-          <a class="logo" routerLink="/" aria-label="Bolodem, tableau de bord">
-            <app-brand-symbol [height]="42" />
-            <span class="name"><app-brand-wordmark [height]="19" /><small>Back-office</small></span>
-          </a>
-          <button type="button" class="aside-toggle" (click)="toggleMini()"
-            [attr.aria-label]="mini() ? 'Déplier le menu' : 'Replier le menu'" [attr.aria-pressed]="mini()">
-            <app-icon name="chevrons-left" [size]="16" />
-          </button>
-        </div>
-        <nav class="aside-menu" aria-label="Menu principal">
-          @for (s of sections(); track s.title) {
-            <div class="section">{{ s.title }}</div>
-            @for (item of s.items; track item.path) {
-              <a [routerLink]="item.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: item.path === '/' }"
-                [attr.title]="mini() ? item.label : null">
-                <span class="ico"><app-icon [name]="item.icon" [size]="20" /></span>
-                <span class="label">{{ item.label }}</span>
-                @if (item.count && counts()[item.count]; as n) {
-                  <span class="count" [attr.aria-label]="n + (item.count === 'reports' ? ' ouverts' : ' en attente')">{{ n }}</span>
-                }
-              </a>
-            }
-          }
-        </nav>
-        @if (auth.staff(); as me) {
-          <span class="motif-frise" aria-hidden="true"></span>
-          <div class="aside-foot">
-            <span class="avatar">{{ me.fullName | initials }}</span>
-            <span class="who">
-              <strong>{{ me.fullName }}</strong>
-              <small>{{ roles[me.role] }}</small>
-            </span>
-          </div>
-        }
-      </aside>
+      <app-shell-aside [sections]="sections()" [counts]="counts()" [mini]="mini()" [open]="drawer()" (miniToggled)="toggleMini()" />
       <div class="overlay" (click)="drawer.set(false)" aria-hidden="true"></div>
 
       <div class="wrapper">
@@ -122,86 +86,9 @@ const REFRESH_MS = 60_000;
             <kbd>{{ shortcut }}</kbd>
           </button>
 
-          <div class="drop">
-            <button type="button" class="btn icon ghost bell" aria-label="Choses à traiter" [attr.aria-expanded]="menu() === 'todo'"
-              (click)="toggleMenu('todo', $event)">
-              <app-icon name="bell" [size]="20" />
-              @if (todoTotal()) {
-                <span class="dot" aria-hidden="true"></span>
-              }
-            </button>
-            @if (menu() === 'todo') {
-              <div class="dropdown todo-menu" role="menu">
-                <div class="dropdown-head">
-                  <strong>À traiter</strong>
-                  <span class="pill terra-soft">{{ todoTotal() }}</span>
-                </div>
-                <a class="dropdown-item" routerLink="/verifications" role="menuitem" (click)="menu.set(null)">
-                  <span class="avatar"><app-icon name="shield" [size]="18" /></span>
-                  <span class="grow"><strong>{{ counts().pending }} dossier{{ counts().pending > 1 ? 's' : '' }} à vérifier</strong>
-                    <small class="muted">Réponse attendue sous 48 h</small></span>
-                </a>
-                <a class="dropdown-item" routerLink="/reports" role="menuitem" (click)="menu.set(null)">
-                  <span class="avatar terra"><app-icon name="flag" [size]="18" /></span>
-                  <span class="grow"><strong>{{ counts().reports }} signalement{{ counts().reports > 1 ? 's' : '' }} ouvert{{ counts().reports > 1 ? 's' : '' }}</strong>
-                    <small class="muted">Les plus anciens en premier</small></span>
-                </a>
-                <a class="dropdown-item" routerLink="/support" role="menuitem" (click)="menu.set(null)">
-                  <span class="avatar green"><app-icon name="help" [size]="18" /></span>
-                  <span class="grow"><strong>{{ counts().support }} demande{{ counts().support > 1 ? 's' : '' }} d’aide à répondre</strong>
-                    <small class="muted">L’utilisateur est prévenu de chaque réponse</small></span>
-                </a>
-                <a class="dropdown-item" routerLink="/payments" role="menuitem" (click)="menu.set(null)">
-                  <span class="avatar green"><app-icon name="wallet" [size]="18" /></span>
-                  <span class="grow"><strong>{{ counts().payments }} paiement{{ counts().payments > 1 ? 's' : '' }} à vérifier</strong>
-                    <small class="muted">L’artisan attend l’activation de son plan</small></span>
-                </a>
-              </div>
-            }
-          </div>
+          <app-todo-menu [counts]="counts()" [open]="menu() === 'todo'" (toggled)="toggleMenu('todo', $event)" (closed)="menu.set(null)" />
 
-          @if (auth.staff(); as me) {
-            <div class="drop">
-              <button type="button" class="user-btn" [attr.aria-expanded]="menu() === 'user'" aria-label="Mon compte"
-                (click)="toggleMenu('user', $event)">
-                <span class="avatar">{{ me.fullName | initials }}</span>
-              </button>
-              @if (menu() === 'user') {
-                <div class="dropdown user-menu" role="menu">
-                  <div class="dropdown-user">
-                    <span class="avatar big-ish">{{ me.fullName | initials }}</span>
-                    <span class="grow">
-                      <strong>{{ me.fullName }}</strong>
-                      <small class="muted">{{ me.email }}</small>
-                      <span class="pill green-soft">{{ roles[me.role] }}</span>
-                    </span>
-                  </div>
-                  <hr class="separator" />
-                  <a class="dropdown-link" routerLink="/account" role="menuitem" (click)="menu.set(null)">
-                    <app-icon name="user" [size]="17" /> Mon compte
-                  </a>
-                  <a class="dropdown-link" routerLink="/team" role="menuitem" (click)="menu.set(null)">
-                    <app-icon name="team" [size]="17" /> Équipe Bolodem
-                  </a>
-                  <!-- Un clic dans la rangée, bouton ou non, ne ferme pas le menu ; au clavier, les boutons suffisent -->
-                  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
-                  <div class="theme-row" role="group" aria-label="Thème" (click)="$event.stopPropagation()">
-                    <span class="small muted">Thème</span>
-                    <div class="tabs">
-                      @for (t of themes; track t.value) {
-                        <button type="button" class="tab" [class.on]="theme.mode() === t.value" [attr.aria-pressed]="theme.mode() === t.value"
-                          (click)="theme.set(t.value)">{{ t.label }}</button>
-                      }
-                    </div>
-                  </div>
-                  <hr class="separator" />
-                  <button type="button" class="dropdown-link" role="menuitem" (click)="auth.logout()">
-                    <app-icon name="logout" [size]="17" /> Se déconnecter
-                  </button>
-                </div>
-              }
-            </div>
-          }
+          <app-user-menu [open]="menu() === 'user'" (toggled)="toggleMenu('user', $event)" (closed)="menu.set(null)" />
         </header>
 
         <div class="toolbar">
@@ -239,14 +126,13 @@ const REFRESH_MS = 60_000;
   `,
 })
 export class Shell implements OnInit {
-  protected readonly auth = inject(AuthService);
+  private readonly auth = inject(AuthService);
   private readonly api = inject(AdminApi);
   protected readonly live = inject(LiveService);
   private readonly idle = inject(IdleWatch);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly roles = ROLES;
   protected readonly toolbar = inject(ToolbarService);
   /** Rubriques et écrans que le membre connecté peut ouvrir. */
   protected readonly sections = computed(() =>
@@ -257,17 +143,10 @@ export class Shell implements OnInit {
   );
   protected readonly year = new Date().getFullYear();
 
-  protected readonly counts = signal({ pending: 0, reports: 0, support: 0, payments: 0 });
-  protected readonly todoTotal = computed(() => Object.values(this.counts()).reduce((sum, n) => sum + n, 0));
+  protected readonly counts = signal<TodoCounts>({ pending: 0, reports: 0, support: 0, payments: 0 });
   protected readonly mini = signal(localStorage.getItem(MINI_KEY) === '1');
   protected readonly drawer = signal(false);
   protected readonly palette = signal(false);
-  protected readonly theme = inject(ThemeService);
-  protected readonly themes: { value: ThemeMode; label: string }[] = [
-    { value: 'light', label: 'Clair' },
-    { value: 'dark', label: 'Sombre' },
-    { value: 'system', label: 'Système' },
-  ];
   protected readonly shortcut = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
   protected readonly menu = signal<string | null>(null);
   protected readonly crumbs = signal<Crumb[]>([]);

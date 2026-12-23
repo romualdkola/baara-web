@@ -14,6 +14,9 @@ export interface NavItem {
   right?: Right;
 }
 
+/** Nombre de choses à traiter, par compteur du menu. */
+export type TodoCounts = Record<NonNullable<NavItem['count']>, number>;
+
 export interface NavSection {
   title: string;
   items: NavItem[];

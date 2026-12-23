@@ -1,0 +1,61 @@
+/* Menus déroulants de la barre du haut : rubriques, choses à traiter, compte */
+.drop {
+  position: relative;
+}
+.dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 120;
+  width: 300px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--line-soft);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  animation: rise 0.15s ease-out;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+}
+.dropdown-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--body);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+/* Écran ouvert, dans le menu d'une rubrique */
+.dropdown-link.on {
+  color: var(--terra-dark);
+  background: var(--terra-light);
+}
+.dropdown-link:hover {
+  background: var(--terra-light);
+  color: var(--terra-dark);
+}
+@media (max-width: 767.98px) {
+  .dropdown {
+    position: fixed;
+    top: calc(var(--header-height) - 4px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
