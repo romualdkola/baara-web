@@ -26,6 +26,19 @@ export function redirectsMoney(saved: PaymentOperator, draft: PaymentOperator): 
   );
 }
 
+const numberOrNone = (value: string | null | undefined) => blank(value) || 'aucun numéro';
+
+/** Phrase affichée avant de demander le code : le numéro change, ou l'opérateur rouvre vers le même numéro. */
+export function moneyChangeNotice(saved: PaymentOperator, draft: PaymentOperator): string {
+  if (blank(saved.receiverNumber) !== blank(draft.receiverNumber)) {
+    return `Vous changez où va l’argent des artisans (${numberOrNone(saved.receiverNumber)} → ${numberOrNone(draft.receiverNumber)}).`;
+  }
+  if (blank(saved.ussdTemplate) !== blank(draft.ussdTemplate)) {
+    return `Vous changez le code que les artisans composent ; l’argent va toujours au ${numberOrNone(draft.receiverNumber)}.`;
+  }
+  return `Vous rouvrez cet opérateur : l’argent des artisans ira au ${numberOrNone(draft.receiverNumber)}.`;
+}
+
 /** Comptes Mobile Money qui reçoivent l'argent. Seul le super admin les modifie ; chaque changement va au journal. */
 @Component({
   selector: 'app-payment-operators',
@@ -106,8 +119,7 @@ export function redirectsMoney(saved: PaymentOperator, draft: PaymentOperator): 
             </div>
             @if (needsCode(o)) {
               <p class="small muted change">
-                Vous changez où va l’argent des artisans ({{ before(o) }} → {{ o.receiverNumber || 'aucun numéro' }}). Vérifiez
-                chaque chiffre, puis saisissez un code du moment.
+                {{ changeNotice(o) }} Vérifiez chaque chiffre, puis saisissez un code du moment.
               </p>
             }
           }
@@ -146,8 +158,10 @@ export class PaymentOperators {
     return !this.needsCode(o) || /^\d{6}$/.test(this.codes()[o.code] ?? '');
   }
 
-  protected before(o: PaymentOperator): string {
-    return this.savedOperators().find((s) => s.code === o.code)?.receiverNumber || 'aucun numéro';
+  /** Ce que l'enregistrement va changer, dit en clair avant de demander le code. */
+  protected changeNotice(o: PaymentOperator): string {
+    const saved = this.savedOperators().find((s) => s.code === o.code);
+    return saved ? moneyChangeNotice(saved, o) : '';
   }
 
   protected setCode(operator: string, code: string): void {

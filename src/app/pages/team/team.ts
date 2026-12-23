@@ -149,7 +149,7 @@ import { ToolbarActions } from '../../shared/toolbar';
                   </td>
                   <td>
                     @if (isAdmin() && m.id !== me()?.id) {
-                      <select [attr.aria-label]="'Rôle de ' + m.fullName" [ngModel]="m.role" (ngModelChange)="changeRole(m, $event)">
+                      <select #roleMenu [attr.aria-label]="'Rôle de ' + m.fullName" [ngModel]="m.role" (ngModelChange)="changeRole(m, $event, roleMenu)">
                         @for (r of roleList; track r) {
                           <option [value]="r">{{ roles[r] }}</option>
                         }
@@ -220,8 +220,8 @@ export class TeamPage {
     this.totpCode.set('');
     if (/^\d{6}$/.test(code)) return code;
     this.error.set('Saisissez d’abord le code à 6 chiffres de votre appli d’authentification, en haut de la page.');
-    // La liste est redessinée : un rôle choisi dans le menu revient à sa valeur enregistrée
-    this.members.update((list) => list.map((m) => ({ ...m })));
+    // Le champ du code est en haut de la page : on y remonte
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     return null;
   }
 
@@ -238,10 +238,16 @@ export class TeamPage {
     });
   }
 
-  protected async changeRole(m: StaffView, role: StaffRole): Promise<void> {
+  /**
+   * Le menu garde le choix que l'on vient d'y faire tant que le rôle enregistré ne change pas : après un refus (code
+   * manquant ou faux), il afficherait un rôle que le membre n'a pas. Il est donc remis sur le rôle enregistré.
+   */
+  protected async changeRole(m: StaffView, role: StaffRole, menu: HTMLSelectElement): Promise<void> {
     const totpCode = this.takeCode();
-    if (totpCode === null) return;
-    await this.run(async () => this.replace(await this.api.updateStaff(m.id, { role, totpCode })));
+    if (totpCode !== null) {
+      await this.run(async () => this.replace(await this.api.updateStaff(m.id, { role, totpCode })));
+    }
+    menu.value = this.members().find((member) => member.id === m.id)?.role ?? m.role;
   }
 
   protected async toggleStatus(m: StaffView): Promise<void> {
