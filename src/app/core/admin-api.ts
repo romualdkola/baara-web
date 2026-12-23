@@ -281,8 +281,8 @@ export class AdminApi {
   adminCountries() {
     return this.get<AdminCountry[]>('/geo/countries');
   }
-  updateCountry(id: number, active: boolean) {
-    return this.patch<AdminCountry[]>(`/geo/countries/${id}`, { active });
+  updateCountry(id: number, changes: { active?: boolean; signupOpen?: boolean }) {
+    return this.patch<AdminCountry[]>(`/geo/countries/${id}`, changes);
   }
   addCity(countryId: number, name: string) {
     return this.post<AdminCountry[]>(`/geo/countries/${countryId}/cities`, { name });
