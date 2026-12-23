@@ -1,13 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 
 import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
 import { AppConfig, AppConfigChanges, JournalEntry } from '../../core/models';
-import { AgoPipe, DayTimePipe } from '../../shared/format';
 import { Dialog } from '../../shared/dialog';
-import { Icon } from '../../shared/icon';
 import { compareVersions, Draft, draftOf, problems } from './app-config-draft';
+import { AppConfigForm } from './app-config-form';
+import { AppConfigSummary } from './app-config-summary';
 
 /**
  * Configuration à distance de l'app mobile : version minimale (mise à jour imposée), dernière version (mise à jour
@@ -16,7 +15,7 @@ import { compareVersions, Draft, draftOf, problems } from './app-config-draft';
  */
 @Component({
   selector: 'app-app-config',
-  imports: [FormsModule, AgoPipe, DayTimePipe, Icon, Dialog],
+  imports: [Dialog, AppConfigForm, AppConfigSummary],
   styleUrl: './app-config.scss',
   template: `
     <div class="page">
@@ -34,178 +33,10 @@ import { compareVersions, Draft, draftOf, problems } from './app-config-draft';
 
       @if (draft(); as d) {
         <div class="layout">
-          <form class="card flush" (ngSubmit)="askSave()">
-            <div class="card-header">
-              <div class="card-title">
-                <h2>Réglages</h2>
-                @if (updatedAt()) {
-                  <span class="muted"
-                    >Modifiés le {{ updatedAt()! | dayTime }} ({{ updatedAt()! | ago }})</span
-                  >
-                }
-              </div>
-            </div>
-            <div class="card-body">
-              <div class="toggle" [class.on]="d.maintenance">
-                <span>
-                  <strong>Mode maintenance</strong>
-                  <span class="hint"
-                    >L’app affiche le message ci-dessous à la place de ses écrans, pour tout le
-                    monde.</span
-                  >
-                </span>
-                <button
-                  type="button"
-                  class="switch"
-                  role="switch"
-                  [attr.aria-checked]="d.maintenance"
-                  aria-label="Mode maintenance"
-                  [disabled]="!canEdit()"
-                  (click)="set('maintenance', !d.maintenance)"
-                >
-                  <span></span>
-                </button>
-              </div>
-              <label class="field">
-                Message de maintenance
-                <textarea
-                  name="maintenanceMessage"
-                  rows="3"
-                  maxlength="300"
-                  [disabled]="!canEdit()"
-                  [ngModel]="d.maintenanceMessage"
-                  (ngModelChange)="set('maintenanceMessage', $event)"
-                  placeholder="Nous améliorons le service. Retour vers 14 h."
-                ></textarea>
-                <span class="counter"
-                  >{{ d.maintenanceMessage.length }}/300 · vide : message par défaut</span
-                >
-              </label>
+          <app-config-form [draft]="d" [updatedAt]="updatedAt()" [canEdit]="canEdit()" [problems]="problems()"
+            [dirty]="dirty()" [busy]="busy()" (changed)="patch($event)" (resetRequested)="reset()" (submitted)="askSave()" />
 
-              <div class="row">
-                <label class="field">
-                  Version minimale
-                  <input
-                    name="minVersion"
-                    required
-                    maxlength="20"
-                    [disabled]="!canEdit()"
-                    [ngModel]="d.minVersion"
-                    (ngModelChange)="set('minVersion', $event)"
-                    placeholder="1.0.0"
-                  />
-                  <span class="hint">En dessous, la mise à jour est imposée.</span>
-                </label>
-                <label class="field">
-                  Dernière version
-                  <input
-                    name="latestVersion"
-                    maxlength="20"
-                    [disabled]="!canEdit()"
-                    [ngModel]="d.latestVersion"
-                    (ngModelChange)="set('latestVersion', $event)"
-                    placeholder="1.2.0"
-                  />
-                  <span class="hint">En dessous, elle est seulement proposée.</span>
-                </label>
-              </div>
-
-              <label class="field">
-                Lien Play Store
-                <input
-                  name="androidStoreUrl"
-                  type="url"
-                  maxlength="300"
-                  [disabled]="!canEdit()"
-                  [ngModel]="d.androidStoreUrl"
-                  (ngModelChange)="set('androidStoreUrl', $event)"
-                  placeholder="https://play.google.com/store/apps/details?id=…"
-                />
-              </label>
-              <label class="field">
-                Lien App Store
-                <input
-                  name="iosStoreUrl"
-                  type="url"
-                  maxlength="300"
-                  [disabled]="!canEdit()"
-                  [ngModel]="d.iosStoreUrl"
-                  (ngModelChange)="set('iosStoreUrl', $event)"
-                  placeholder="https://apps.apple.com/app/id…"
-                />
-                <span class="hint"
-                  >Sans lien, l’écran de mise à jour n’a pas de bouton pour ouvrir la
-                  boutique.</span
-                >
-              </label>
-
-              @for (p of problems(); track p) {
-                <div class="notice terra small">{{ p }}</div>
-              }
-            </div>
-            @if (canEdit()) {
-              <div class="card-footer" style="justify-content: flex-end; gap: 8px">
-                <button
-                  type="button"
-                  class="btn light"
-                  [disabled]="!dirty() || busy()"
-                  (click)="reset()"
-                >
-                  Annuler
-                </button>
-                <button
-                  type="submit"
-                  class="btn green"
-                  [disabled]="!dirty() || problems().length > 0 || busy()"
-                >
-                  <app-icon name="check" [size]="16" /> Enregistrer
-                </button>
-              </div>
-            }
-          </form>
-
-          <div style="display: flex; flex-direction: column; gap: 24px">
-            <section class="card flush">
-              <div class="card-header">
-                <div class="card-title">
-                  <h3>Ce que voient les utilisateurs</h3>
-                  <span class="muted">Avec ces réglages</span>
-                </div>
-              </div>
-              <div class="card-body">
-                <ul class="effects">
-                  @for (e of effects(); track e) {
-                    <li>{{ e }}</li>
-                  }
-                </ul>
-              </div>
-            </section>
-
-            @if (canEdit()) {
-              <section class="card flush">
-                <div class="card-header">
-                  <div class="card-title">
-                    <h3>Dernières modifications</h3>
-                    <span class="muted">Au journal</span>
-                  </div>
-                </div>
-                <div class="card-body">
-                  @for (h of history(); track h.id) {
-                    <div class="entry">
-                      <p>{{ h.note }}</p>
-                      <span class="small muted"
-                        >{{ h.staffName || 'Équipe' }} · {{ h.createdAt | dayTime }} ({{
-                          h.createdAt | ago
-                        }})</span
-                      >
-                    </div>
-                  } @empty {
-                    <p class="muted" style="margin: 0">Aucune modification pour l’instant.</p>
-                  }
-                </div>
-              </section>
-            }
-          </div>
+          <app-config-summary [effects]="effects()" [history]="history()" [showHistory]="canEdit()" />
         </div>
       } @else if (!error()) {
         <p class="muted">Chargement…</p>
@@ -304,9 +135,10 @@ export class AppConfigPage {
     this.load();
   }
 
-  protected set<K extends keyof Draft>(key: K, value: Draft[K]): void {
+  /** Saisie dans le formulaire : le brouillon reçoit les champs modifiés. */
+  protected patch(changes: Partial<Draft>): void {
     const d = this.draft();
-    if (d) this.draft.set({ ...d, [key]: value });
+    if (d) this.draft.set({ ...d, ...changes });
     this.saved.set(null);
   }
 
