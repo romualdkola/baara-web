@@ -29,8 +29,8 @@ const PER_GROUP = 5;
   imports: [Icon],
   styleUrl: './command-palette.scss',
   template: `
-    <div class="dialog-backdrop palette-backdrop" (click)="closed.emit()">
-      <div class="palette" role="dialog" aria-modal="true" aria-label="Accès rapide" (click)="$event.stopPropagation()">
+    <div class="dialog-backdrop palette-backdrop" tabindex="-1" (click)="backdrop($event)" (keydown.escape)="closed.emit()">
+      <div class="palette" role="dialog" aria-modal="true" aria-label="Accès rapide">
         <div class="palette-input">
           <app-icon name="search" [size]="19" />
           <input #field type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" autocomplete="off"
@@ -144,10 +144,12 @@ export class CommandPalette {
       event.preventDefault();
       const hit = this.hits()[this.active()];
       if (hit) this.go(hit);
-    } else if (event.key === 'Escape') {
-      event.preventDefault();
-      this.closed.emit();
     }
+  }
+
+  /** Un clic sur le fond ferme la palette ; un clic dans la palette atteint l'un de ses enfants. */
+  protected backdrop(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.closed.emit();
   }
 
   protected go(hit: Hit): void {

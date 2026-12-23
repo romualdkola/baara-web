@@ -6,6 +6,7 @@ import { errorMessage } from '../../core/auth';
 import { Audience, AudienceCounts, BroadcastCategory, BroadcastRow, JournalEntry } from '../../core/models';
 import { BrandSymbol } from '../../shared/brand';
 import { AgoPipe, DayTimePipe } from '../../shared/format';
+import { Dialog } from '../../shared/dialog';
 import { Icon } from '../../shared/icon';
 
 const AUDIENCES: { value: Audience; label: string; hint: string; icon: string; count: keyof AudienceCounts['reachable'] }[] = [
@@ -27,7 +28,7 @@ export function readRate(b: Pick<BroadcastRow, 'reads' | 'recipients'>): number 
  */
 @Component({
   selector: 'app-notifications',
-  imports: [BrandSymbol, FormsModule, AgoPipe, DayTimePipe, Icon],
+  imports: [BrandSymbol, FormsModule, AgoPipe, DayTimePipe, Icon, Dialog],
   styles: `
     .layout {
       display: grid;
@@ -257,26 +258,17 @@ export function readRate(b: Pick<BroadcastRow, 'reads' | 'recipients'>): number 
       </div>
 
       @if (confirming()) {
-        <div class="dialog-backdrop" (click)="confirming.set(false)">
-          <div class="dialog" role="dialog" aria-modal="true" aria-label="Confirmer l’envoi" (click)="$event.stopPropagation()">
-            <div class="dialog-header">
-              <h2>Envoyer à {{ recipients() }} compte{{ (recipients() ?? 0) > 1 ? 's' : '' }} ?</h2>
-              <button type="button" class="btn icon small ghost" aria-label="Fermer" (click)="confirming.set(false)">
-                <app-icon name="close" [size]="18" />
-              </button>
-            </div>
-            <div class="dialog-body">
-              <div class="notice">
-                « {{ title.trim() }} » part tout de suite vers {{ audienceLabel() }}. Une notification envoyée ne peut pas être
-                retirée des téléphones.
-              </div>
-            </div>
-            <div class="dialog-footer">
-              <button type="button" class="btn light" [disabled]="busy()" (click)="confirming.set(false)">Annuler</button>
-              <button type="button" class="btn green" [disabled]="busy()" (click)="send()">Envoyer</button>
-            </div>
+        <app-dialog [heading]="'Envoyer à ' + recipients() + ' compte' + ((recipients() ?? 0) > 1 ? 's' : '') + ' ?'"
+          (closed)="confirming.set(false)">
+          <div class="notice">
+            « {{ title.trim() }} » part tout de suite vers {{ audienceLabel() }}. Une notification envoyée ne peut pas être
+            retirée des téléphones.
           </div>
-        </div>
+          <ng-container dialogFooter>
+            <button type="button" class="btn light" autofocus [disabled]="busy()" (click)="confirming.set(false)">Annuler</button>
+            <button type="button" class="btn green" [disabled]="busy()" (click)="send()">Envoyer</button>
+          </ng-container>
+        </app-dialog>
       }
     </div>
   `,

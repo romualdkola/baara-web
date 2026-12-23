@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
 import { TradeRow } from '../../core/models';
+import { Dialog } from '../../shared/dialog';
 import { Icon } from '../../shared/icon';
 import { ToolbarActions } from '../../shared/toolbar';
 
@@ -13,7 +14,7 @@ import { ToolbarActions } from '../../shared/toolbar';
  */
 @Component({
   selector: 'app-trades',
-  imports: [FormsModule, Icon, ToolbarActions],
+  imports: [FormsModule, Icon, Dialog, ToolbarActions],
   styleUrl: './trades.scss',
   template: `
     <div class="page">
@@ -58,42 +59,32 @@ import { ToolbarActions } from '../../shared/toolbar';
       }
 
       @if (merging(); as m) {
-        <div class="dialog-backdrop" (click)="merging.set(null)">
-          <div class="dialog" role="dialog" aria-modal="true" aria-label="Fusionner un métier" (click)="$event.stopPropagation()">
-            <div class="dialog-header">
-              <h2>Fusionner « {{ m.label }} »</h2>
-              <button type="button" class="btn icon small ghost" aria-label="Fermer" (click)="merging.set(null)">
-                <app-icon name="close" [size]="18" />
-              </button>
-            </div>
-            <div class="dialog-body">
-              <p class="muted" style="margin: 0">
-                Pour un métier en double. Ses {{ m.requestCount }} demande{{ m.requestCount > 1 ? 's' : '' }} et
-                {{ m.providerCount }} prestataire{{ m.providerCount > 1 ? 's' : '' }} passent dans le métier choisi,
-                puis « {{ m.label }} » est supprimé.
-              </p>
-              <label class="field">Fusionner dans
-                <select [(ngModel)]="mergeInto" name="into">
-                  <option [ngValue]="null" disabled>Choisir un métier</option>
-                  @for (g of groups(); track g.family) {
-                    <optgroup [label]="g.family">
-                      @for (t of g.trades; track t.id) {
-                        @if (t.id !== m.id) {
-                          <option [ngValue]="t.id">{{ t.label }}{{ t.active ? '' : ' (masqué)' }}</option>
-                        }
-                      }
-                    </optgroup>
+        <app-dialog [heading]="'Fusionner « ' + m.label + ' »'" (closed)="merging.set(null)">
+          <p class="muted" style="margin: 0">
+            Pour un métier en double. Ses {{ m.requestCount }} demande{{ m.requestCount > 1 ? 's' : '' }} et
+            {{ m.providerCount }} prestataire{{ m.providerCount > 1 ? 's' : '' }} passent dans le métier choisi,
+            puis « {{ m.label }} » est supprimé.
+          </p>
+          <label class="field">Fusionner dans
+            <select autofocus [(ngModel)]="mergeInto" name="into">
+              <option [ngValue]="null" disabled>Choisir un métier</option>
+              @for (g of groups(); track g.family) {
+                <optgroup [label]="g.family">
+                  @for (t of g.trades; track t.id) {
+                    @if (t.id !== m.id) {
+                      <option [ngValue]="t.id">{{ t.label }}{{ t.active ? '' : ' (masqué)' }}</option>
+                    }
                   }
-                </select>
-              </label>
-              <div class="notice">Irréversible : le métier fusionné disparaît du catalogue et de l’app.</div>
-            </div>
-            <div class="dialog-footer">
-              <button type="button" class="btn light" [disabled]="busy()" (click)="merging.set(null)">Annuler</button>
-              <button type="button" class="btn terra" [disabled]="busy() || mergeInto === null" (click)="merge(m)">Fusionner</button>
-            </div>
-          </div>
-        </div>
+                </optgroup>
+              }
+            </select>
+          </label>
+          <div class="notice">Irréversible : le métier fusionné disparaît du catalogue et de l’app.</div>
+          <ng-container dialogFooter>
+            <button type="button" class="btn light" [disabled]="busy()" (click)="merging.set(null)">Annuler</button>
+            <button type="button" class="btn terra" [disabled]="busy() || mergeInto === null" (click)="merge(m)">Fusionner</button>
+          </ng-container>
+        </app-dialog>
       }
 
       @if (pending().length) {

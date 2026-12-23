@@ -4,6 +4,7 @@ import { AdminApi } from '../core/admin-api';
 import { AuthService, errorMessage } from '../core/auth';
 import { AppAccountStatus } from '../core/models';
 import { ReasonDialog } from './reason-dialog';
+import { Dialog } from './dialog';
 import { Icon } from './icon';
 
 /**
@@ -12,7 +13,7 @@ import { Icon } from './icon';
  */
 @Component({
   selector: 'app-account-actions',
-  imports: [ReasonDialog, Icon],
+  imports: [ReasonDialog, Dialog, Icon],
   styles: `
     :host {
       display: flex;
@@ -87,48 +88,28 @@ import { Icon } from './icon';
           (cancelled)="mode.set(null)" (confirmed)="run('suspend', $event)" />
       }
       @case ('password') {
-        <div class="dialog-backdrop" (click)="mode.set(null)">
-          <div class="dialog" role="dialog" aria-modal="true" aria-label="Réinitialiser le mot de passe" (click)="$event.stopPropagation()">
-            <div class="dialog-header">
-              <h2>Réinitialiser le mot de passe</h2>
-              <button type="button" class="btn icon small ghost" aria-label="Fermer" (click)="mode.set(null)">
-                <app-icon name="close" [size]="18" />
-              </button>
-            </div>
-            <div class="dialog-body">
-              <div class="notice">
-                {{ subject() }} sera déconnecté de tous ses appareils et recevra un mot de passe provisoire, à changer
-                à la connexion. À réserver aux personnes qui n’ont pas accès à leur e-mail.
-              </div>
-            </div>
-            <div class="dialog-footer">
-              <button type="button" class="btn light" [disabled]="busy()" (click)="mode.set(null)">Annuler</button>
-              <button type="button" class="btn terra" [disabled]="busy()" (click)="resetPassword()">Réinitialiser</button>
-            </div>
+        <app-dialog heading="Réinitialiser le mot de passe" (closed)="mode.set(null)">
+          <div class="notice">
+            {{ subject() }} sera déconnecté de tous ses appareils et recevra un mot de passe provisoire, à changer
+            à la connexion. À réserver aux personnes qui n’ont pas accès à leur e-mail.
           </div>
-        </div>
+          <ng-container dialogFooter>
+            <button type="button" class="btn light" autofocus [disabled]="busy()" (click)="mode.set(null)">Annuler</button>
+            <button type="button" class="btn terra" [disabled]="busy()" (click)="resetPassword()">Réinitialiser</button>
+          </ng-container>
+        </app-dialog>
       }
       @case ('signout') {
-        <div class="dialog-backdrop" (click)="mode.set(null)">
-          <div class="dialog" role="dialog" aria-modal="true" aria-label="Déconnecter partout" (click)="$event.stopPropagation()">
-            <div class="dialog-header">
-              <h2>Déconnecter de tous les appareils</h2>
-              <button type="button" class="btn icon small ghost" aria-label="Fermer" (click)="mode.set(null)">
-                <app-icon name="close" [size]="18" />
-              </button>
-            </div>
-            <div class="dialog-body">
-              <div class="notice">
-                {{ subject() }} devra se reconnecter sur chaque téléphone. Le compte reste actif : utile après un téléphone
-                perdu ou volé, ou un compte prêté. Les connexions ouvertes se ferment dans les minutes qui suivent.
-              </div>
-            </div>
-            <div class="dialog-footer">
-              <button type="button" class="btn light" [disabled]="busy()" (click)="mode.set(null)">Annuler</button>
-              <button type="button" class="btn terra" [disabled]="busy()" (click)="signOut()">Déconnecter</button>
-            </div>
+        <app-dialog heading="Déconnecter de tous les appareils" (closed)="mode.set(null)">
+          <div class="notice">
+            {{ subject() }} devra se reconnecter sur chaque téléphone. Le compte reste actif : utile après un téléphone
+            perdu ou volé, ou un compte prêté. Les connexions ouvertes se ferment dans les minutes qui suivent.
           </div>
-        </div>
+          <ng-container dialogFooter>
+            <button type="button" class="btn light" autofocus [disabled]="busy()" (click)="mode.set(null)">Annuler</button>
+            <button type="button" class="btn terra" [disabled]="busy()" (click)="signOut()">Déconnecter</button>
+          </ng-container>
+        </app-dialog>
       }
       @case ('reactivate') {
         <app-reason-dialog title="Réactiver le compte" message="Le compte retrouve l’accès à l’app."

@@ -181,6 +181,8 @@ const REFRESH_MS = 60_000;
                   <a class="dropdown-link" routerLink="/team" role="menuitem" (click)="menu.set(null)">
                     <app-icon name="team" [size]="17" /> Équipe Bolodem
                   </a>
+                  <!-- Un clic dans la rangée, bouton ou non, ne ferme pas le menu ; au clavier, les boutons suffisent -->
+                  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
                   <div class="theme-row" role="group" aria-label="Thème" (click)="$event.stopPropagation()">
                     <span class="small muted">Thème</span>
                     <div class="tabs">
@@ -317,6 +319,8 @@ export class Shell implements OnInit {
   protected shortcutKey(event: KeyboardEvent): void {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
+      // Une fenêtre modale rend le reste de la page inerte : la palette s'ouvrirait dessous, sans pouvoir être utilisée
+      if (document.querySelector('dialog[open]')) return;
       if (this.palette()) this.palette.set(false);
       else this.openPalette();
     }

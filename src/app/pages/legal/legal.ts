@@ -5,6 +5,7 @@ import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
 import { AdminLegalDocument, LegalDraft, LegalKind } from '../../core/models';
 import { AgoPipe, DayTimePipe } from '../../shared/format';
+import { Dialog } from '../../shared/dialog';
 import { Icon } from '../../shared/icon';
 
 export const KINDS: { kind: LegalKind; label: string }[] = [
@@ -30,7 +31,7 @@ export function draftProblems(d: LegalDraft): string[] {
  */
 @Component({
   selector: 'app-legal',
-  imports: [FormsModule, AgoPipe, DayTimePipe, Icon],
+  imports: [FormsModule, AgoPipe, DayTimePipe, Icon, Dialog],
   styles: `
     .kinds {
       display: grid;
@@ -84,8 +85,10 @@ export function draftProblems(d: LegalDraft): string[] {
       font-size: 12px;
       color: var(--muted);
     }
-    .dialog.wide {
-      width: min(860px, calc(100vw - 32px));
+    .draft-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
     @media (max-width: 1000px) {
       .kinds {
@@ -163,105 +166,66 @@ export function draftProblems(d: LegalDraft): string[] {
       }
 
       @if (reading(); as r) {
-        <div class="dialog-backdrop" (click)="reading.set(null)">
-          <div
-            class="dialog wide"
-            role="dialog"
-            aria-modal="true"
-            [attr.aria-label]="r.document.title"
-            (click)="$event.stopPropagation()"
-          >
-            <div class="dialog-header">
-              <h2>{{ r.document.title }} · v{{ r.document.version }}</h2>
-              <button
-                type="button"
-                class="btn icon small ghost"
-                aria-label="Fermer"
-                (click)="reading.set(null)"
-              >
-                <app-icon name="close" [size]="18" />
-              </button>
-            </div>
-            <div class="dialog-body">
-              <pre class="reader">{{ r.document.content }}</pre>
-            </div>
-          </div>
-        </div>
+        <app-dialog [heading]="r.document.title + ' · v' + r.document.version" [wide]="true" (closed)="reading.set(null)">
+          <pre class="reader" tabindex="0">{{ r.document.content }}</pre>
+        </app-dialog>
       }
 
       @if (draft(); as d) {
-        <div class="dialog-backdrop">
-          <form
-            class="dialog wide"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Nouvelle version"
-            (ngSubmit)="publish()"
-          >
-            <div class="dialog-header">
-              <h2>{{ labelOf(d.kind) }} : version {{ nextVersion(d.kind) }}</h2>
-              <button
-                type="button"
-                class="btn icon small ghost"
-                aria-label="Fermer"
-                [disabled]="busy()"
-                (click)="draft.set(null)"
-              >
-                <app-icon name="close" [size]="18" />
-              </button>
-            </div>
-            <div class="dialog-body" style="display: flex; flex-direction: column; gap: 12px">
-              <label class="field">
-                Titre
-                <input
-                  name="title"
-                  maxlength="160"
-                  required
-                  [ngModel]="d.title"
-                  (ngModelChange)="set('title', $event)"
-                />
-              </label>
-              <label class="field">
-                Ce qui change (montré aux utilisateurs)
-                <textarea
-                  name="summary"
-                  rows="2"
-                  maxlength="500"
-                  [ngModel]="d.summary"
-                  (ngModelChange)="set('summary', $event)"
-                  placeholder="Nouvelles règles d’annulation d’une mission."
-                ></textarea>
-                <span class="counter">{{ d.summary.length }}/500</span>
-              </label>
-              <label class="field">
-                Texte complet
-                <textarea
-                  class="content"
-                  name="content"
-                  required
-                  [ngModel]="d.content"
-                  (ngModelChange)="set('content', $event)"
-                ></textarea>
-              </label>
-              @for (p of problems(); track p) {
-                <div class="notice terra small">{{ p }}</div>
-              }
-              <div class="notice">
-                Publiée, cette version est en vigueur tout de suite : l’app demandera à chaque
-                utilisateur de l’accepter avant de continuer. Une version publiée ne peut plus être
-                modifiée.
-              </div>
-            </div>
-            <div class="dialog-footer">
-              <button type="button" class="btn light" [disabled]="busy()" (click)="draft.set(null)">
-                Annuler
-              </button>
-              <button type="submit" class="btn green" [disabled]="problems().length > 0 || busy()">
-                <app-icon name="check" [size]="16" /> Publier la version {{ nextVersion(d.kind) }}
-              </button>
+        <app-dialog [heading]="labelOf(d.kind) + ' : version ' + nextVersion(d.kind)" [wide]="true" [persistent]="true"
+          [closeDisabled]="busy()" (closed)="draft.set(null)">
+          <form id="legal-draft" class="draft-form" (ngSubmit)="publish()">
+            <label class="field">
+              Titre
+              <input
+                autofocus
+                name="title"
+                maxlength="160"
+                required
+                [ngModel]="d.title"
+                (ngModelChange)="set('title', $event)"
+              />
+            </label>
+            <label class="field">
+              Ce qui change (montré aux utilisateurs)
+              <textarea
+                name="summary"
+                rows="2"
+                maxlength="500"
+                [ngModel]="d.summary"
+                (ngModelChange)="set('summary', $event)"
+                placeholder="Nouvelles règles d’annulation d’une mission."
+              ></textarea>
+              <span class="counter">{{ d.summary.length }}/500</span>
+            </label>
+            <label class="field">
+              Texte complet
+              <textarea
+                class="content"
+                name="content"
+                required
+                [ngModel]="d.content"
+                (ngModelChange)="set('content', $event)"
+              ></textarea>
+            </label>
+            @for (p of problems(); track p) {
+              <div class="notice terra small">{{ p }}</div>
+            }
+            <div class="notice">
+              Publiée, cette version est en vigueur tout de suite : l’app demandera à chaque
+              utilisateur de l’accepter avant de continuer. Une version publiée ne peut plus être
+              modifiée.
             </div>
           </form>
-        </div>
+          <ng-container dialogFooter>
+            <button type="button" class="btn light" [disabled]="busy()" (click)="draft.set(null)">
+              Annuler
+            </button>
+            <button type="submit" form="legal-draft" class="btn green" [disabled]="problems().length > 0 || busy()">
+              <app-icon name="check" [size]="16" /> Publier la version {{ nextVersion(d.kind) }}
+            </button>
+          </ng-container>
+        </app-dialog>
       }
     </div>
   `,
