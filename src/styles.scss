@@ -872,6 +872,36 @@ code.secret {
 .dialog-footer:empty {
   display: none;
 }
+/* Lien d'évitement : premier arrêt de tabulation, visible seulement quand il a le focus */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 400;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--body);
+  font-weight: 600;
+  cursor: pointer;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+/* Moins de mouvement : pour qui l'a demandé à son système, ni animation ni transition, dans tous les écrans */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 @keyframes fade {
   from {
     opacity: 0;

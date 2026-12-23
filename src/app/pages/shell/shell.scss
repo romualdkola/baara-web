@@ -518,6 +518,10 @@ kbd {
   color: var(--terra-dark);
 }
 
+/* Le contenu reçoit le focus par ce lien, sans être un arrêt de tabulation : pas de contour autour de la page */
+.content:focus {
+  outline: none;
+}
 .content {
   flex: 1;
   min-width: 0;

@@ -6,6 +6,7 @@ import { AuthService, errorMessage } from '../../core/auth';
 import { TradeRow } from '../../core/models';
 import { Dialog } from '../../shared/dialog';
 import { Icon } from '../../shared/icon';
+import { scrollToTop } from '../../shared/motion';
 import { ToolbarActions } from '../../shared/toolbar';
 
 /**
@@ -287,6 +288,6 @@ export class TradesPage {
   /** Le bouton reste visible au défilement : à l'ouverture, on remonte au formulaire, en haut de la page. */
   protected toggleForm(): void {
     this.adding.set(!this.adding());
-    if (this.adding()) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (this.adding()) scrollToTop();
   }
 }

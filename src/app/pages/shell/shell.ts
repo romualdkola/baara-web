@@ -36,6 +36,7 @@ const REFRESH_MS = 60_000;
   imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, InitialsPipe, Icon, CommandPalette, BrandSymbol, BrandWordmark],
   styleUrl: './shell.scss',
   template: `
+    <button type="button" class="skip-link" (click)="content.focus()">Aller au contenu</button>
     <div class="layout" [class.mini]="mini()" [class.drawer-open]="drawer()">
       <aside class="aside" aria-label="Menu">
         <div class="aside-head">
@@ -220,7 +221,7 @@ const REFRESH_MS = 60_000;
           <div class="toolbar-actions"><ng-container [ngTemplateOutlet]="toolbar.actions()" /></div>
         </div>
 
-        <main class="content">
+        <main #content class="content" tabindex="-1">
           <router-outlet />
         </main>
 

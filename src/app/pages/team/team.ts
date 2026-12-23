@@ -8,6 +8,7 @@ import { AgoPipe, InitialsPipe } from '../../shared/format';
 import { BadgePipe, ROLE_RIGHTS, ROLES } from '../../shared/labels';
 import { COPY_FAILED, copyText } from '../../shared/clipboard';
 import { Icon } from '../../shared/icon';
+import { scrollToTop } from '../../shared/motion';
 import { ToolbarActions } from '../../shared/toolbar';
 
 /**
@@ -293,6 +294,6 @@ export class TeamPage {
   /** Le bouton reste visible au défilement : à l'ouverture, on remonte au formulaire, en haut de la page. */
   protected toggleForm(): void {
     this.inviting.set(!this.inviting());
-    if (this.inviting()) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (this.inviting()) scrollToTop();
   }
 }
