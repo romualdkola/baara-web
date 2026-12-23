@@ -12,6 +12,20 @@ export function previewUssd(template: string, receiver: string | null): string {
   return template.replaceAll('{receiver}', receiver || '________').replaceAll('{amount}', String(SAMPLE_AMOUNT));
 }
 
+const blank = (value: string | null | undefined) => (value ?? '').trim();
+
+/**
+ * Vrai quand l'enregistrement change la destination de l'argent : autre numéro, autre code à composer, ou opérateur
+ * rouvert. L'API exige alors un code de double authentification du moment ; fermer un opérateur n'en demande pas.
+ */
+export function redirectsMoney(saved: PaymentOperator, draft: PaymentOperator): boolean {
+  return (
+    blank(saved.receiverNumber) !== blank(draft.receiverNumber) ||
+    blank(saved.ussdTemplate) !== blank(draft.ussdTemplate) ||
+    (draft.enabled && !saved.enabled)
+  );
+}
+
 /** Comptes Mobile Money qui reçoivent l'argent. Seul le super admin les modifie ; chaque changement va au journal. */
 @Component({
   selector: 'app-payment-operators',
@@ -34,6 +48,12 @@ export function previewUssd(template: string, receiver: string | null): string {
     .operator-form .check,
     .operator-form .btn {
       margin-bottom: 8px;
+    }
+    .operator-form .field.code {
+      flex: 0 1 220px;
+    }
+    .change {
+      margin: -12px 0 22px;
     }
   `,
   template: `
@@ -69,8 +89,27 @@ export function previewUssd(template: string, receiver: string | null): string {
                 <input type="checkbox" [name]="o.code + '-enabled'" [(ngModel)]="o.enabled" />
                 Proposé dans l’app
               </label>
-              <button type="button" class="btn green small" [disabled]="busy()" (click)="save(o)">Enregistrer</button>
+              @if (needsCode(o)) {
+                <label class="field code"
+                  >Code de votre appli d’authentification
+                  <input
+                    [name]="o.code + '-totp'"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    [ngModel]="codes()[o.code] ?? ''"
+                    (ngModelChange)="setCode(o.code, $event)"
+                  />
+                </label>
+              }
+              <button type="button" class="btn green small" [disabled]="busy() || !ready(o)" (click)="save(o)">Enregistrer</button>
             </div>
+            @if (needsCode(o)) {
+              <p class="small muted change">
+                Vous changez où va l’argent des artisans ({{ before(o) }} → {{ o.receiverNumber || 'aucun numéro' }}). Vérifiez
+                chaque chiffre, puis saisissez un code du moment.
+              </p>
+            }
           }
         }
       </div>
@@ -83,6 +122,10 @@ export class PaymentOperators {
 
   protected readonly canEdit = computed(() => this.auth.can('admin'));
   protected readonly drafts = signal<PaymentOperator[]>([]);
+  /** Opérateurs tels qu'enregistrés, pour savoir ce que la saisie en cours change. */
+  private readonly savedOperators = signal<PaymentOperator[]>([]);
+  /** Codes de double authentification saisis, par opérateur ; jamais gardés après l'envoi. */
+  protected readonly codes = signal<Record<string, string>>({});
   /** État enregistré, et non la case en cours de modification. */
   protected readonly open = signal(new Set<string>());
   protected readonly busy = signal(false);
@@ -94,14 +137,35 @@ export class PaymentOperators {
     void this.run(async () => this.show(await this.api.paymentOperators()));
   }
 
+  protected needsCode(o: PaymentOperator): boolean {
+    const saved = this.savedOperators().find((s) => s.code === o.code);
+    return saved !== undefined && redirectsMoney(saved, o);
+  }
+
+  protected ready(o: PaymentOperator): boolean {
+    return !this.needsCode(o) || /^\d{6}$/.test(this.codes()[o.code] ?? '');
+  }
+
+  protected before(o: PaymentOperator): string {
+    return this.savedOperators().find((s) => s.code === o.code)?.receiverNumber || 'aucun numéro';
+  }
+
+  protected setCode(operator: string, code: string): void {
+    this.codes.update((codes) => ({ ...codes, [operator]: code.trim() }));
+  }
+
   protected save(o: PaymentOperator): Promise<void> {
     return this.run(async () => {
       const receiverNumber = o.receiverNumber?.trim();
+      const totpCode = this.needsCode(o) ? this.codes()[o.code] : undefined;
+      // Un code ne sert qu'une fois : il est effacé de l'écran, que l'enregistrement réussisse ou non
+      this.setCode(o.code, '');
       this.show(
         await this.api.updatePaymentOperator(o.code, {
           ...(receiverNumber ? { receiverNumber } : {}),
           ussdTemplate: o.ussdTemplate.trim(),
           enabled: o.enabled,
+          ...(totpCode ? { totpCode } : {}),
         }),
       );
       this.saved.set(`${o.label} enregistré. Faites un essai avec ce code avant de l’annoncer.`);
@@ -109,6 +173,7 @@ export class PaymentOperators {
   }
 
   private show(operators: PaymentOperator[]): void {
+    this.savedOperators.set(operators);
     this.drafts.set(operators.map((o) => ({ ...o })));
     this.open.set(new Set(operators.filter((o) => o.enabled).map((o) => o.code)));
   }
@@ -121,6 +186,8 @@ export class PaymentOperators {
       await action();
     } catch (e) {
       this.error.set(errorMessage(e));
+      // L'opérateur a pu être modifié ailleurs : on relit l'état enregistré, pour que le champ du code apparaisse s'il le faut
+      this.savedOperators.set(await this.api.paymentOperators().catch(() => this.savedOperators()));
     } finally {
       this.busy.set(false);
     }

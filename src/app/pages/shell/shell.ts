@@ -6,6 +6,7 @@ import { filter } from 'rxjs';
 
 import { AdminApi } from '../../core/admin-api';
 import { AuthService } from '../../core/auth';
+import { IdleWatch } from '../../core/idle';
 import { LiveService } from '../../core/live';
 import { BrandSymbol, BrandWordmark } from '../../shared/brand';
 import { InitialsPipe } from '../../shared/format';
@@ -237,6 +238,7 @@ export class Shell implements OnInit {
   protected readonly auth = inject(AuthService);
   private readonly api = inject(AdminApi);
   protected readonly live = inject(LiveService);
+  private readonly idle = inject(IdleWatch);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -275,6 +277,7 @@ export class Shell implements OnInit {
 
   ngOnInit(): void {
     this.live.start().catch(() => undefined); // sans temps réel, les compteurs restent relus chaque minute
+    this.idle.start(() => void this.auth.logout());
     this.refresh();
     // Les compteurs (dossiers à vérifier, signalements ouverts) suivent les décisions prises d'un écran à l'autre
     this.router.events
@@ -296,6 +299,7 @@ export class Shell implements OnInit {
     document.addEventListener('visibilitychange', onVisible);
     this.destroyRef.onDestroy(() => {
       this.live.stop();
+      this.idle.stop();
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     });
