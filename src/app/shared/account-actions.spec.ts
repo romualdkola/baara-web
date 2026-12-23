@@ -81,6 +81,17 @@ describe('Actions sur un compte : mot de passe provisoire', () => {
     expect(page.querySelector('[role="alert"]')!.textContent).toBe(COPY_FAILED);
   });
 
+  it('présente l’échec de copie comme une erreur, dans l’encart du mot de passe', async () => {
+    clipboard(() => Promise.reject(new DOMException('refusé', 'NotAllowedError')));
+    const { page, click } = await setup();
+
+    await click('Copier');
+
+    const alert = page.querySelector('.secret-box [role="alert"]')!;
+    expect(alert.classList.contains('notice')).toBe(true);
+    expect(alert.classList.contains('terra')).toBe(true);
+  });
+
   it('retire le message d’échec dès qu’une nouvelle copie réussit', async () => {
     const writeText = vi.fn().mockRejectedValueOnce(new DOMException('refusé', 'NotAllowedError')).mockResolvedValue(undefined);
     clipboard(writeText);

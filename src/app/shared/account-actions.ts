@@ -67,7 +67,7 @@ import { Icon } from './icon';
             <button type="button" class="btn small green" (click)="secret.set(null)">J’ai transmis le mot de passe</button>
           </div>
           @if (copyState() === 'failed') {
-            <strong role="alert">{{ copyFailed }}</strong>
+            <div class="notice terra small" role="alert">{{ copyFailed }}</div>
           }
         </div>
       </div>
