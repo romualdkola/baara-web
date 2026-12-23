@@ -810,19 +810,7 @@ code.secret {
   letter-spacing: 1px;
 }
 
-/* Fond de la palette d'accès rapide */
-.dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(34, 21, 14, 0.45);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 8vh 16px 16px;
-  z-index: 200;
-  animation: fade 0.15s ease-out;
-}
-/* Fenêtre modale : <dialog> ouvert par showModal(), voir shared/dialog.ts */
+/* Fenêtre modale : <dialog> ouvert par showModal(), voir shared/dialog.ts et shared/modal.ts */
 .dialog {
   background: var(--surface);
   color: inherit;

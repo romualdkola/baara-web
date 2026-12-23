@@ -1,17 +1,25 @@
-.palette-backdrop {
-  padding-top: 12vh;
-  z-index: 300;
-}
+/* <dialog> ouvert par showModal() (directive appModal) : le navigateur le place au-dessus de tout le reste */
 .palette {
-  width: min(620px, 100%);
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 0;
+  width: min(620px, calc(100% - 32px));
+  max-width: none;
   max-height: 70vh;
   background: var(--surface);
+  color: inherit;
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
-  display: flex;
   flex-direction: column;
   overflow: hidden;
   animation: rise 0.15s ease-out;
+}
+.palette[open] {
+  display: flex;
+}
+.palette::backdrop {
+  background: rgba(34, 21, 14, 0.45);
+  animation: fade 0.15s ease-out;
 }
 .palette-input {
   display: flex;
@@ -143,10 +151,9 @@ kbd {
   flex: 1;
 }
 @media (max-width: 600px) {
-  .palette-backdrop {
-    padding: 12px;
-  }
   .palette {
+    margin-top: 12px;
+    width: calc(100% - 24px);
     max-height: calc(100vh - 24px);
   }
   .palette-input kbd,

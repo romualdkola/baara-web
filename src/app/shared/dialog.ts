@@ -1,12 +1,13 @@
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, input, output, viewChild } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 import { Icon } from './icon';
+import { Modal } from './modal';
 
 let dialogCount = 0;
 
 /**
- * Fenêtre modale du back-office, bâtie sur <dialog> ouvert par showModal() : le navigateur garde le focus dedans,
- * rend le reste de la page inerte et ferme sur Échap. À la fermeture, le focus revient au bouton qui l'a ouverte.
+ * Fenêtre modale du back-office : un titre, un corps, des boutons d'action. Le comportement modal (focus gardé
+ * dans la fenêtre, Échap, retour du focus) vient de la directive appModal.
  *
  * Le contenu va dans le corps ; les boutons d'action se placent dans un élément marqué dialogFooter. Pour choisir
  * l'élément qui reçoit le focus à l'ouverture, lui donner l'attribut autofocus (sinon : le bouton Fermer).
@@ -14,14 +15,12 @@ let dialogCount = 0;
  */
 @Component({
   selector: 'app-dialog',
-  imports: [Icon],
+  imports: [Icon, Modal],
   // L'élément hôte ne prend aucune place : sans cela il compterait comme un enfant de plus dans les colonnes à intervalles
   host: { style: 'display: contents' },
   template: `
-    <!-- <dialog> ouvert par showModal() reçoit le focus de lui-même ; le clic sur le fond double la touche Échap -->
-    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
-    <dialog #panel class="dialog" [class.wide]="wide()" [attr.aria-labelledby]="titleId"
-      (keydown.escape)="onEscape($event)" (cancel)="onCancel($event)" (close)="onNativeClose()" (click)="onClick($event)">
+    <dialog appModal class="dialog" [class.wide]="wide()" [attr.aria-labelledby]="titleId"
+      [persistent]="persistent()" (dismissed)="closed.emit()">
       <div class="dialog-header">
         <h2 [id]="titleId">{{ heading() }}</h2>
         <button type="button" class="btn icon small ghost" aria-label="Fermer" [disabled]="closeDisabled()" (click)="closed.emit()">
@@ -44,35 +43,4 @@ export class Dialog {
   readonly closed = output<void>();
 
   protected readonly titleId = `dialog-title-${dialogCount++}`;
-  private readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
-
-  constructor() {
-    const opener = document.activeElement;
-    afterNextRender(() => this.panel().nativeElement.showModal());
-    inject(DestroyRef).onDestroy(() => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    });
-  }
-
-  /** Fenêtre persistante : la touche Échap est retenue à la source, le navigateur ne demande alors aucune fermeture. */
-  protected onEscape(event: Event): void {
-    if (this.persistent()) event.preventDefault();
-  }
-
-  /** Demande de fermeture venue d'ailleurs que du clavier (geste retour d'un téléphone). */
-  protected onCancel(event: Event): void {
-    if (this.persistent()) event.preventDefault();
-  }
-
-  /** Le navigateur a fermé la fenêtre (Échap) : l'écran doit la retirer, sauf si elle est persistante. */
-  protected onNativeClose(): void {
-    // Filet de sécurité : un navigateur peut fermer à la seconde demande même si la première a été refusée
-    if (this.persistent()) this.panel().nativeElement.showModal();
-    else this.closed.emit();
-  }
-
-  /** Un clic sur le fond atteint <dialog> lui-même ; un clic dans la fenêtre atteint l'un de ses enfants. */
-  protected onClick(event: MouseEvent): void {
-    if (!this.persistent() && event.target === this.panel().nativeElement) this.closed.emit();
-  }
 }

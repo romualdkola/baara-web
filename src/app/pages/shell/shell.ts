@@ -320,10 +320,9 @@ export class Shell implements OnInit {
   protected shortcutKey(event: KeyboardEvent): void {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      // Une fenêtre modale rend le reste de la page inerte : la palette s'ouvrirait dessous, sans pouvoir être utilisée
-      if (document.querySelector('dialog[open]')) return;
       if (this.palette()) this.palette.set(false);
-      else this.openPalette();
+      // Une autre fenêtre modale garde le focus : la palette attend qu'elle soit fermée
+      else if (!document.querySelector('dialog[open]')) this.openPalette();
     }
   }
 
