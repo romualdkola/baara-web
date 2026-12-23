@@ -36,9 +36,11 @@ suspensions), le super admin gère les métiers et l'équipe.
 
 ## Vérifier
 ```bash
+npm run lint
 npm test -- --watch=false
 npm run build
 ```
+Ces trois commandes tournent aussi sur chaque pull request (`.github/workflows/ci.yml`).
 
 ## Production
 Le `Dockerfile` construit l'app puis la sert avec nginx sur le port 80 (`deploy/nginx.conf`) : routes Angular

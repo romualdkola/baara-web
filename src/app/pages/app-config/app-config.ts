@@ -5,6 +5,7 @@ import { AdminApi } from '../../core/admin-api';
 import { AuthService, errorMessage } from '../../core/auth';
 import { AppConfig, AppConfigChanges, JournalEntry } from '../../core/models';
 import { AgoPipe, DayTimePipe } from '../../shared/format';
+import { Dialog } from '../../shared/dialog';
 import { Icon } from '../../shared/icon';
 
 const VERSION = /^\d{1,3}(\.\d{1,3}){0,2}$/;
@@ -70,7 +71,7 @@ export function problems(d: Draft): string[] {
  */
 @Component({
   selector: 'app-app-config',
-  imports: [FormsModule, AgoPipe, DayTimePipe, Icon],
+  imports: [FormsModule, AgoPipe, DayTimePipe, Icon, Dialog],
   styles: `
     .layout {
       display: grid;
@@ -338,48 +339,20 @@ export function problems(d: Draft): string[] {
       }
 
       @if (confirming()) {
-        <div class="dialog-backdrop" (click)="confirming.set(false)">
-          <div
-            class="dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Confirmer la modification"
-            (click)="$event.stopPropagation()"
-          >
-            <div class="dialog-header">
-              <h2>Bloquer l’app pour des utilisateurs ?</h2>
-              <button
-                type="button"
-                class="btn icon small ghost"
-                aria-label="Fermer"
-                (click)="confirming.set(false)"
-              >
-                <app-icon name="close" [size]="18" />
-              </button>
-            </div>
-            <div class="dialog-body">
-              <div class="notice terra">
-                @for (w of warnings(); track w) {
-                  <p style="margin: 0 0 6px">{{ w }}</p>
-                }
-                L’effet arrive sur les téléphones dans les 5 minutes.
-              </div>
-            </div>
-            <div class="dialog-footer">
-              <button
-                type="button"
-                class="btn light"
-                [disabled]="busy()"
-                (click)="confirming.set(false)"
-              >
-                Annuler
-              </button>
-              <button type="button" class="btn terra" [disabled]="busy()" (click)="save()">
-                Confirmer
-              </button>
-            </div>
+        <app-dialog heading="Bloquer l’app pour des utilisateurs ?" (closed)="confirming.set(false)">
+          <div class="notice terra">
+            @for (w of warnings(); track w) {
+              <p style="margin: 0 0 6px">{{ w }}</p>
+            }
+            L’effet arrive sur les téléphones dans les 5 minutes.
           </div>
-        </div>
+          <ng-container dialogFooter>
+            <button type="button" class="btn light" autofocus [disabled]="busy()" (click)="confirming.set(false)">
+              Annuler
+            </button>
+            <button type="button" class="btn terra" [disabled]="busy()" (click)="save()">Confirmer</button>
+          </ng-container>
+        </app-dialog>
       }
     </div>
   `,

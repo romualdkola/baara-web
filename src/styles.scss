@@ -799,7 +799,7 @@ code.secret {
   letter-spacing: 1px;
 }
 
-/* Fenêtre modale */
+/* Fond de la palette d'accès rapide */
 .dialog-backdrop {
   position: fixed;
   inset: 0;
@@ -811,14 +811,30 @@ code.secret {
   z-index: 200;
   animation: fade 0.15s ease-out;
 }
+/* Fenêtre modale : <dialog> ouvert par showModal(), voir shared/dialog.ts */
 .dialog {
   background: var(--surface);
+  color: inherit;
+  border: 0;
+  padding: 0;
+  margin: 8vh auto auto;
   border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
-  width: min(520px, 100%);
-  display: flex;
+  width: min(520px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100% - 8vh - 16px);
   flex-direction: column;
   animation: rise 0.2s ease-out;
+}
+.dialog[open] {
+  display: flex;
+}
+.dialog.wide {
+  width: min(860px, calc(100% - 32px));
+}
+.dialog::backdrop {
+  background: rgba(34, 21, 14, 0.45);
+  animation: fade 0.15s ease-out;
 }
 .dialog-header {
   display: flex;
@@ -833,6 +849,7 @@ code.secret {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overflow-y: auto;
 }
 .dialog-footer {
   display: flex;
@@ -840,6 +857,9 @@ code.secret {
   gap: 10px;
   padding: 16px 24px;
   border-top: 1px solid var(--line-soft);
+}
+.dialog-footer:empty {
+  display: none;
 }
 @keyframes fade {
   from {
