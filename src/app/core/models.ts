@@ -122,7 +122,12 @@ export interface AdminCountry {
   id: number;
   code: string;
   name: string;
+  /** Indicatif (« +226 ») ; null si la numérotation du pays n'est pas connue de l'API. */
+  dialCode: string | null;
+  /** Villes proposées pour publier une demande. */
   active: boolean;
+  /** Création de compte possible avec un numéro de ce pays. */
+  signupOpen: boolean;
   cities: AdminCity[];
 }
 

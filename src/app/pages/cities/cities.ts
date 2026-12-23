@@ -23,11 +23,12 @@ export function filterCountries(countries: AdminCountry[], q: string): AdminCoun
 @Component({
   selector: 'app-cities',
   imports: [FormsModule, Icon],
-  styleUrl: '../trades/trades.scss',
+  styleUrls: ['../trades/trades.scss', './cities.scss'],
   template: `
     <div class="page">
       <p class="page-intro">
         Les pays et villes proposés dans l’app pour publier une demande. L’app ne propose un pays que s’il a au moins une ville affichée.
+        « Inscriptions » règle les pays dont le numéro permet de créer un compte ; les comptes existants se connectent toujours.
       </p>
       @if (error()) {
         <div class="notice terra" role="alert">{{ error() }}</div>
@@ -41,8 +42,10 @@ export function filterCountries(countries: AdminCountry[], q: string): AdminCoun
         <section class="card flush">
           <div class="card-header">
             <div class="card-title">
-              <h2>{{ c.name }}</h2>
-              <span class="muted">{{ c.cities.length }} ville{{ c.cities.length > 1 ? 's' : '' }}</span>
+              <h2 class="country-name">
+                <img [src]="'drapeaux/' + c.code.toLowerCase() + '.svg'" alt="" width="24" height="16" /> {{ c.name }}
+              </h2>
+              <span class="muted">{{ c.dialCode ? c.dialCode + ' · ' : '' }}{{ c.cities.length }} ville{{ c.cities.length > 1 ? 's' : '' }}</span>
             </div>
             <div class="card-toolbar">
               @if (!c.active) {
@@ -52,8 +55,18 @@ export function filterCountries(countries: AdminCountry[], q: string): AdminCoun
                 <button type="button" class="btn small light" (click)="startAdd(c)">
                   <app-icon name="plus" [size]="15" /> Ajouter une ville
                 </button>
-                <button type="button" class="switch" role="switch" [attr.aria-checked]="c.active" [disabled]="busy()"
-                  [attr.aria-label]="c.name + ' visible dans l’app'" (click)="toggleCountry(c)"><span></span></button>
+                @if (c.dialCode) {
+                  <span class="switch-label">Inscriptions
+                    <button type="button" class="switch" role="switch" [attr.aria-checked]="c.signupOpen" [disabled]="busy()"
+                      [attr.aria-label]="'Inscriptions ouvertes : ' + c.name" (click)="toggleSignup(c)"><span></span></button>
+                  </span>
+                }
+                <span class="switch-label">Demandes
+                  <button type="button" class="switch" role="switch" [attr.aria-checked]="c.active" [disabled]="busy()"
+                    [attr.aria-label]="c.name + ' visible dans l’app'" (click)="toggleCountry(c)"><span></span></button>
+                </span>
+              } @else if (!c.signupOpen) {
+                <span class="pill">Inscriptions fermées</span>
               }
             </div>
           </div>
@@ -167,7 +180,11 @@ export class CitiesPage {
   }
 
   protected toggleCountry(c: AdminCountry): Promise<boolean> {
-    return this.run(() => this.api.updateCountry(c.id, !c.active));
+    return this.run(() => this.api.updateCountry(c.id, { active: !c.active }));
+  }
+
+  protected toggleSignup(c: AdminCountry): Promise<boolean> {
+    return this.run(() => this.api.updateCountry(c.id, { signupOpen: !c.signupOpen }));
   }
 
   /** Chaque appel renvoie la liste à jour ; vrai s'il a réussi. */
