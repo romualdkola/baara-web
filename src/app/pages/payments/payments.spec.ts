@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { AdminApi } from '../../core/admin-api';
 import { AuthService } from '../../core/auth';
 import { PaymentOperator, PaymentRow } from '../../core/payment-models';
-import { redirectsMoney } from './payment-operators';
+import { moneyChangeNotice, redirectsMoney } from './payment-operators';
 import { PaymentsPage, previewUssd } from './payments';
 
 const row = (status: PaymentRow['payment']['status']): PaymentRow => ({
@@ -115,5 +115,25 @@ describe('redirectsMoney', () => {
     expect(redirectsMoney(saved, { ...saved })).toBe(false);
     expect(redirectsMoney(saved, { ...saved, receiverNumber: ' 70000001 ', ussdTemplate: ' *144*10*{receiver}*{amount}# ' })).toBe(false);
     expect(redirectsMoney({ ...saved, receiverNumber: null }, { ...saved, receiverNumber: '' })).toBe(false);
+  });
+});
+
+describe('moneyChangeNotice', () => {
+  const saved = { code: 'ORANGE_MONEY', label: 'Orange Money', receiverNumber: '70000001', ussdTemplate: '*144*10*{receiver}*{amount}#', enabled: false };
+
+  it('rappelle l’ancien et le nouveau numéro quand il change', () => {
+    expect(moneyChangeNotice(saved, { ...saved, receiverNumber: '70000002' })).toContain('70000001 → 70000002');
+    expect(moneyChangeNotice({ ...saved, receiverNumber: null }, saved)).toContain('aucun numéro → 70000001');
+  });
+
+  it('ne présente pas une réouverture comme un changement de numéro', () => {
+    const notice = moneyChangeNotice(saved, { ...saved, enabled: true });
+    expect(notice).toContain('Vous rouvrez cet opérateur');
+    expect(notice).toContain('70000001');
+    expect(notice).not.toContain('→');
+  });
+
+  it('dit que seul le code à composer change', () => {
+    expect(moneyChangeNotice(saved, { ...saved, ussdTemplate: '*555#' })).toContain('le code que les artisans composent');
   });
 });
