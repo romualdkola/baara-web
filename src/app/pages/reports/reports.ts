@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
@@ -9,12 +9,13 @@ import { AgoPipe, DayTimePipe } from '../../shared/format';
 import { badge, BadgePipe, REPORT_REASONS, REPORT_TARGETS } from '../../shared/labels';
 import { Icon } from '../../shared/icon';
 import { csvDay, downloadCsv } from '../../shared/csv';
+import { RowLink } from '../../shared/row-link';
 import { ToolbarActions } from '../../shared/toolbar';
 
 /** Signalements envoyés depuis l'app : ouverts (les plus anciens d'abord), résolus, classés sans suite. */
 @Component({
   selector: 'app-reports',
-  imports: [AgoPipe, DayTimePipe, BadgePipe, Icon, ToolbarActions],
+  imports: [AgoPipe, DayTimePipe, BadgePipe, Icon, RouterLink, RowLink, ToolbarActions],
   template: `
     <div class="page">
       <p class="page-intro">Les plus anciens en premier. Traiter un signalement clôt aussi les autres ouverts sur la même cible.</p>
@@ -75,12 +76,12 @@ import { ToolbarActions } from '../../shared/toolbar';
               </thead>
               <tbody>
                 @for (r of rows(); track r.id) {
-                  <tr class="clickable" (click)="open(r)">
+                  <tr appRowLink>
                     <td>
                       <div class="cell-user">
                         <span class="avatar terra"><app-icon name="flag" [size]="18" /></span>
                         <span>
-                          <div class="cell-main">{{ r.targetLabel || 'Cible introuvable' }}</div>
+                          <a class="cell-main" [routerLink]="['/reports', r.id]">{{ r.targetLabel || 'Cible introuvable' }}</a>
                           <div class="cell-sub">
                             {{ targets[r.targetType] || r.targetType }} n° {{ r.targetId }}
                             @if (r.openOnTarget > 1) {
@@ -107,10 +108,10 @@ import { ToolbarActions } from '../../shared/toolbar';
                       }
                     </td>
                     <td class="text-end">
-                      <button type="button" class="btn small" [class.light-green]="status() === 'OPEN'" [class.light]="status() !== 'OPEN'"
-                        (click)="open(r); $event.stopPropagation()">
+                      <a class="btn small" [class.light-green]="status() === 'OPEN'" [class.light]="status() !== 'OPEN'"
+                        [routerLink]="['/reports', r.id]">
                         {{ status() === 'OPEN' ? 'Examiner' : 'Voir' }}
-                      </button>
+                      </a>
                     </td>
                   </tr>
                 }
@@ -128,7 +129,6 @@ import { ToolbarActions } from '../../shared/toolbar';
 })
 export class ReportsPage {
   private readonly api = inject(AdminApi);
-  private readonly router = inject(Router);
 
   protected readonly targets = REPORT_TARGETS;
   protected readonly reasons = REPORT_REASONS;
@@ -167,10 +167,6 @@ export class ReportsPage {
   /** Plus de 48 h sans réponse : comme pour les vérifications, l'objectif de délai est dépassé. */
   protected old(r: ReportRow): boolean {
     return Date.now() - new Date(r.createdAt).getTime() > 48 * 3600 * 1000;
-  }
-
-  protected open(r: ReportRow): void {
-    this.router.navigate(['/reports', r.id]);
   }
 
   private async load(status: ReportStatus, targetType: ReportTargetType | null, quiet = false): Promise<void> {

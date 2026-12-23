@@ -9,6 +9,7 @@ import { RequestTable } from '../../shared/request-table';
 import { csvDay, downloadCsv } from '../../shared/csv';
 import { Icon } from '../../shared/icon';
 import { badge } from '../../shared/labels';
+import { reloadOnFilter } from '../../shared/reload-on-filter';
 import { ToolbarActions } from '../../shared/toolbar';
 
 /** Demandes et missions de toute la plateforme, par étape, avec recherche par référence, client ou prestataire. */
@@ -76,11 +77,10 @@ export class RequestsPage {
         this.q.set(search);
       }
     });
-    effect((onCleanup) => {
-      const filter = { stage: this.current(), q: this.q() };
-      const timer = setTimeout(() => this.load(filter), filter.q ? 250 : 0);
-      onCleanup(() => clearTimeout(timer));
-    });
+    reloadOnFilter(
+      () => ({ stage: this.current(), q: this.q() }),
+      (filter) => this.load(filter),
+    );
     inject(LiveService).on(['requests'], () => this.load({ stage: this.current(), q: this.q() }, true));
   }
 

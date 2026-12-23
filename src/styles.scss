@@ -427,7 +427,6 @@ select:focus-visible,
 textarea:focus-visible,
 .tab:focus-visible,
 a:focus-visible,
-tr.clickable:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--yellow);
   outline-offset: 2px;
@@ -663,6 +662,10 @@ tr.clickable:hover td {
   font-weight: 600;
   color: var(--ink);
   transition: color 0.15s;
+}
+/* Lien d'une ligne de tableau : il garde l'aspect du texte, la ligne entière réagit au survol */
+a.cell-main {
+  display: block;
 }
 .cell-sub {
   font-size: 12.5px;

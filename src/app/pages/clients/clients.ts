@@ -12,6 +12,7 @@ import { badge, BadgePipe } from '../../shared/labels';
 import { RequestTable } from '../../shared/request-table';
 import { Icon } from '../../shared/icon';
 import { csvDay, downloadCsv } from '../../shared/csv';
+import { reloadOnFilter } from '../../shared/reload-on-filter';
 import { ToolbarActions } from '../../shared/toolbar';
 
 /**
@@ -167,11 +168,10 @@ export class ClientsPage {
       const id = Number(this.id());
       if (id) untracked(() => this.select(id));
     });
-    effect((onCleanup) => {
-      const filter = { status: this.status(), q: this.q() };
-      const timer = setTimeout(() => this.load(filter), filter.q ? 250 : 0);
-      onCleanup(() => clearTimeout(timer));
-    });
+    reloadOnFilter(
+      () => ({ status: this.status(), q: this.q() }),
+      (filter) => this.load(filter),
+    );
   }
 
   protected async select(id: number): Promise<void> {
