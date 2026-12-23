@@ -45,7 +45,7 @@ Ces trois commandes tournent aussi sur chaque pull request (`.github/workflows/c
 ## Production
 Le `Dockerfile` construit l'app puis la sert avec nginx sur le port 80 (`deploy/nginx.conf`) : routes Angular
 renvoyées vers `index.html`, fichiers versionnés mis en cache un an, `index.html` jamais, en-têtes de sécurité (dont
-une CSP qui n'autorise que l'API de Bolodem et les polices Google). En ligne : https://admin-baara.grapeit.tech, déployé
+une CSP qui n'autorise que l'API de Bolodem). En ligne : https://admin-baara.grapeit.tech, déployé
 par Dokploy depuis `main`.
 
 ```bash

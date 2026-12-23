@@ -1,4 +1,4 @@
-import { compareVersions, problems } from './app-config';
+import { compareVersions, problems } from './app-config-draft';
 
 const draft = {
   minVersion: '1.0.0',

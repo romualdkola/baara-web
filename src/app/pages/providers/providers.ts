@@ -1,6 +1,6 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
@@ -9,12 +9,14 @@ import { AgoPipe, InitialsPipe, PhonePipe, RatingPipe } from '../../shared/forma
 import { Icon } from '../../shared/icon';
 import { badge, BadgePipe } from '../../shared/labels';
 import { csvDay, downloadCsv } from '../../shared/csv';
+import { reloadOnFilter } from '../../shared/reload-on-filter';
+import { RowLink } from '../../shared/row-link';
 import { ToolbarActions } from '../../shared/toolbar';
 
 /** Prestataires : onglets par statut, filtre par métier, recherche, export CSV de la liste affichée. */
 @Component({
   selector: 'app-providers',
-  imports: [PhonePipe, FormsModule, AgoPipe, RatingPipe, BadgePipe, InitialsPipe, Icon, ToolbarActions],
+  imports: [PhonePipe, FormsModule, RouterLink, RowLink, AgoPipe, RatingPipe, BadgePipe, InitialsPipe, Icon, ToolbarActions],
   styles: `
     .trade-filter {
       min-width: 180px;
@@ -39,7 +41,7 @@ import { ToolbarActions } from '../../shared/toolbar';
         </button>
       </ng-template>
       @if (error()) {
-        <div class="notice terra">{{ error() }}</div>
+        <div class="notice terra" role="alert">{{ error() }}</div>
       }
       <section class="card flush">
         <div class="card-header">
@@ -76,12 +78,12 @@ import { ToolbarActions } from '../../shared/toolbar';
               <tbody>
                 @for (p of rows(); track p.businessId) {
                   @let status = p.status | badge: 'provider';
-                  <tr class="clickable" tabindex="0" (click)="open(p)" (keydown.enter)="open(p)">
+                  <tr appRowLink>
                     <td>
                       <div class="cell-user">
                         <span class="avatar">{{ p.businessName | initials }}</span>
                         <span>
-                          <div class="cell-main">{{ p.businessName }}</div>
+                          <a class="cell-main" [routerLink]="['/providers', p.businessId]">{{ p.businessName }}</a>
                           <div class="cell-sub">{{ p.fullName }} · {{ p.phone | phone }}</div>
                         </span>
                       </div>
@@ -108,7 +110,6 @@ import { ToolbarActions } from '../../shared/toolbar';
 })
 export class ProvidersPage {
   private readonly api = inject(AdminApi);
-  private readonly router = inject(Router);
 
   protected readonly tabs: { value: ProviderStatusFilter | null; label: string }[] = [
     { value: null, label: 'Tous' },
@@ -125,16 +126,12 @@ export class ProvidersPage {
   protected readonly error = signal<string | null>(null);
 
   constructor() {
+    // Sans la liste des métiers, le filtre par métier manque mais la liste reste utilisable
     this.api.trades().then((t) => this.trades.set(t)).catch(() => undefined);
-    effect((onCleanup) => {
-      const filter = { status: this.status(), tradeId: this.tradeId(), q: this.q() };
-      const timer = setTimeout(() => this.load(filter), filter.q ? 250 : 0);
-      onCleanup(() => clearTimeout(timer));
-    });
-  }
-
-  protected open(p: ProviderRow): void {
-    this.router.navigate(['/providers', p.businessId]);
+    reloadOnFilter(
+      () => ({ status: this.status(), tradeId: this.tradeId(), q: this.q() }),
+      (filter) => this.load(filter),
+    );
   }
 
   /** Export de la liste affichée. */

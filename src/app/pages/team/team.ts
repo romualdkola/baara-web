@@ -6,7 +6,9 @@ import { AuthService, errorMessage } from '../../core/auth';
 import { Invited, StaffRole, StaffView } from '../../core/models';
 import { AgoPipe, InitialsPipe } from '../../shared/format';
 import { BadgePipe, ROLE_RIGHTS, ROLES } from '../../shared/labels';
+import { COPY_FAILED, copyText } from '../../shared/clipboard';
 import { Icon } from '../../shared/icon';
+import { scrollToTop } from '../../shared/motion';
 import { ToolbarActions } from '../../shared/toolbar';
 
 /**
@@ -94,11 +96,14 @@ import { ToolbarActions } from '../../shared/toolbar';
               <div class="row">
                 <code class="secret">{{ s.temporaryPassword }}</code>
                 <button type="button" class="btn small light" (click)="copy(s.temporaryPassword)">
-                  <app-icon name="copy" [size]="15" /> {{ copied() ? 'Copié' : 'Copier' }}
+                  <app-icon name="copy" [size]="15" /> {{ copyState() === 'done' ? 'Copié' : 'Copier' }}
                 </button>
                 <span class="spacer"></span>
                 <button type="button" class="btn small green" (click)="secret.set(null)">J’ai transmis le mot de passe</button>
               </div>
+              @if (copyState() === 'failed') {
+                <strong role="alert">{{ copyFailed }}</strong>
+              }
             </div>
           </div>
         </div>
@@ -194,7 +199,9 @@ export class TeamPage {
   protected readonly members = signal<StaffView[]>([]);
   protected readonly inviting = signal(false);
   protected readonly secret = signal<Invited | null>(null);
-  protected readonly copied = signal(false);
+  /** Copie du mot de passe affiché : rien n'est annoncé « Copié » sans la confirmation du navigateur. */
+  protected readonly copyState = signal<'idle' | 'done' | 'failed'>('idle');
+  protected readonly copyFailed = COPY_FAILED;
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   /** Code de double authentification saisi ; effacé dès qu'une action l'a pris. */
@@ -258,12 +265,11 @@ export class TeamPage {
   }
 
   protected async copy(text: string): Promise<void> {
-    await navigator.clipboard.writeText(text).catch(() => undefined);
-    this.copied.set(true);
+    this.copyState.set((await copyText(text)) ? 'done' : 'failed');
   }
 
   private show(invited: Invited): void {
-    this.copied.set(false);
+    this.copyState.set('idle');
     this.secret.set(invited);
   }
 
@@ -288,6 +294,6 @@ export class TeamPage {
   /** Le bouton reste visible au défilement : à l'ouverture, on remonte au formulaire, en haut de la page. */
   protected toggleForm(): void {
     this.inviting.set(!this.inviting());
-    if (this.inviting()) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (this.inviting()) scrollToTop();
   }
 }

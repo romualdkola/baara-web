@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, effect, ElementRef, inject, output, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
@@ -6,6 +6,7 @@ import { AuthService } from '../../core/auth';
 import { initials, phone } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { badge } from '../../shared/labels';
+import { Modal } from '../../shared/modal';
 import { fold, NAV } from './nav';
 
 interface Hit {
@@ -26,59 +27,56 @@ const PER_GROUP = 5;
  */
 @Component({
   selector: 'app-command-palette',
-  imports: [Icon],
+  imports: [Icon, Modal],
   styleUrl: './command-palette.scss',
   template: `
-    <div class="dialog-backdrop palette-backdrop" tabindex="-1" (click)="backdrop($event)" (keydown.escape)="closed.emit()">
-      <div class="palette" role="dialog" aria-modal="true" aria-label="Accès rapide">
-        <div class="palette-input">
-          <app-icon name="search" [size]="19" />
-          <input #field type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" autocomplete="off"
-            [attr.aria-activedescendant]="hits().length ? 'hit-' + active() : null"
-            placeholder="Écran, prestataire, client, demande (BA-0412)…"
-            [value]="q()" (input)="q.set(field.value)" (keydown)="key($event)" />
-          <kbd>Échap</kbd>
-        </div>
-        <div class="palette-list" id="palette-list" role="listbox" aria-label="Résultats">
-          @for (h of hits(); track $index; let i = $index) {
-            @if (i === 0 || hits()[i - 1].group !== h.group) {
-              <div class="group" role="presentation">{{ h.group }}</div>
-            }
-            <button type="button" class="hit" role="option" [id]="'hit-' + i" [class.on]="i === active()"
-              [attr.aria-selected]="i === active()" (mouseenter)="active.set(i)" (click)="go(h)">
-              @if (h.icon) {
-                <span class="hit-icon"><app-icon [name]="h.icon" [size]="17" /></span>
-              } @else {
-                <span class="avatar">{{ h.initials }}</span>
-              }
-              <span class="hit-text">
-                <strong>{{ h.label }}</strong>
-                @if (h.sub) { <small>{{ h.sub }}</small> }
-              </span>
-              <app-icon class="enter" name="arrow-right" [size]="15" />
-            </button>
-          } @empty {
-            <div class="none">{{ searching() ? 'Recherche…' : 'Aucun résultat pour « ' + q() + ' ».' }}</div>
-          }
-          @if (searching() && hits().length) {
-            <div class="none small">Recherche dans les comptes et les demandes…</div>
-          }
-        </div>
-        <div class="palette-foot">
-          <span><kbd>↑</kbd><kbd>↓</kbd> choisir</span>
-          <span><kbd>Entrée</kbd> ouvrir</span>
-          <span class="spacer"></span>
-          <span>Recherche dans les comptes dès 2 caractères</span>
-        </div>
+    <dialog appModal class="palette" aria-label="Accès rapide" (dismissed)="closed.emit()">
+      <div class="palette-input">
+        <app-icon name="search" [size]="19" />
+        <input #field autofocus type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" autocomplete="off"
+          [attr.aria-activedescendant]="hits().length ? 'hit-' + active() : null"
+          placeholder="Écran, prestataire, client, demande (BA-0412)…"
+          [value]="q()" (input)="q.set(field.value)" (keydown)="key($event)" />
+        <kbd>Échap</kbd>
       </div>
-    </div>
+      <div class="palette-list" id="palette-list" role="listbox" aria-label="Résultats">
+        @for (h of hits(); track $index; let i = $index) {
+          @if (i === 0 || hits()[i - 1].group !== h.group) {
+            <div class="group" role="presentation">{{ h.group }}</div>
+          }
+          <button type="button" class="hit" role="option" [id]="'hit-' + i" [class.on]="i === active()"
+            [attr.aria-selected]="i === active()" (mouseenter)="active.set(i)" (click)="go(h)">
+            @if (h.icon) {
+              <span class="hit-icon"><app-icon [name]="h.icon" [size]="17" /></span>
+            } @else {
+              <span class="avatar">{{ h.initials }}</span>
+            }
+            <span class="hit-text">
+              <strong>{{ h.label }}</strong>
+              @if (h.sub) { <small>{{ h.sub }}</small> }
+            </span>
+            <app-icon class="enter" name="arrow-right" [size]="15" />
+          </button>
+        } @empty {
+          <div class="none">{{ searching() ? 'Recherche…' : 'Aucun résultat pour « ' + q() + ' ».' }}</div>
+        }
+        @if (searching() && hits().length) {
+          <div class="none small">Recherche dans les comptes et les demandes…</div>
+        }
+      </div>
+      <div class="palette-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> choisir</span>
+        <span><kbd>Entrée</kbd> ouvrir</span>
+        <span class="spacer"></span>
+        <span>Recherche dans les comptes dès 2 caractères</span>
+      </div>
+    </dialog>
   `,
 })
 export class CommandPalette {
   private readonly api = inject(AdminApi);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
-  private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
 
   readonly closed = output<void>();
 
@@ -103,7 +101,6 @@ export class CommandPalette {
   protected readonly hits = computed(() => [...this.pages(), ...this.found()]);
 
   constructor() {
-    afterNextRender(() => this.field().nativeElement.focus());
     effect(() => {
       this.hits();
       this.active.set(0);
@@ -147,11 +144,6 @@ export class CommandPalette {
     }
   }
 
-  /** Un clic sur le fond ferme la palette ; un clic dans la palette atteint l'un de ses enfants. */
-  protected backdrop(event: MouseEvent): void {
-    if (event.target === event.currentTarget) this.closed.emit();
-  }
-
   protected go(hit: Hit): void {
     this.closed.emit();
     this.router.navigate(hit.link, hit.query ? { queryParams: hit.query } : {});
@@ -162,6 +154,7 @@ export class CommandPalette {
   }
 
   private async search(q: string): Promise<Hit[]> {
+    // Une recherche qui échoue ne prive pas des résultats des deux autres
     const [providers, clients, requests] = await Promise.all([
       this.api.providers({ q }).catch(() => []),
       this.api.clients({ q }).catch(() => []),

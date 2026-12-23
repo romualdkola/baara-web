@@ -1,14 +1,15 @@
-import { Component, inject, input } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { RequestRow } from '../core/models';
 import { AgoPipe, FcfaPipe } from './format';
 import { BadgePipe } from './labels';
+import { RowLink } from './row-link';
 
 /** Tableau des demandes (liste complète, fiche client, tableau de bord) ; une ligne ouvre la demande. */
 @Component({
   selector: 'app-request-table',
-  imports: [AgoPipe, FcfaPipe, BadgePipe],
+  imports: [AgoPipe, FcfaPipe, BadgePipe, RouterLink, RowLink],
   styles: `
     .urgent {
       color: var(--terra-ink);
@@ -35,10 +36,10 @@ import { BadgePipe } from './labels';
           <tbody>
             @for (r of rows(); track r.id) {
               @let status = r.status | badge: 'request';
-              <tr class="clickable" tabindex="0" (click)="open(r)" (keydown.enter)="open(r)">
+              <tr appRowLink>
                 <td><span class="pill">{{ r.ref }}</span></td>
                 <td>
-                  <div class="cell-main">{{ r.title }}</div>
+                  <a class="cell-main" [routerLink]="['/requests', r.id]">{{ r.title }}</a>
                   <div class="cell-sub">{{ r.trade }} · {{ r.district }}
                     @if (r.urgent) { · <span class="urgent">urgent</span> }</div>
                 </td>
@@ -64,13 +65,7 @@ import { BadgePipe } from './labels';
   `,
 })
 export class RequestTable {
-  private readonly router = inject(Router);
-
   readonly rows = input.required<RequestRow[]>();
   readonly hideClient = input(false);
   readonly emptyText = input('Aucune demande.');
-
-  protected open(r: RequestRow): void {
-    this.router.navigate(['/requests', r.id]);
-  }
 }

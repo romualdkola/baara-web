@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
@@ -8,11 +8,12 @@ import { SupportRow, SupportStatus } from '../../core/models';
 import { AgoPipe } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { SUPPORT_CATEGORIES } from '../../shared/labels';
+import { RowLink } from '../../shared/row-link';
 
 /** Demandes d'aide écrites depuis l'app : à répondre (les plus anciennes d'abord), répondues, closes. */
 @Component({
   selector: 'app-support-tickets',
-  imports: [AgoPipe, Icon],
+  imports: [AgoPipe, Icon, RouterLink, RowLink],
   template: `
     <div class="page">
       <p class="page-intro">Écrites depuis la page « Aide » de l’app. L’utilisateur reçoit une notification à chaque réponse.</p>
@@ -66,12 +67,12 @@ import { SUPPORT_CATEGORIES } from '../../shared/labels';
               </thead>
               <tbody>
                 @for (r of rows(); track r.ticket.id) {
-                  <tr class="clickable" (click)="open(r)">
+                  <tr appRowLink>
                     <td>
                       <div class="cell-user">
                         <span class="avatar green"><app-icon name="help" [size]="18" /></span>
                         <span>
-                          <div class="cell-main">{{ r.ticket.subject }}</div>
+                          <a class="cell-main" [routerLink]="['/support', r.ticket.id]">{{ r.ticket.subject }}</a>
                           <div class="cell-sub">
                             {{ categories[r.ticket.category] || r.ticket.category }} ·
                             {{ r.messageCount }} message{{ r.messageCount > 1 ? 's' : '' }}
@@ -95,15 +96,14 @@ import { SUPPORT_CATEGORIES } from '../../shared/labels';
                       }}</span>
                     </td>
                     <td class="text-end">
-                      <button
-                        type="button"
+                      <a
                         class="btn small"
                         [class.light-green]="status() === 'OPEN'"
                         [class.light]="status() !== 'OPEN'"
-                        (click)="open(r); $event.stopPropagation()"
+                        [routerLink]="['/support', r.ticket.id]"
                       >
                         {{ status() === 'OPEN' ? 'Répondre' : 'Voir' }}
-                      </button>
+                      </a>
                     </td>
                   </tr>
                 }
@@ -136,7 +136,6 @@ import { SUPPORT_CATEGORIES } from '../../shared/labels';
 })
 export class SupportTicketsPage {
   private readonly api = inject(AdminApi);
-  private readonly router = inject(Router);
 
   protected readonly categories = SUPPORT_CATEGORIES;
   protected readonly statuses: { value: SupportStatus; label: string }[] = [
@@ -170,10 +169,6 @@ export class SupportTicketsPage {
   /** Plus de 24 h sans réponse : l'objectif annoncé dans l'app est dépassé. */
   protected old(r: SupportRow): boolean {
     return Date.now() - new Date(r.ticket.updatedAt).getTime() > 24 * 3600 * 1000;
-  }
-
-  protected open(r: SupportRow): void {
-    this.router.navigate(['/support', r.ticket.id]);
   }
 
   private async load(status: SupportStatus, quiet = false): Promise<void> {

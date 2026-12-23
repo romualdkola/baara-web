@@ -29,7 +29,7 @@ import { TrendChart } from './trend-chart';
       </ng-template>
 
       @if (error()) {
-        <div class="notice terra">{{ error() }}</div>
+        <div class="notice terra" role="alert">{{ error() }}</div>
       }
 
       @if (data(); as d) {

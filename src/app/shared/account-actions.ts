@@ -4,6 +4,7 @@ import { AdminApi } from '../core/admin-api';
 import { AuthService, errorMessage } from '../core/auth';
 import { AppAccountStatus } from '../core/models';
 import { ReasonDialog } from './reason-dialog';
+import { COPY_FAILED, copyText } from './clipboard';
 import { Dialog } from './dialog';
 import { Icon } from './icon';
 
@@ -60,11 +61,14 @@ import { Icon } from './icon';
           <div class="row">
             <code class="secret">{{ password }}</code>
             <button type="button" class="btn small light" (click)="copy(password)">
-              <app-icon name="copy" [size]="15" /> {{ copied() ? 'Copié' : 'Copier' }}
+              <app-icon name="copy" [size]="15" /> {{ copyState() === 'done' ? 'Copié' : 'Copier' }}
             </button>
             <span class="spacer"></span>
             <button type="button" class="btn small green" (click)="secret.set(null)">J’ai transmis le mot de passe</button>
           </div>
+          @if (copyState() === 'failed') {
+            <strong role="alert">{{ copyFailed }}</strong>
+          }
         </div>
       </div>
     }
@@ -137,7 +141,9 @@ export class AccountActions {
   protected readonly mode = signal<'note' | 'suspend' | 'reactivate' | 'password' | 'signout' | null>(null);
   protected readonly info = signal<string | null>(null);
   protected readonly secret = signal<string | null>(null);
-  protected readonly copied = signal(false);
+  /** Copie du mot de passe affiché : rien n'est annoncé « Copié » sans la confirmation du navigateur. */
+  protected readonly copyState = signal<'idle' | 'done' | 'failed'>('idle');
+  protected readonly copyFailed = COPY_FAILED;
 
   constructor() {
     // La liste des clients garde le composant d'une fiche à l'autre : rien ne doit suivre sur le compte suivant
@@ -174,7 +180,7 @@ export class AccountActions {
     this.error.set(null);
     try {
       const result = await this.api.resetPassword(this.accountId());
-      this.copied.set(false);
+      this.copyState.set('idle');
       this.secret.set(result.temporaryPassword);
       this.changed.emit();
     } catch (e) {
@@ -205,7 +211,6 @@ export class AccountActions {
   }
 
   protected async copy(text: string): Promise<void> {
-    await navigator.clipboard.writeText(text).catch(() => undefined);
-    this.copied.set(true);
+    this.copyState.set((await copyText(text)) ? 'done' : 'failed');
   }
 }

@@ -1,3 +1,11 @@
+/* Polices servies par le site lui-même (paquets Fontsource) : aucun appel à un autre site, la CSP reste fermée */
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+/* Variable sur la taille optique (opsz), comme la version Google : le dessin s'adapte aux grands titres */
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+
 /*
  * Back-office Bolodem : structure façon Metronic 8 (menu sombre, barre du haut, barre d'outils, cartes à en-tête,
  * lignes de tableau en pointillés, pastilles pâles) sur la palette de la piste A « Chaleureux et local » : terre cuite, vert manguier,
@@ -51,7 +59,7 @@
 
   --display: 'Poppins', system-ui, sans-serif;
   --body: 'Poppins', system-ui, sans-serif;
-  --brand: 'Bricolage Grotesque', system-ui, sans-serif;
+  --brand: 'Bricolage Grotesque Variable', system-ui, sans-serif;
 }
 
 /* Thème sombre : mêmes teintes Bolodem, fonds brun nuit, tons pâles remplacés par des voiles. */
@@ -427,7 +435,6 @@ select:focus-visible,
 textarea:focus-visible,
 .tab:focus-visible,
 a:focus-visible,
-tr.clickable:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--yellow);
   outline-offset: 2px;
@@ -664,6 +671,10 @@ tr.clickable:hover td {
   color: var(--ink);
   transition: color 0.15s;
 }
+/* Lien d'une ligne de tableau : il garde l'aspect du texte, la ligne entière réagit au survol */
+a.cell-main {
+  display: block;
+}
 .cell-sub {
   font-size: 12.5px;
   color: var(--muted);
@@ -799,19 +810,7 @@ code.secret {
   letter-spacing: 1px;
 }
 
-/* Fond de la palette d'accès rapide */
-.dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(34, 21, 14, 0.45);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 8vh 16px 16px;
-  z-index: 200;
-  animation: fade 0.15s ease-out;
-}
-/* Fenêtre modale : <dialog> ouvert par showModal(), voir shared/dialog.ts */
+/* Fenêtre modale : <dialog> ouvert par showModal(), voir shared/dialog.ts et shared/modal.ts */
 .dialog {
   background: var(--surface);
   color: inherit;
@@ -860,6 +859,36 @@ code.secret {
 }
 .dialog-footer:empty {
   display: none;
+}
+/* Lien d'évitement : premier arrêt de tabulation, visible seulement quand il a le focus */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 400;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--body);
+  font-weight: 600;
+  cursor: pointer;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+/* Moins de mouvement : pour qui l'a demandé à son système, ni animation ni transition, dans tous les écrans */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 @keyframes fade {
   from {

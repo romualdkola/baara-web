@@ -1,0 +1,11 @@
+/* Logo du cadre : dans le menu latéral et, sur mobile, dans la barre du haut */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--white);
+  min-width: 0;
+}
+.logo:hover {
+  color: var(--white);
+}

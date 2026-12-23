@@ -119,6 +119,16 @@ describe('Fenêtre modale', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it('rend le focus sans faire défiler la page jusqu’à ce bouton', async () => {
+    const { page, opener, settle } = await setup();
+    const focus = vi.spyOn(opener, 'focus');
+
+    page.querySelector<HTMLButtonElement>('#cancel')!.click();
+    await settle();
+
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
   it('s’élargit sur demande', async () => {
     const { dialog, fixture, settle } = await setup();
     expect(dialog()!.classList.contains('wide')).toBe(false);

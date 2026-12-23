@@ -1,6 +1,6 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 import { AdminApi } from '../../core/admin-api';
 import { errorMessage } from '../../core/auth';
@@ -10,12 +10,14 @@ import { AgoPipe, InitialsPipe, PhonePipe } from '../../shared/format';
 import { csvDay, downloadCsv } from '../../shared/csv';
 import { Icon } from '../../shared/icon';
 import { badge } from '../../shared/labels';
+import { reloadOnFilter } from '../../shared/reload-on-filter';
+import { RowLink } from '../../shared/row-link';
 import { ToolbarActions } from '../../shared/toolbar';
 
 /** File de vérification : dossiers en attente (les plus anciens d'abord), refusés, validés. */
 @Component({
   selector: 'app-verification-queue',
-  imports: [PhonePipe, FormsModule, AgoPipe, InitialsPipe, Icon, ToolbarActions],
+  imports: [PhonePipe, FormsModule, RouterLink, RowLink, AgoPipe, InitialsPipe, Icon, ToolbarActions],
   template: `
     <div class="page">
       <p class="page-intro">Les dossiers les plus anciens en premier. Objectif : réponse sous 48 h.</p>
@@ -26,7 +28,7 @@ import { ToolbarActions } from '../../shared/toolbar';
       </ng-template>
 
       @if (error()) {
-        <div class="notice terra">{{ error() }}</div>
+        <div class="notice terra" role="alert">{{ error() }}</div>
       }
 
       <section class="card flush">
@@ -55,12 +57,12 @@ import { ToolbarActions } from '../../shared/toolbar';
               </thead>
               <tbody>
                 @for (p of rows(); track p.id) {
-                  <tr class="clickable" (click)="open(p)">
+                  <tr appRowLink>
                     <td>
                       <div class="cell-user">
                         <span class="avatar">{{ p.fullName || p.businessName | initials }}</span>
                         <span>
-                          <div class="cell-main">{{ p.fullName || p.businessName }}</div>
+                          <a class="cell-main" [routerLink]="['/verifications', p.id]">{{ p.fullName || p.businessName }}</a>
                           <div class="cell-sub">{{ p.phone | phone }}</div>
                         </span>
                       </div>
@@ -79,10 +81,10 @@ import { ToolbarActions } from '../../shared/toolbar';
                       }
                     </td>
                     <td class="text-end">
-                      <button type="button" class="btn small" [class.light-green]="status() === 'PENDING'" [class.light]="status() !== 'PENDING'"
-                        (click)="open(p); $event.stopPropagation()">
+                      <a class="btn small" [class.light-green]="status() === 'PENDING'" [class.light]="status() !== 'PENDING'"
+                        [routerLink]="['/verifications', p.id]">
                         {{ status() === 'PENDING' ? 'Examiner' : 'Voir' }}
-                      </button>
+                      </a>
                     </td>
                   </tr>
                 }
@@ -100,7 +102,6 @@ import { ToolbarActions } from '../../shared/toolbar';
 })
 export class VerificationQueuePage {
   private readonly api = inject(AdminApi);
-  private readonly router = inject(Router);
 
   protected readonly tabs: { value: VerificationStatus; label: string }[] = [
     { value: 'PENDING', label: 'En attente' },
@@ -114,23 +115,16 @@ export class VerificationQueuePage {
   protected readonly error = signal<string | null>(null);
 
   constructor() {
-    effect((onCleanup) => {
-      const status = this.status();
-      const q = this.q();
-      // Petite attente pendant la frappe, pour ne pas interroger l'API à chaque lettre
-      const timer = setTimeout(() => this.load(status, q), q ? 250 : 0);
-      onCleanup(() => clearTimeout(timer));
-    });
+    reloadOnFilter(
+      () => ({ status: this.status(), q: this.q() }),
+      ({ status, q }) => this.load(status, q),
+    );
     inject(LiveService).on(['verifications'], () => this.load(this.status(), this.q(), true));
   }
 
   /** Plus de 48 h d'attente : l'objectif de délai est dépassé. */
   protected old(p: QueueItem): boolean {
     return !!p.submittedAt && Date.now() - new Date(p.submittedAt).getTime() > 48 * 3600 * 1000;
-  }
-
-  protected open(p: QueueItem): void {
-    this.router.navigate(['/verifications', p.id]);
   }
 
   private async load(status: VerificationStatus, q: string, quiet = false): Promise<void> {
