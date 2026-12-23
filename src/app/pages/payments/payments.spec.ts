@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { AdminApi } from '../../core/admin-api';
 import { AuthService } from '../../core/auth';
 import { PaymentOperator, PaymentRow } from '../../core/payment-models';
+import { redirectsMoney } from './payment-operators';
 import { PaymentsPage, previewUssd } from './payments';
 
 const row = (status: PaymentRow['payment']['status']): PaymentRow => ({
@@ -94,5 +95,25 @@ describe('paiements des plans', () => {
     expect(page.root.textContent).toContain('BA-TEST2345');
     expect(page.button('Valider')).toHaveLength(0);
     expect(page.button('Enregistrer')).toHaveLength(0);
+  });
+});
+
+describe('redirectsMoney', () => {
+  const saved = { code: 'ORANGE_MONEY', label: 'Orange Money', receiverNumber: '70000001', ussdTemplate: '*144*10*{receiver}*{amount}#', enabled: true };
+
+  it('demande un code quand le numéro ou le code à composer change', () => {
+    expect(redirectsMoney(saved, { ...saved, receiverNumber: '70000002' })).toBe(true);
+    expect(redirectsMoney(saved, { ...saved, ussdTemplate: '*555#' })).toBe(true);
+  });
+
+  it('demande un code pour rouvrir un opérateur, pas pour le fermer', () => {
+    expect(redirectsMoney({ ...saved, enabled: false }, saved)).toBe(true);
+    expect(redirectsMoney(saved, { ...saved, enabled: false })).toBe(false);
+  });
+
+  it('ne demande rien quand rien ne change, espaces de saisie mis à part', () => {
+    expect(redirectsMoney(saved, { ...saved })).toBe(false);
+    expect(redirectsMoney(saved, { ...saved, receiverNumber: ' 70000001 ', ussdTemplate: ' *144*10*{receiver}*{amount}# ' })).toBe(false);
+    expect(redirectsMoney({ ...saved, receiverNumber: null }, { ...saved, receiverNumber: '' })).toBe(false);
   });
 });

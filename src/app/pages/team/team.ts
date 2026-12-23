@@ -27,6 +27,28 @@ import { ToolbarActions } from '../../shared/toolbar';
         }
       </ng-template>
 
+      @if (isAdmin()) {
+        <div class="card flush">
+          <div class="card-body">
+          <label class="field" style="max-width: 260px"
+            >Code de votre appli d’authentification
+            <input
+              name="totpCode"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              [ngModel]="totpCode()"
+              (ngModelChange)="totpCode.set($event.trim())"
+            />
+          </label>
+          <p class="small muted">
+            Demandé pour inviter un membre, réinitialiser ses accès, changer son rôle ou le réactiver : ces actions donnent
+            des accès. Un code ne sert qu’une fois ; suspendre n’en demande pas.
+          </p>
+          </div>
+        </div>
+      }
+
       @if (inviting()) {
         <form class="card flush" (ngSubmit)="invite()">
           <div class="card-header">
@@ -175,6 +197,8 @@ export class TeamPage {
   protected readonly copied = signal(false);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  /** Code de double authentification saisi ; effacé dès qu'une action l'a pris. */
+  protected readonly totpCode = signal('');
   protected fullName = '';
   protected email = '';
   protected role: StaffRole = 'SUPPORT';
@@ -183,9 +207,22 @@ export class TeamPage {
     this.run(async () => this.members.set(await this.api.staff()));
   }
 
+  /** Rend le code saisi et l'efface de l'écran : il ne sert qu'une fois. Null s'il manque. */
+  private takeCode(): string | null {
+    const code = this.totpCode();
+    this.totpCode.set('');
+    if (/^\d{6}$/.test(code)) return code;
+    this.error.set('Saisissez d’abord le code à 6 chiffres de votre appli d’authentification, en haut de la page.');
+    // La liste est redessinée : un rôle choisi dans le menu revient à sa valeur enregistrée
+    this.members.update((list) => list.map((m) => ({ ...m })));
+    return null;
+  }
+
   protected async invite(): Promise<void> {
+    const code = this.takeCode();
+    if (code === null) return;
     await this.run(async () => {
-      const invited = await this.api.invite(this.email.trim(), this.fullName.trim(), this.role);
+      const invited = await this.api.invite(this.email.trim(), this.fullName.trim(), this.role, code);
       this.members.update((list) => [...list, invited.staff]);
       this.show(invited);
       this.inviting.set(false);
@@ -195,18 +232,26 @@ export class TeamPage {
   }
 
   protected async changeRole(m: StaffView, role: StaffRole): Promise<void> {
-    await this.run(async () => this.replace(await this.api.updateStaff(m.id, { role })));
+    const totpCode = this.takeCode();
+    if (totpCode === null) return;
+    await this.run(async () => this.replace(await this.api.updateStaff(m.id, { role, totpCode })));
   }
 
   protected async toggleStatus(m: StaffView): Promise<void> {
-    await this.run(async () =>
-      this.replace(await this.api.updateStaff(m.id, { status: m.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' })),
-    );
+    if (m.status === 'ACTIVE') {
+      await this.run(async () => this.replace(await this.api.updateStaff(m.id, { status: 'SUSPENDED' })));
+      return;
+    }
+    const totpCode = this.takeCode();
+    if (totpCode === null) return;
+    await this.run(async () => this.replace(await this.api.updateStaff(m.id, { status: 'ACTIVE', totpCode })));
   }
 
   protected async reset(m: StaffView): Promise<void> {
+    const code = this.takeCode();
+    if (code === null) return;
     await this.run(async () => {
-      const invited = await this.api.resetAccess(m.id);
+      const invited = await this.api.resetAccess(m.id, code);
       this.replace(invited.staff);
       this.show(invited);
     });

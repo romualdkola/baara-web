@@ -332,13 +332,15 @@ export class AdminApi {
   staff() {
     return this.get<StaffView[]>('/staff');
   }
-  invite(email: string, fullName: string, role: StaffRole) {
-    return this.post<Invited>('/staff', { email, fullName, role });
+  // totpCode : code de double authentification du moment, exigé par l'API pour ce qui donne des accès
+  // (inviter, réinitialiser, changer un rôle, réactiver) ; suspendre n'en demande pas
+  invite(email: string, fullName: string, role: StaffRole, totpCode: string) {
+    return this.post<Invited>('/staff', { email, fullName, role, totpCode });
   }
-  updateStaff(id: number, changes: { role?: StaffRole; status?: AccountStatus }) {
+  updateStaff(id: number, changes: { role?: StaffRole; status?: AccountStatus; totpCode?: string }) {
     return this.patch<StaffView>(`/staff/${id}`, changes);
   }
-  resetAccess(id: number) {
-    return this.post<Invited>(`/staff/${id}/reset-access`);
+  resetAccess(id: number, totpCode: string) {
+    return this.post<Invited>(`/staff/${id}/reset-access`, { totpCode });
   }
 }

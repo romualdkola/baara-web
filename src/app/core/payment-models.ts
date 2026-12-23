@@ -38,4 +38,8 @@ export interface PaymentOperator {
   enabled: boolean;
 }
 
-export type PaymentOperatorChanges = Partial<Pick<PaymentOperator, 'ussdTemplate' | 'enabled'>> & { receiverNumber?: string };
+/** totpCode : code de double authentification du moment, exigé par l'API dès que la destination de l'argent change. */
+export type PaymentOperatorChanges = Partial<Pick<PaymentOperator, 'ussdTemplate' | 'enabled'>> & {
+  receiverNumber?: string;
+  totpCode?: string;
+};
