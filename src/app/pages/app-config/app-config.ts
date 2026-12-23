@@ -7,62 +7,7 @@ import { AppConfig, AppConfigChanges, JournalEntry } from '../../core/models';
 import { AgoPipe, DayTimePipe } from '../../shared/format';
 import { Dialog } from '../../shared/dialog';
 import { Icon } from '../../shared/icon';
-
-const VERSION = /^\d{1,3}(\.\d{1,3}){0,2}$/;
-
-/** Compare deux versions « 1.4.2 » chiffre par chiffre (une partie absente vaut 0), comme l'API et l'app. */
-export function compareVersions(a: string, b: string): number {
-  const x = a.split('.').map(Number);
-  const y = b.split('.').map(Number);
-  for (let i = 0; i < Math.max(x.length, y.length); i++) {
-    const d = (x[i] ?? 0) - (y[i] ?? 0);
-    if (d !== 0) return Math.sign(d);
-  }
-  return 0;
-}
-
-/** Formulaire : les champs facultatifs vides valent une chaîne vide (effacés côté API). */
-interface Draft {
-  minVersion: string;
-  latestVersion: string;
-  maintenance: boolean;
-  maintenanceMessage: string;
-  androidStoreUrl: string;
-  iosStoreUrl: string;
-}
-
-function draftOf(c: AppConfig): Draft {
-  return {
-    minVersion: c.minVersion,
-    latestVersion: c.latestVersion ?? '',
-    maintenance: c.maintenance,
-    maintenanceMessage: c.maintenanceMessage ?? '',
-    androidStoreUrl: c.androidStoreUrl ?? '',
-    iosStoreUrl: c.iosStoreUrl ?? '',
-  };
-}
-
-/** Problèmes de saisie, dans l'ordre du formulaire ; vide si tout est bon. */
-export function problems(d: Draft): string[] {
-  const out: string[] = [];
-  if (!VERSION.test(d.minVersion.trim())) out.push('La version minimale doit ressembler à 1.4.2.');
-  const latest = d.latestVersion.trim();
-  if (latest && !VERSION.test(latest)) out.push('La dernière version doit ressembler à 1.4.2.');
-  else if (
-    latest &&
-    VERSION.test(d.minVersion.trim()) &&
-    compareVersions(latest, d.minVersion.trim()) < 0
-  )
-    out.push('La dernière version ne peut pas précéder la version minimale.');
-  for (const [label, url] of [
-    ['Play Store', d.androidStoreUrl],
-    ['App Store', d.iosStoreUrl],
-  ]) {
-    if (url.trim() && !url.trim().startsWith('https://'))
-      out.push(`Le lien ${label} doit commencer par https://.`);
-  }
-  return out;
-}
+import { compareVersions, Draft, draftOf, problems } from './app-config-draft';
 
 /**
  * Configuration à distance de l'app mobile : version minimale (mise à jour imposée), dernière version (mise à jour
@@ -72,79 +17,7 @@ export function problems(d: Draft): string[] {
 @Component({
   selector: 'app-app-config',
   imports: [FormsModule, AgoPipe, DayTimePipe, Icon, Dialog],
-  styles: `
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    .toggle {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-    }
-    .toggle.on {
-      border-color: var(--terra);
-      background: var(--terra-light);
-    }
-    .toggle strong {
-      display: block;
-      font-size: 14px;
-    }
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .counter {
-      align-self: flex-end;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .effects {
-      margin: 0;
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13.5px;
-    }
-    .entry {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 12px 0;
-      border-bottom: 1px dashed var(--line);
-    }
-    .entry:last-child {
-      border-bottom: 0;
-    }
-    .entry p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--ink-soft);
-      overflow-wrap: anywhere;
-    }
-    @media (max-width: 1100px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
-    }
-    @media (max-width: 600px) {
-      .row {
-        grid-template-columns: 1fr;
-      }
-    }
-  `,
+  styleUrl: './app-config.scss',
   template: `
     <div class="page">
       <p class="page-intro">Versions et maintenance de l’app mobile, sans la republier. Les téléphones la relisent toutes les 5 minutes et à chaque ouverture de l’app.</p>

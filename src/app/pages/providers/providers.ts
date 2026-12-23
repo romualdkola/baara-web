@@ -126,6 +126,7 @@ export class ProvidersPage {
   protected readonly error = signal<string | null>(null);
 
   constructor() {
+    // Sans la liste des métiers, le filtre par métier manque mais la liste reste utilisable
     this.api.trades().then((t) => this.trades.set(t)).catch(() => undefined);
     reloadOnFilter(
       () => ({ status: this.status(), tradeId: this.tradeId(), q: this.q() }),

@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, DestroyRef, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -15,12 +15,8 @@ import { ROLES } from '../../shared/labels';
 import { ToolbarService } from '../../shared/toolbar';
 import { ThemeMode, ThemeService } from '../../core/theme';
 import { CommandPalette } from './command-palette';
+import { buildCrumbs, Crumb, sectionOf } from './crumbs';
 import { NAV } from './nav';
-
-interface Crumb {
-  label: string;
-  link?: string;
-}
 
 const MINI_KEY = 'baara.aside.mini';
 /** Les compteurs de la cloche et du menu se rafraîchissent chaque minute, onglet visible seulement. */
@@ -35,6 +31,11 @@ const REFRESH_MS = 60_000;
   selector: 'app-shell',
   imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, InitialsPipe, Icon, CommandPalette, BrandSymbol, BrandWordmark],
   styleUrl: './shell.scss',
+  host: {
+    '(document:keydown)': 'shortcutKey($event)',
+    '(document:click)': 'closeMenus()',
+    '(document:keydown.escape)': 'closeMenus()',
+  },
   template: `
     <button type="button" class="skip-link" (click)="content.focus()">Aller au contenu</button>
     <div class="layout" [class.mini]="mini()" [class.drawer-open]="drawer()">
@@ -267,7 +268,7 @@ export class Shell implements OnInit {
     { value: 'dark', label: 'Sombre' },
     { value: 'system', label: 'Système' },
   ];
-  protected readonly shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+  protected readonly shortcut = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
   protected readonly menu = signal<string | null>(null);
   protected readonly crumbs = signal<Crumb[]>([]);
   /** Rubrique de l'écran ouvert, surlignée dans la barre du haut. */
@@ -316,7 +317,6 @@ export class Shell implements OnInit {
   }
 
   /** ⌘K (Mac) ou Ctrl+K ouvre ou ferme la palette, où que soit le focus. */
-  @HostListener('document:keydown', ['$event'])
   protected shortcutKey(event: KeyboardEvent): void {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
@@ -338,18 +338,23 @@ export class Shell implements OnInit {
     this.menu.set(this.menu() === which ? null : which);
   }
 
-  @HostListener('document:click')
-  @HostListener('document:keydown.escape')
+  /** Un clic ailleurs ou la touche Échap referment les menus et le tiroir. */
   protected closeMenus(): void {
     this.menu.set(null);
     this.drawer.set(false);
   }
 
   private refresh(): void {
-    const first = this.firstSegment();
-    this.section.set(NAV.find((s) => s.items.some((i) => i.path === first))?.title ?? null);
-    this.crumbs.set(this.buildCrumbs());
+    this.section.set(sectionOf(this.router.url));
+    this.crumbs.set(buildCrumbs(this.router.url, this.routeTitle()));
     this.refreshCounts();
+  }
+
+  /** Titre de l'écran ouvert, tel que la route le déclare. */
+  private routeTitle(): string {
+    let snap: ActivatedRouteSnapshot = this.router.routerState.snapshot.root;
+    while (snap.firstChild) snap = snap.firstChild;
+    return typeof snap.title === 'string' ? snap.title : '';
   }
 
   private refreshCounts(): void {
@@ -363,29 +368,7 @@ export class Shell implements OnInit {
           payments: d.todo.declaredPayments ?? 0,
         }),
       )
+      // Lecture de fond : en cas d'échec les compteurs gardent leur valeur, et la relecture suivante arrive dans la minute
       .catch(() => undefined);
-  }
-
-  private firstSegment(): string {
-    return '/' + (this.router.url.split(/[?#]/)[0].split('/')[1] ?? '');
-  }
-
-  /** Fil d'Ariane : rubrique du menu, puis l'écran ouvert (titre de la route, sans « · Bolodem »). */
-  private buildCrumbs(): Crumb[] {
-    const path = this.router.url.split(/[?#]/)[0];
-    const first = this.firstSegment();
-    if (first === '/') return [{ label: 'Accueil', link: '/' }, { label: 'Tableau de bord' }];
-
-    let snap: ActivatedRouteSnapshot = this.router.routerState.snapshot.root;
-    while (snap.firstChild) snap = snap.firstChild;
-    const pageTitle = (typeof snap.title === 'string' ? snap.title : '').replace(/\s*·\s*Bolodem$/, '');
-
-    const section = NAV.find((s) => s.items.some((i) => i.path === first));
-    const item = section?.items.find((i) => i.path === first);
-    const crumbs: Crumb[] = [{ label: 'Accueil', link: '/' }];
-    if (section && section.title !== 'Pilotage') crumbs.push({ label: section.title });
-    if (item) crumbs.push({ label: item.label, link: item.path });
-    if (path !== first && pageTitle) crumbs.push({ label: pageTitle });
-    return crumbs;
   }
 }

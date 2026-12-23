@@ -312,6 +312,7 @@ export class SupportTicketPage {
         this.api
           .documentUrl(doc)
           .then((url) => this.urls.update((u) => ({ ...u, [doc]: url })))
+          // Capture introuvable ou lien refusé : le message s'affiche sans elle
           .catch(() => undefined);
       }
     }

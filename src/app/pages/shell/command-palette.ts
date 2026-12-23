@@ -162,6 +162,7 @@ export class CommandPalette {
   }
 
   private async search(q: string): Promise<Hit[]> {
+    // Une recherche qui échoue ne prive pas des résultats des deux autres
     const [providers, clients, requests] = await Promise.all([
       this.api.providers({ q }).catch(() => []),
       this.api.clients({ q }).catch(() => []),
