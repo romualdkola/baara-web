@@ -1,3 +1,11 @@
+/* Polices servies par le site lui-même (paquets Fontsource) : aucun appel à un autre site, la CSP reste fermée */
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+/* Variable sur la taille optique (opsz), comme la version Google : le dessin s'adapte aux grands titres */
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+
 /*
  * Back-office Bolodem : structure façon Metronic 8 (menu sombre, barre du haut, barre d'outils, cartes à en-tête,
  * lignes de tableau en pointillés, pastilles pâles) sur la palette de la piste A « Chaleureux et local » : terre cuite, vert manguier,
@@ -51,7 +59,7 @@
 
   --display: 'Poppins', system-ui, sans-serif;
   --body: 'Poppins', system-ui, sans-serif;
-  --brand: 'Bricolage Grotesque', system-ui, sans-serif;
+  --brand: 'Bricolage Grotesque Variable', system-ui, sans-serif;
 }
 
 /* Thème sombre : mêmes teintes Bolodem, fonds brun nuit, tons pâles remplacés par des voiles. */
