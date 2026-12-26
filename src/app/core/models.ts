@@ -225,10 +225,12 @@ export interface MissionOutcomeRow {
   cancelledByTeam: number;
   /** Annulations dont l'API n'a pas noté l'auteur. */
   cancelledUnknown: number;
-  /** Clients qui disent, après la relance, que le travail a été fait malgré l'annulation. */
+  /** Clients qui disent que le travail a été fait malgré l'annulation, ou sans aucune étape déclarée. */
   workDoneAnyway: number;
   followUpNo: number;
   followUpPending: number;
+  /** Missions closes d'office, restées sans suite ; absent d'une API plus ancienne. */
+  expired?: number;
 }
 
 export interface ProviderDetail {

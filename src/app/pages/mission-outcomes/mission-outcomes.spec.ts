@@ -18,6 +18,7 @@ const row = (over: Partial<MissionOutcomeRow> = {}): MissionOutcomeRow => ({
   workDoneAnyway: 0,
   followUpNo: 0,
   followUpPending: 0,
+  expired: 0,
   ...over,
 });
 
@@ -76,6 +77,22 @@ describe('suivi des missions par artisan', () => {
     expect(page.root.querySelectorAll('thead th')).toHaveLength(5);
   });
 
+  it('compte à part les missions closes d’office, restées sans suite', async () => {
+    const page = await open([row({ cancelledByClient: 1, expired: 2 })]);
+
+    const cell = page.root.querySelector('tbody tr')!.querySelectorAll('td')[3].textContent!.replace(/\s+/g, ' ').trim();
+    expect(cell).toBe('3 client : 1 · sans suite : 2');
+  });
+
+  it('s’affiche encore avec une API qui ne compte pas les missions sans suite', async () => {
+    const { expired: _absent, ...older } = row({ cancelledByClient: 1 });
+    const page = await open([older as MissionOutcomeRow]);
+
+    const cell = page.root.querySelector('tbody tr')!.querySelectorAll('td')[3].textContent!.replace(/\s+/g, ' ').trim();
+    expect(cell).toBe('1 client : 1');
+    expect(page.root.textContent).toContain('89 %');
+  });
+
   it('relit la liste quand la période change', async () => {
     const page = await open([row()]);
 
@@ -104,6 +121,10 @@ describe('completionRate', () => {
     expect(completionRate(row({ assigned: 2, completed: 0, running: 2, cancelledByClient: 0 }))).toBeNull();
   });
 
+  it('compte contre l’artisan une mission restée sans suite', () => {
+    expect(completionRate(row({ assigned: 4, completed: 2, running: 0, cancelledByClient: 0, expired: 2 }))).toBe(0.5);
+  });
+
   it('ne compte pas contre l’artisan une mission annulée par l’équipe', () => {
     expect(completionRate(row({ assigned: 3, completed: 2, running: 0, cancelledByClient: 0, cancelledByTeam: 1 }))).toBe(1);
   });
@@ -116,6 +137,10 @@ describe('needsAttention', () => {
 
   it('signale un artisan dont la plupart des missions closes ont été annulées', () => {
     expect(needsAttention(row({ assigned: 5, completed: 1, running: 0, cancelledByProvider: 2, cancelledByClient: 2 }))).toBe(true);
+  });
+
+  it('signale un artisan dont les missions restent sans suite', () => {
+    expect(needsAttention(row({ assigned: 4, completed: 1, running: 0, cancelledByClient: 0, expired: 3 }))).toBe(true);
   });
 
   it('ne tire aucune conclusion de une ou deux missions', () => {

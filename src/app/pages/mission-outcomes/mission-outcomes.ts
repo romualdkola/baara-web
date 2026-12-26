@@ -13,9 +13,14 @@ import { ToolbarActions } from '../../shared/toolbar';
 /** En dessous de ce nombre de missions closes, une ou deux annulations ne disent rien d'un artisan. */
 const MIN_ENDED_TO_JUDGE = 3;
 
+/** Missions qui n'ont pas abouti sans que l'équipe y soit pour rien : annulées par l'artisan ou le client, ou restées sans suite. */
+function fellThrough(row: MissionOutcomeRow): number {
+  return row.cancelledByProvider + row.cancelledByClient + row.cancelledUnknown + (row.expired ?? 0);
+}
+
 /** Missions closes qui comptent pour l'artisan : celles que l'équipe a annulées ne disent rien de lui. */
 function ended(row: MissionOutcomeRow): number {
-  return row.completed + row.cancelledByProvider + row.cancelledByClient + row.cancelledUnknown;
+  return row.completed + fellThrough(row);
 }
 
 /** Part des missions closes menées à terme ; null tant qu'aucune n'est close. */
@@ -26,14 +31,14 @@ export function completionRate(row: MissionOutcomeRow): number | null {
 
 /**
  * Artisan à regarder de près : un client dit que le travail a été fait malgré l'annulation, ou la plupart de ses
- * missions closes ont été annulées par lui ou par ses clients.
+ * missions closes ont été annulées par lui ou par ses clients, ou sont restées sans suite.
  */
 export function needsAttention(row: MissionOutcomeRow): boolean {
   if (row.workDoneAnyway > 0) {
     return true;
   }
   const total = ended(row);
-  return total >= MIN_ENDED_TO_JUDGE && row.cancelledByProvider + row.cancelledByClient > total / 2;
+  return total >= MIN_ENDED_TO_JUDGE && fellThrough(row) > total / 2;
 }
 
 /**
@@ -64,7 +69,8 @@ export function needsAttention(row: MissionOutcomeRow): boolean {
     <div class="page">
       <p class="page-intro">
         Ce que sont devenues les missions de chaque artisan. Un artisan retenu reçoit l’adresse et le numéro du client :
-        s’il est souvent retenu puis annulé, le travail se fait peut-être hors de Bolodem.
+        s’il est souvent retenu puis annulé, ou si ses missions restent sans suite, le travail se fait peut-être hors de
+        Bolodem.
       </p>
       <ng-template appToolbar>
         <button type="button" class="btn light" [disabled]="!rows().length" (click)="exportCsv()">
@@ -94,7 +100,7 @@ export function needsAttention(row: MissionOutcomeRow): boolean {
                   <th class="num">Retenues</th>
                   <th class="num">À terme</th>
                   <th class="num">Annulées</th>
-                  <th class="num long">Travail fait malgré l’annulation</th>
+                  <th class="num long">Travail fait hors de l’app</th>
                 </tr>
               </thead>
               <tbody>
@@ -168,12 +174,16 @@ export class MissionOutcomesPage {
     return rate === null ? '' : `${Math.round(rate * 100)} %`;
   }
 
-  /** Missions annulées et par qui, en une cellule. Une annulation dont l'auteur n'a pas été noté vient d'un client. */
+  /**
+   * Missions annulées et par qui, en une cellule. Une annulation dont l'auteur n'a pas été noté vient d'un client ;
+   * « sans suite » : close d'office après trente jours sans aucune étape.
+   */
   protected cancelledBy(row: MissionOutcomeRow): { total: number; detail: string } {
     const parts: [number, string][] = [
       [row.cancelledByProvider, 'artisan'],
       [row.cancelledByClient + row.cancelledUnknown, 'client'],
       [row.cancelledByTeam, 'équipe'],
+      [row.expired ?? 0, 'sans suite'],
     ];
     return {
       total: parts.reduce((sum, [count]) => sum + count, 0),
@@ -186,9 +196,11 @@ export class MissionOutcomesPage {
     downloadCsv(
       'suivi-missions',
       ['Entreprise', 'Retenues', 'En cours', 'Menées à terme', 'Annulées par l’artisan', 'Annulées par le client',
-        'Annulées par l’équipe', 'Travail fait malgré l’annulation', 'Relances « non »', 'Relances sans réponse'],
+        'Annulées par l’équipe', 'Restées sans suite', 'Travail fait hors de l’app', 'Relances « non »',
+        'Relances sans réponse'],
       this.rows().map((r) => [r.businessName, r.assigned, r.running, r.completed, r.cancelledByProvider,
-        r.cancelledByClient + r.cancelledUnknown, r.cancelledByTeam, r.workDoneAnyway, r.followUpNo, r.followUpPending]),
+        r.cancelledByClient + r.cancelledUnknown, r.cancelledByTeam, r.expired ?? 0, r.workDoneAnyway, r.followUpNo,
+        r.followUpPending]),
     );
   }
 
