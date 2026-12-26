@@ -43,6 +43,7 @@ export const NAV: NavSection[] = [
     title: 'Activité',
     items: [
       { path: '/requests', label: 'Demandes et missions', icon: 'file', keywords: 'propositions' },
+      { path: '/mission-outcomes', label: 'Suivi des missions', icon: 'trend', keywords: 'annulations artisans contournement relance taux' },
       { path: '/trades', label: 'Métiers', icon: 'layers', keywords: 'catalogue proposés valider' },
       { path: '/payments', label: 'Paiements', icon: 'wallet', count: 'payments', keywords: 'mobile money orange moov abonnement reçu valider' },
       { path: '/cities', label: 'Pays et villes', icon: 'pin', keywords: 'zones géographie localisation ouvrir ville' },
