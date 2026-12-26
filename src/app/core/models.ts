@@ -212,6 +212,25 @@ export interface MemberView {
   deletionScheduledAt: string | null;
 }
 
+/** Issue des missions d'un artisan sur une période (suivi des missions). */
+export interface MissionOutcomeRow {
+  businessId: number;
+  businessName: string;
+  /** Missions pour lesquelles un client l'a retenu. */
+  assigned: number;
+  completed: number;
+  running: number;
+  cancelledByProvider: number;
+  cancelledByClient: number;
+  cancelledByTeam: number;
+  /** Annulations dont l'API n'a pas noté l'auteur. */
+  cancelledUnknown: number;
+  /** Clients qui disent, après la relance, que le travail a été fait malgré l'annulation. */
+  workDoneAnyway: number;
+  followUpNo: number;
+  followUpPending: number;
+}
+
 export interface ProviderDetail {
   businessId: number;
   businessName: string;

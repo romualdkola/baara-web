@@ -24,6 +24,7 @@ import {
   JournalEntry,
   MessageThread,
   Period,
+  MissionOutcomeRow,
   ProviderDetail,
   ProviderRow,
   ProviderStatusFilter,
@@ -141,6 +142,10 @@ export class AdminApi {
   }
   provider(businessId: number) {
     return this.get<ProviderDetail>(`/providers/${businessId}`);
+  }
+  /** Issue des missions par artisan sur les `days` derniers jours ; 0 : depuis le début. */
+  missionOutcomes(days: number) {
+    return this.get<MissionOutcomeRow[]>('/mission-outcomes', { days });
   }
   gallery(businessId: number) {
     return this.get<GalleryPhoto[]>(`/providers/${businessId}/gallery`);

@@ -27,6 +27,7 @@ export const routes: Routes = [
       { path: 'providers/:id', title: 'Prestataire · Bolodem', loadComponent: () => import('./pages/providers/provider').then((m) => m.ProviderPage) },
       { path: 'clients', title: 'Clients · Bolodem', loadComponent: () => import('./pages/clients/clients').then((m) => m.ClientsPage) },
       { path: 'requests', title: 'Demandes et missions · Bolodem', loadComponent: () => import('./pages/requests/requests').then((m) => m.RequestsPage) },
+      { path: 'mission-outcomes', title: 'Suivi des missions · Bolodem', loadComponent: () => import('./pages/mission-outcomes/mission-outcomes').then((m) => m.MissionOutcomesPage) },
       { path: 'requests/:id', title: 'Demande · Bolodem', loadComponent: () => import('./pages/requests/request').then((m) => m.RequestPage) },
       { path: 'reports', title: 'Signalements · Bolodem', loadComponent: () => import('./pages/reports/reports').then((m) => m.ReportsPage) },
       { path: 'reports/:id', title: 'Signalement · Bolodem', loadComponent: () => import('./pages/reports/report').then((m) => m.ReportPage) },
