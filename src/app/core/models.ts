@@ -177,7 +177,8 @@ export interface ReviewDetail {
   yearsExperience: number | null;
   radiusKm: number;
   trades: TradeRef[];
-  documents: { id: number; type: string }[];
+  /** erasedAt : fichier effacé après son délai de conservation ; absent des anciennes versions de l’API. */
+  documents: { id: number; type: string; erasedAt?: string | null }[];
   previous: { id: number; status: VerificationStatus; reason: string | null; submittedAt: string | null; reviewedAt: string | null }[];
   history: AuditEntry[];
 }

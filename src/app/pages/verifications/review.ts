@@ -69,6 +69,10 @@ import { Icon } from '../../shared/icon';
                     <app-icon name="image" [size]="36" />
                     @if (!d.documents.length) {
                       Aucune pièce
+                    } @else if (currentDoc()?.erasedAt; as erasedAt) {
+                      Pièce effacée le {{ erasedAt | day }}
+                    } @else if (currentFailure(); as failure) {
+                      <span role="alert">Pièce indisponible. {{ failure }}</span>
                     } @else if (auth.can('moderate')) {
                       Chargement de la pièce…
                     } @else {
@@ -184,6 +188,7 @@ export class ReviewPage {
   protected readonly docIndex = signal(0);
   protected readonly checked = signal<boolean[]>([false, false, false, false]);
   private readonly urls = signal<Record<number, string>>({});
+  private readonly failure = signal<{ documentId: number; message: string } | null>(null);
 
   protected readonly allChecked = computed(() => this.checked().every(Boolean));
   protected readonly checkedCount = computed(() => this.checked().filter(Boolean).length);
@@ -192,6 +197,10 @@ export class ReviewPage {
   protected readonly currentUrl = computed(() => {
     const doc = this.currentDoc();
     return doc ? (this.urls()[doc.id] ?? null) : null;
+  });
+  protected readonly currentFailure = computed(() => {
+    const failure = this.failure();
+    return failure && failure.documentId === this.currentDoc()?.id ? failure.message : null;
   });
   protected readonly currentLabel = computed(() => {
     const doc = this.currentDoc();
@@ -206,14 +215,16 @@ export class ReviewPage {
       this.checked.set([false, false, false, false]);
       this.load(id);
     });
-    // Les pièces s'ouvrent par une URL signée, demandée à l'affichage de chacune : réservé à la modération et tracé
+    // Les pièces s'ouvrent par une URL signée, demandée à l'affichage de chacune : réservé à la modération et tracé.
+    // Une pièce effacée n'a plus de fichier à demander ; une pièce qui n'a pas pu s'ouvrir est redemandée quand on y revient.
     effect(() => {
       const doc = this.currentDoc();
-      if (doc && this.auth.can('moderate') && !this.urls()[doc.id]) {
+      if (doc && !doc.erasedAt && this.auth.can('moderate') && !this.urls()[doc.id]) {
+        this.failure.set(null);
         this.api
           .documentUrl(doc.id)
           .then((url) => this.urls.update((u) => ({ ...u, [doc.id]: url })))
-          .catch((e) => this.error.set(errorMessage(e)));
+          .catch((e) => this.failure.set({ documentId: doc.id, message: errorMessage(e) }));
       }
     });
   }
